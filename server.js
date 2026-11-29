@@ -26,10 +26,18 @@ function createTransporter() {
   }
 
   return nodemailer.createTransport({
-    service: "gmail",
+    host: "smtp.gmail.com",
+    port: 587,
+    secure: false,
     auth: {
       user: STORE_GMAIL,
       pass: GMAIL_APP_PASS.replace(/\s+/g, ""),
+    },
+    connectionTimeout: 15000,
+    greetingTimeout: 15000,
+    socketTimeout: 20000,
+    tls: {
+      rejectUnauthorized: false,
     },
   });
 }
