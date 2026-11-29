@@ -98,7 +98,7 @@ function buildReceiptHtml({
     <div style="background-color: #f3f4f6; padding: 20px 10px; font-family: Arial, sans-serif;">
         <div style="max-width: 480px; margin: auto; background: #ffffff; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.06);">
             <div style="background: #111827; color: #ffffff; padding: 18px; text-align: center; font-weight: bold; font-size: 18px; letter-spacing: 1px;">
-                GAULE STORE
+                RG DIGITAL STORE
             </div>
             <div style="padding: 24px;">
                 <h2 style="margin: 0 0 8px; color: #111827; text-align: center; font-size: 20px;">Order Completed</h2>
@@ -136,7 +136,7 @@ function buildReceiptHtml({
                 </table>
                 ${bottomBoxHtml}
                 <div style="text-align: center; font-size: 11px; color: #9ca3af; line-height: 1.6; border-top: 1px solid #f3f4f6; padding-top: 14px;">
-                    &copy; 2026 GAULE STORE. All rights reserved.<br>
+                    &copy; 2026 RG DIGITAL STORE. All rights reserved.<br>
                     Fast &bull; Secure &bull; Trusted Gaming Recharge
                 </div>
             </div>
@@ -156,7 +156,7 @@ async function sendViaResend({ to, subject, html }) {
             'Content-Type': 'application/json'
         },
         body: JSON.stringify({
-            from: `GAULE STORE <${fromEmail}>`,
+            from: `RG DIGITAL STORE <${fromEmail}>`,
             to: [to],
             subject,
             html
@@ -181,7 +181,7 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (req.method === 'GET' && urlPath === '/') {
-        return sendJson(res, 200, { status: 'ok', service: 'Gaule Store Email Server' });
+        return sendJson(res, 200, { status: 'ok', service: 'RG Digital Store Email Server' });
     }
 
     if (req.method === 'POST' && urlPath === '/api/send-order-email') {
@@ -232,7 +232,7 @@ const server = http.createServer(async (req, res) => {
                 }
 
                 await smtpTransporter.sendMail({
-                    from: `"GAULE STORE" <${process.env.EMAIL_USER}>`,
+                    from: `"RG DIGITAL STORE" <${process.env.EMAIL_USER}>`,
                     to: recipientEmail,
                     subject,
                     html
