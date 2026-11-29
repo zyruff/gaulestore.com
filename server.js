@@ -96,11 +96,7 @@ function buildReceiptHtml({
             <div style="font-size: 11px; font-weight: bold; color: #a16207; letter-spacing: 0.5px; margin-bottom: 6px;">YOUR VOUCHER CODE</div>
             <div style="font-family: monospace; font-size: 15px; font-weight: bold; color: #111827; word-break: break-all;">${safeVoucher}</div>
         </div>`
-        : `
-        <div style="background: #eff6ff; border: 1.5px dashed #2563EB; padding: 14px; border-radius: 8px; margin-bottom: 20px; text-align: center;">
-            <div style="font-size: 11px; font-weight: bold; color: #1d4ed8; letter-spacing: 0.5px; margin-bottom: 4px;">DELIVERED TO PLAYER UID</div>
-            <div style="font-family: monospace; font-size: 16px; font-weight: bold; color: #111827;">${safeUid || 'N/A'}</div>
-        </div>`;
+        : '';
 
     return `
     <div style="background-color: #f3f4f6; padding: 20px 10px; font-family: Arial, sans-serif;">
