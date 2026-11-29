@@ -65,6 +65,7 @@ function escapeHtml(value) {
 
 function buildReceiptHtml({
     customerName,
+    username,
     orderId,
     gameName,
     productName,
@@ -74,6 +75,7 @@ function buildReceiptHtml({
     voucherCode
 }) {
     const safeName = escapeHtml(customerName || 'Customer');
+    const safeUsername = escapeHtml(username || '');
     const safeOrderId = escapeHtml(orderId);
     const safeGame = escapeHtml(gameName || 'Free Fire');
     const safeProduct = escapeHtml(productName);
@@ -81,6 +83,14 @@ function buildReceiptHtml({
     const safeAmount = escapeHtml(amount ?? 0);
     const safeMethod = escapeHtml(paymentMethod || 'Wallet Instant Pay');
     const safeVoucher = escapeHtml(voucherCode || '');
+
+    const usernameRowHtml = safeUsername
+        ? `
+                        <tr>
+                            <td style="padding: 10px 14px; color: #6b7280; border-bottom: 1px solid #f3f4f6;">Username</td>
+                            <td style="padding: 10px 14px; color: #111827; font-weight: 600; text-align: right; border-bottom: 1px solid #f3f4f6;">${safeUsername}</td>
+                        </tr>`
+        : '';
 
     const uidRowHtml = safeUid
         ? `
@@ -118,6 +128,7 @@ function buildReceiptHtml({
                             <td style="padding: 10px 14px; color: #6b7280; border-bottom: 1px solid #f3f4f6;">Order ID</td>
                             <td style="padding: 10px 14px; color: #111827; font-weight: 600; text-align: right; border-bottom: 1px solid #f3f4f6;">#${safeOrderId}</td>
                         </tr>
+                        ${usernameRowHtml}
                         <tr>
                             <td style="padding: 10px 14px; color: #6b7280; border-bottom: 1px solid #f3f4f6;">Game</td>
                             <td style="padding: 10px 14px; color: #111827; font-weight: 600; text-align: right; border-bottom: 1px solid #f3f4f6;">${safeGame}</td>
@@ -195,6 +206,7 @@ const server = http.createServer(async (req, res) => {
 
             const recipientEmail = String(body.toEmail || body.email || '').trim();
             const customerName = String(body.customerName || body.customer_name || 'Customer').trim();
+            const username = String(body.username || body.userName || body.user_name || '').trim();
             const orderId = String(body.orderId || body.order_id || '').trim();
             const gameName = String(body.gameName || body.game_name || 'Free Fire').trim();
             const productName = String(body.productName || body.product_name || 'Top Up').trim();
@@ -213,6 +225,7 @@ const server = http.createServer(async (req, res) => {
             const subject = `Order #${orderId} - Completed`;
             const html = buildReceiptHtml({
                 customerName,
+                username,
                 orderId,
                 gameName,
                 productName,
