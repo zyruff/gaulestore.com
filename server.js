@@ -1,6 +1,5 @@
 import express from "express";
 import cors from "cors";
-import nodemailer from "nodemailer";
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -8,8 +7,8 @@ const PORT = process.env.PORT || 3000;
 app.use(cors());
 app.use(express.json({ limit: "1mb" }));
 
-const STORE_GMAIL = process.env.STORE_GMAIL;
-const GMAIL_APP_PASS = process.env.GMAIL_APP_PASS;
+const RESEND_API_KEY = process.env.RESEND_API_KEY;
+const FROM_EMAIL = process.env.FROM_EMAIL || "RG DIGITAL STORE <onboarding@resend.dev>";
 
 function escapeHtml(str) {
   return String(str ?? "")
@@ -18,28 +17,6 @@ function escapeHtml(str) {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
-}
-
-function createTransporter() {
-  if (!STORE_GMAIL || !GMAIL_APP_PASS) {
-    throw new Error("Missing STORE_GMAIL or GMAIL_APP_PASS environment variables.");
-  }
-
-  return nodemailer.createTransport({
-    host: "smtp.gmail.com",
-    port: 587,
-    secure: false,
-    auth: {
-      user: STORE_GMAIL,
-      pass: GMAIL_APP_PASS.replace(/\s+/g, ""),
-    },
-    connectionTimeout: 15000,
-    greetingTimeout: 15000,
-    socketTimeout: 20000,
-    tls: {
-      rejectUnauthorized: false,
-    },
-  });
 }
 
 function buildOrderCompletedHtml({
@@ -126,8 +103,14 @@ app.post("/api/send-order-email", async (req, res) => {
       });
     }
 
+    if (!RESEND_API_KEY) {
+      return res.status(500).json({
+        success: false,
+        error: "RESEND_API_KEY is not configured.",
+      });
+    }
+
     const cleanOrderId = String(orderId).trim().replace(/^#/, "");
-    const transporter = createTransporter();
     const html = buildOrderCompletedHtml({
       customerName,
       orderId: cleanOrderId,
@@ -136,16 +119,34 @@ app.post("/api/send-order-email", async (req, res) => {
       paymentMethod,
     });
 
-    await transporter.sendMail({
-      from: `"RG DIGITAL STORE" <${STORE_GMAIL}>`,
-      to: cleanEmail,
-      subject: `Order #${cleanOrderId} - Complete`,
-      html,
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${RESEND_API_KEY}`,
+      },
+      body: JSON.stringify({
+        from: FROM_EMAIL,
+        to: [cleanEmail],
+        subject: `Order #${cleanOrderId} - Complete`,
+        html,
+      }),
     });
+
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+      console.error("Resend API error:", data);
+      return res.status(500).json({
+        success: false,
+        error: data?.message || "Failed to send email via Resend.",
+      });
+    }
 
     return res.status(200).json({
       success: true,
       message: "Order completion email sent.",
+      id: data?.id,
     });
   } catch (err) {
     console.error("Failed to send order email:", err);
