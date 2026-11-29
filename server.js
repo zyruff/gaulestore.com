@@ -161,29 +161,130 @@ function buildReceiptHtml({
     `;
 }
 
-async function sendViaResend({ to, subject, html }) {
-    const apiKey = process.env.RESEND_API_KEY;
-    const fromEmail = process.env.RESEND_FROM || 'onboarding@resend.dev';
+function buildDepositApprovedHtml({
+    customerName,
+    username,
+    depositId,
+    method,
+    transactionId,
+    amount,
+    newBalance
+}) {
+    const safeName = escapeHtml(customerName || 'Customer');
+    const safeUsername = escapeHtml(username || '');
+    const safeDepositId = escapeHtml(depositId);
+    const safeMethod = escapeHtml(method || 'Wallet Load');
+    const safeTxnId = escapeHtml(transactionId || '');
+    const safeAmount = escapeHtml(amount ?? 0);
+    const safeNewBalance = newBalance !== undefined && newBalance !== null && newBalance !== ''
+        ? escapeHtml(newBalance)
+        : '';
 
-    const response = await fetch('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: {
-            'Authorization': `Bearer ${apiKey}`,
-            'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-            from: `RG DIGITAL STORE <${fromEmail}>`,
-            to: [to],
-            subject,
-            html
-        })
-    });
+    const usernameRowHtml = safeUsername
+        ? `
+                        <tr>
+                            <td style="padding: 10px 14px; color: #6b7280; border-bottom: 1px solid #f3f4f6;">Username</td>
+                            <td style="padding: 10px 14px; color: #111827; font-weight: 600; text-align: right; border-bottom: 1px solid #f3f4f6;">${safeUsername}</td>
+                        </tr>`
+        : '';
 
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok) {
-        throw new Error(data.message || data.error || `Resend HTTP ${response.status}`);
+    const txnRowHtml = safeTxnId
+        ? `
+                        <tr>
+                            <td style="padding: 10px 14px; color: #6b7280; border-bottom: 1px solid #f3f4f6;">Transaction ID</td>
+                            <td style="padding: 10px 14px; color: #111827; font-weight: 600; text-align: right; border-bottom: 1px solid #f3f4f6; font-family: monospace;">${safeTxnId}</td>
+                        </tr>`
+        : '';
+
+    const balanceRowHtml = safeNewBalance
+        ? `
+                        <tr>
+                            <td style="padding: 10px 14px; color: #6b7280;">Updated Wallet Balance</td>
+                            <td style="padding: 10px 14px; color: #059669; font-weight: 700; text-align: right;">Rs. ${safeNewBalance}</td>
+                        </tr>`
+        : '';
+
+    return `
+    <div style="background-color: #f3f4f6; padding: 20px 10px; font-family: Arial, sans-serif;">
+        <div style="max-width: 480px; margin: auto; background: #ffffff; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.06);">
+            <div style="background: #111827; color: #ffffff; padding: 18px; text-align: center; font-weight: bold; font-size: 18px; letter-spacing: 1px;">
+                RG DIGITAL STORE
+            </div>
+            <div style="padding: 24px;">
+                <h2 style="margin: 0 0 8px; color: #059669; text-align: center; font-size: 20px;">Deposit Approved</h2>
+                <p style="margin: 0 0 22px; color: #4b5563; font-size: 13px; text-align: center; line-height: 1.5;">
+                    Hello <strong>${safeName}</strong>, your wallet deposit has been approved and credited to your account.
+                </p>
+                <div style="border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden; margin-bottom: 16px;">
+                    <div style="background: #f9fafb; padding: 10px 14px; font-size: 11px; font-weight: bold; color: #374151; letter-spacing: 0.5px;">
+                        DEPOSIT DETAILS
+                    </div>
+                    <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
+                        <tr>
+                            <td style="padding: 10px 14px; color: #6b7280; border-bottom: 1px solid #f3f4f6;">Deposit ID</td>
+                            <td style="padding: 10px 14px; color: #111827; font-weight: 600; text-align: right; border-bottom: 1px solid #f3f4f6;">#${safeDepositId}</td>
+                        </tr>
+                        ${usernameRowHtml}
+                        <tr>
+                            <td style="padding: 10px 14px; color: #6b7280; border-bottom: 1px solid #f3f4f6;">Payment Method</td>
+                            <td style="padding: 10px 14px; color: #111827; font-weight: 600; text-align: right; border-bottom: 1px solid #f3f4f6;">${safeMethod}</td>
+                        </tr>
+                        ${txnRowHtml}
+                        ${balanceRowHtml}
+                    </table>
+                </div>
+                <table style="width: 100%; background: #111827; color: #ffffff; border-radius: 8px; margin-bottom: 18px;">
+                    <tr>
+                        <td style="padding: 14px 16px; font-size: 14px; font-weight: 600;">Added Amount</td>
+                        <td style="padding: 14px 16px; font-size: 18px; font-weight: bold; text-align: right;">Rs. ${safeAmount}</td>
+                    </tr>
+                </table>
+                <div style="text-align: center; font-size: 11px; color: #9ca3af; line-height: 1.6; border-top: 1px solid #f3f4f6; padding-top: 14px;">
+                    &copy; 2026 RG DIGITAL STORE. All rights reserved.<br>
+                    Fast &bull; Secure &bull; Trusted Gaming Recharge
+                </div>
+            </div>
+        </div>
+    </div>
+    `;
+}
+
+async function deliverEmail({ to, subject, html }) {
+    if (process.env.RESEND_API_KEY) {
+        const apiKey = process.env.RESEND_API_KEY;
+        const fromEmail = process.env.RESEND_FROM || 'onboarding@resend.dev';
+
+        const response = await fetch('https://api.resend.com/emails', {
+            method: 'POST',
+            headers: {
+                'Authorization': `Bearer ${apiKey}`,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                from: `RG DIGITAL STORE <${fromEmail}>`,
+                to: [to],
+                subject,
+                html
+            })
+        });
+
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+            throw new Error(data.message || data.error || `Resend HTTP ${response.status}`);
+        }
+        return data;
     }
-    return data;
+
+    if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
+        throw new Error('Configure RESEND_API_KEY or EMAIL_USER / EMAIL_PASS in Render environment');
+    }
+
+    return smtpTransporter.sendMail({
+        from: `"RG DIGITAL STORE" <${process.env.EMAIL_USER}>`,
+        to,
+        subject,
+        html
+    });
 }
 
 const server = http.createServer(async (req, res) => {
@@ -235,27 +336,11 @@ const server = http.createServer(async (req, res) => {
                 voucherCode
             });
 
-            if (process.env.RESEND_API_KEY) {
-                await sendViaResend({
-                    to: recipientEmail,
-                    subject,
-                    html
-                });
-            } else {
-                if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
-                    return sendJson(res, 500, {
-                        success: false,
-                        message: 'Configure RESEND_API_KEY or EMAIL_USER / EMAIL_PASS in Render environment'
-                    });
-                }
-
-                await smtpTransporter.sendMail({
-                    from: `"RG DIGITAL STORE" <${process.env.EMAIL_USER}>`,
-                    to: recipientEmail,
-                    subject,
-                    html
-                });
-            }
+            await deliverEmail({
+                to: recipientEmail,
+                subject,
+                html
+            });
 
             return sendJson(res, 200, {
                 success: true,
@@ -266,6 +351,56 @@ const server = http.createServer(async (req, res) => {
             return sendJson(res, 500, {
                 success: false,
                 message: err.message || 'Failed to send email'
+            });
+        }
+    }
+
+    if (req.method === 'POST' && urlPath === '/api/send-deposit-email') {
+        try {
+            const body = await parseJsonBody(req);
+
+            const recipientEmail = String(body.toEmail || body.email || '').trim();
+            const customerName = String(body.customerName || body.customer_name || body.name || 'Customer').trim();
+            const username = String(body.username || body.userName || body.user_name || '').trim();
+            const depositId = String(body.depositId || body.deposit_id || '').trim();
+            const method = String(body.method || body.paymentMethod || 'Wallet Load').trim();
+            const transactionId = String(body.transactionId || body.txnId || body.transaction_id || '').trim();
+            const amount = body.amount ?? 0;
+            const newBalance = body.newBalance ?? body.balance ?? '';
+
+            if (!recipientEmail || !depositId) {
+                return sendJson(res, 400, {
+                    success: false,
+                    message: 'Missing required fields: email or depositId'
+                });
+            }
+
+            const subject = `Deposit Approved - Rs. ${amount}`;
+            const html = buildDepositApprovedHtml({
+                customerName,
+                username,
+                depositId,
+                method,
+                transactionId,
+                amount,
+                newBalance
+            });
+
+            await deliverEmail({
+                to: recipientEmail,
+                subject,
+                html
+            });
+
+            return sendJson(res, 200, {
+                success: true,
+                message: 'Deposit approval email sent successfully'
+            });
+        } catch (err) {
+            console.error('Error sending deposit email:', err);
+            return sendJson(res, 500, {
+                success: false,
+                message: err.message || 'Failed to send deposit email'
             });
         }
     }
