@@ -82,6 +82,14 @@ function buildReceiptHtml({
     const safeMethod = escapeHtml(paymentMethod || 'Wallet Instant Pay');
     const safeVoucher = escapeHtml(voucherCode || '');
 
+    const uidRowHtml = safeUid
+        ? `
+                        <tr>
+                            <td style="padding: 10px 14px; color: #6b7280; border-bottom: 1px solid #f3f4f6;">Player UID</td>
+                            <td style="padding: 10px 14px; color: #111827; font-weight: 600; text-align: right; border-bottom: 1px solid #f3f4f6;">${safeUid}</td>
+                        </tr>`
+        : '';
+
     const bottomBoxHtml = safeVoucher
         ? `
         <div style="background: #fefce8; border: 1.5px dashed #ca8a04; padding: 14px; border-radius: 8px; margin-bottom: 20px; text-align: center;">
@@ -118,6 +126,7 @@ function buildReceiptHtml({
                             <td style="padding: 10px 14px; color: #6b7280; border-bottom: 1px solid #f3f4f6;">Game</td>
                             <td style="padding: 10px 14px; color: #111827; font-weight: 600; text-align: right; border-bottom: 1px solid #f3f4f6;">${safeGame}</td>
                         </tr>
+                        ${uidRowHtml}
                         <tr>
                             <td style="padding: 10px 14px; color: #6b7280; border-bottom: 1px solid #f3f4f6;">Product</td>
                             <td style="padding: 10px 14px; color: #111827; font-weight: 600; text-align: right; border-bottom: 1px solid #f3f4f6;">${safeProduct}</td>
