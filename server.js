@@ -1,145 +1,260 @@
-const express = require('express');
-const cors = require('cors');
+const http = require('http');
 const nodemailer = require('nodemailer');
 
-const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Middleware
-app.use(cors());
-app.use(express.json());
-
-// Nodemailer Gmail Transporter
-const transporter = nodemailer.createTransport({
-    service: 'gmail',
+const smtpTransporter = nodemailer.createTransport({
+    host: 'smtp.gmail.com',
+    port: 587,
+    secure: false,
+    requireTLS: true,
     auth: {
         user: process.env.EMAIL_USER,
         pass: process.env.EMAIL_PASS
-    }
+    },
+    connectionTimeout: 15000,
+    greetingTimeout: 15000,
+    socketTimeout: 20000
 });
 
-// Health Check Route
-app.get('/', (req, res) => {
-    res.status(200).json({ status: 'ok', service: 'Gaule Store Backend' });
-});
+function setCorsHeaders(res) {
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+}
 
-// Order Completed Email Endpoint
-app.post('/api/send-order-email', async (req, res) => {
-    try {
-        const body = req.body || {};
+function sendJson(res, statusCode, payload) {
+    setCorsHeaders(res);
+    res.writeHead(statusCode, { 'Content-Type': 'application/json; charset=utf-8' });
+    res.end(JSON.stringify(payload));
+}
 
-        const recipientEmail = String(body.toEmail || body.email || '').trim();
-        const customerName = String(body.customerName || body.customer_name || 'Customer').trim();
-        const orderId = String(body.orderId || body.order_id || '').trim();
-        const gameName = String(body.gameName || body.game_name || 'Free Fire').trim();
-        const productName = String(body.productName || body.product_name || 'Top Up').trim();
-        const uid = String(body.uid || body.player_id || '').trim();
-        const amount = body.amount ?? body.amountDue ?? 0;
-        const paymentMethod = String(body.paymentMethod || body.method || 'Wallet Instant Pay').trim();
-        const voucherCode = String(body.voucherCode || body.voucher_code || '').trim();
+function parseJsonBody(req) {
+    return new Promise((resolve, reject) => {
+        let raw = '';
+        req.on('data', chunk => {
+            raw += chunk.toString('utf8');
+            if (raw.length > 1e6) {
+                reject(new Error('Request body too large'));
+                req.destroy();
+            }
+        });
+        req.on('end', () => {
+            if (!raw) {
+                resolve({});
+                return;
+            }
+            try {
+                resolve(JSON.parse(raw));
+            } catch (err) {
+                reject(new Error('Invalid JSON body'));
+            }
+        });
+        req.on('error', reject);
+    });
+}
 
-        if (!recipientEmail || !orderId || !productName) {
-            return res.status(400).json({
-                success: false,
-                message: 'Missing required fields: email, orderId, or productName'
-            });
-        }
+function escapeHtml(value) {
+    return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
 
-        if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
-            return res.status(500).json({
-                success: false,
-                message: 'Email environment variables (EMAIL_USER / EMAIL_PASS) are not configured'
-            });
-        }
+function buildReceiptHtml({
+    customerName,
+    orderId,
+    gameName,
+    productName,
+    uid,
+    amount,
+    paymentMethod,
+    voucherCode
+}) {
+    const safeName = escapeHtml(customerName || 'Customer');
+    const safeOrderId = escapeHtml(orderId);
+    const safeGame = escapeHtml(gameName || 'Free Fire');
+    const safeProduct = escapeHtml(productName);
+    const safeUid = escapeHtml(uid || '');
+    const safeAmount = escapeHtml(amount ?? 0);
+    const safeMethod = escapeHtml(paymentMethod || 'Wallet Instant Pay');
+    const safeVoucher = escapeHtml(voucherCode || '');
 
-        const bottomBoxHtml = voucherCode
-            ? `
-            <div style="background: #fefce8; border: 1.5px dashed #ca8a04; padding: 14px; border-radius: 8px; margin-bottom: 20px; text-align: center;">
-                <div style="font-size: 11px; font-weight: bold; color: #a16207; letter-spacing: 0.5px; margin-bottom: 6px;">YOUR VOUCHER CODE</div>
-                <div style="font-family: monospace; font-size: 15px; font-weight: bold; color: #111827; word-break: break-all;">${voucherCode}</div>
-            </div>`
-            : `
-            <div style="background: #eff6ff; border: 1.5px dashed #2563EB; padding: 14px; border-radius: 8px; margin-bottom: 20px; text-align: center;">
-                <div style="font-size: 11px; font-weight: bold; color: #1d4ed8; letter-spacing: 0.5px; margin-bottom: 4px;">DELIVERED TO PLAYER UID</div>
-                <div style="font-family: monospace; font-size: 16px; font-weight: bold; color: #111827;">${uid || 'N/A'}</div>
-            </div>`;
+    const bottomBoxHtml = safeVoucher
+        ? `
+        <div style="background: #fefce8; border: 1.5px dashed #ca8a04; padding: 14px; border-radius: 8px; margin-bottom: 20px; text-align: center;">
+            <div style="font-size: 11px; font-weight: bold; color: #a16207; letter-spacing: 0.5px; margin-bottom: 6px;">YOUR VOUCHER CODE</div>
+            <div style="font-family: monospace; font-size: 15px; font-weight: bold; color: #111827; word-break: break-all;">${safeVoucher}</div>
+        </div>`
+        : `
+        <div style="background: #eff6ff; border: 1.5px dashed #2563EB; padding: 14px; border-radius: 8px; margin-bottom: 20px; text-align: center;">
+            <div style="font-size: 11px; font-weight: bold; color: #1d4ed8; letter-spacing: 0.5px; margin-bottom: 4px;">DELIVERED TO PLAYER UID</div>
+            <div style="font-family: monospace; font-size: 16px; font-weight: bold; color: #111827;">${safeUid || 'N/A'}</div>
+        </div>`;
 
-        const htmlTemplate = `
-        <div style="background-color: #f3f4f6; padding: 20px 10px; font-family: Arial, sans-serif;">
-            <div style="max-width: 480px; margin: auto; background: #ffffff; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.06);">
-                
-                <div style="background: #111827; color: #ffffff; padding: 18px; text-align: center; font-weight: bold; font-size: 18px; letter-spacing: 1px;">
-                    GAULE STORE
-                </div>
-
-                <div style="padding: 24px;">
-                    <h2 style="margin: 0 0 8px; color: #111827; text-align: center; font-size: 20px;">Order Completed</h2>
-                    <p style="margin: 0 0 22px; color: #4b5563; font-size: 13px; text-align: center; line-height: 1.5;">
-                        Hello <strong>${customerName}</strong>, your order has been successfully delivered.
-                    </p>
-
-                    <div style="border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden; margin-bottom: 16px;">
-                        <div style="background: #f9fafb; padding: 10px 14px; font-size: 11px; font-weight: bold; color: #374151; letter-spacing: 0.5px;">
-                            ORDER DETAILS
-                        </div>
-                        <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
-                            <tr>
-                                <td style="padding: 10px 14px; color: #6b7280; border-bottom: 1px solid #f3f4f6;">Order ID</td>
-                                <td style="padding: 10px 14px; color: #111827; font-weight: 600; text-align: right; border-bottom: 1px solid #f3f4f6;">#${orderId}</td>
-                            </tr>
-                            <tr>
-                                <td style="padding: 10px 14px; color: #6b7280; border-bottom: 1px solid #f3f4f6;">Game</td>
-                                <td style="padding: 10px 14px; color: #111827; font-weight: 600; text-align: right; border-bottom: 1px solid #f3f4f6;">${gameName}</td>
-                            </tr>
-                            <tr>
-                                <td style="padding: 10px 14px; color: #6b7280; border-bottom: 1px solid #f3f4f6;">Product</td>
-                                <td style="padding: 10px 14px; color: #111827; font-weight: 600; text-align: right; border-bottom: 1px solid #f3f4f6;">${productName}</td>
-                            </tr>
-                            <tr>
-                                <td style="padding: 10px 14px; color: #6b7280;">Payment Method</td>
-                                <td style="padding: 10px 14px; color: #111827; font-weight: 600; text-align: right;">${paymentMethod}</td>
-                            </tr>
-                        </table>
+    return `
+    <div style="background-color: #f3f4f6; padding: 20px 10px; font-family: Arial, sans-serif;">
+        <div style="max-width: 480px; margin: auto; background: #ffffff; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.06);">
+            <div style="background: #111827; color: #ffffff; padding: 18px; text-align: center; font-weight: bold; font-size: 18px; letter-spacing: 1px;">
+                GAULE STORE
+            </div>
+            <div style="padding: 24px;">
+                <h2 style="margin: 0 0 8px; color: #111827; text-align: center; font-size: 20px;">Order Completed</h2>
+                <p style="margin: 0 0 22px; color: #4b5563; font-size: 13px; text-align: center; line-height: 1.5;">
+                    Hello <strong>${safeName}</strong>, your order has been successfully delivered.
+                </p>
+                <div style="border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden; margin-bottom: 16px;">
+                    <div style="background: #f9fafb; padding: 10px 14px; font-size: 11px; font-weight: bold; color: #374151; letter-spacing: 0.5px;">
+                        ORDER DETAILS
                     </div>
-
-                    <table style="width: 100%; background: #111827; color: #ffffff; border-radius: 8px; margin-bottom: 18px;">
+                    <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
                         <tr>
-                            <td style="padding: 14px 16px; font-size: 14px; font-weight: 600;">Total</td>
-                            <td style="padding: 14px 16px; font-size: 18px; font-weight: bold; text-align: right;">Rs. ${amount}</td>
+                            <td style="padding: 10px 14px; color: #6b7280; border-bottom: 1px solid #f3f4f6;">Order ID</td>
+                            <td style="padding: 10px 14px; color: #111827; font-weight: 600; text-align: right; border-bottom: 1px solid #f3f4f6;">#${safeOrderId}</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 10px 14px; color: #6b7280; border-bottom: 1px solid #f3f4f6;">Game</td>
+                            <td style="padding: 10px 14px; color: #111827; font-weight: 600; text-align: right; border-bottom: 1px solid #f3f4f6;">${safeGame}</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 10px 14px; color: #6b7280; border-bottom: 1px solid #f3f4f6;">Product</td>
+                            <td style="padding: 10px 14px; color: #111827; font-weight: 600; text-align: right; border-bottom: 1px solid #f3f4f6;">${safeProduct}</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 10px 14px; color: #6b7280;">Payment Method</td>
+                            <td style="padding: 10px 14px; color: #111827; font-weight: 600; text-align: right;">${safeMethod}</td>
                         </tr>
                     </table>
-
-                    ${bottomBoxHtml}
-
-                    <div style="text-align: center; font-size: 11px; color: #9ca3af; line-height: 1.6; border-top: 1px solid #f3f4f6; padding-top: 14px;">
-                        © 2026 GAULE STORE. All rights reserved.<br>
-                        Fast • Secure • Trusted Gaming Recharge
-                    </div>
+                </div>
+                <table style="width: 100%; background: #111827; color: #ffffff; border-radius: 8px; margin-bottom: 18px;">
+                    <tr>
+                        <td style="padding: 14px 16px; font-size: 14px; font-weight: 600;">Total</td>
+                        <td style="padding: 14px 16px; font-size: 18px; font-weight: bold; text-align: right;">Rs. ${safeAmount}</td>
+                    </tr>
+                </table>
+                ${bottomBoxHtml}
+                <div style="text-align: center; font-size: 11px; color: #9ca3af; line-height: 1.6; border-top: 1px solid #f3f4f6; padding-top: 14px;">
+                    &copy; 2026 GAULE STORE. All rights reserved.<br>
+                    Fast &bull; Secure &bull; Trusted Gaming Recharge
                 </div>
             </div>
         </div>
-        `;
+    </div>
+    `;
+}
 
-        await transporter.sendMail({
-            from: `"GAULE STORE" <${process.env.EMAIL_USER}>`,
-            to: recipientEmail,
-            subject: `Order #${orderId} - Completed`,
-            html: htmlTemplate
-        });
+async function sendViaResend({ to, subject, html }) {
+    const apiKey = process.env.RESEND_API_KEY;
+    const fromEmail = process.env.RESEND_FROM || 'onboarding@resend.dev';
 
-        return res.status(200).json({
-            success: true,
-            message: 'Order completion email sent successfully'
-        });
-    } catch (error) {
-        console.error('Error sending order email:', error);
-        return res.status(500).json({
-            success: false,
-            message: error.message || 'Failed to send email'
-        });
+    const response = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+            'Authorization': `Bearer ${apiKey}`,
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            from: `GAULE STORE <${fromEmail}>`,
+            to: [to],
+            subject,
+            html
+        })
+    });
+
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+        throw new Error(data.message || data.error || `Resend HTTP ${response.status}`);
     }
+    return data;
+}
+
+const server = http.createServer(async (req, res) => {
+    const urlPath = (req.url || '/').split('?')[0];
+
+    if (req.method === 'OPTIONS') {
+        setCorsHeaders(res);
+        res.writeHead(204);
+        res.end();
+        return;
+    }
+
+    if (req.method === 'GET' && urlPath === '/') {
+        return sendJson(res, 200, { status: 'ok', service: 'Gaule Store Email Server' });
+    }
+
+    if (req.method === 'POST' && urlPath === '/api/send-order-email') {
+        try {
+            const body = await parseJsonBody(req);
+
+            const recipientEmail = String(body.toEmail || body.email || '').trim();
+            const customerName = String(body.customerName || body.customer_name || 'Customer').trim();
+            const orderId = String(body.orderId || body.order_id || '').trim();
+            const gameName = String(body.gameName || body.game_name || 'Free Fire').trim();
+            const productName = String(body.productName || body.product_name || 'Top Up').trim();
+            const uid = String(body.uid || body.player_id || '').trim();
+            const amount = body.amount ?? body.amountDue ?? 0;
+            const paymentMethod = String(body.paymentMethod || body.method || 'Wallet Instant Pay').trim();
+            const voucherCode = String(body.voucherCode || body.voucher_code || '').trim();
+
+            if (!recipientEmail || !orderId || !productName) {
+                return sendJson(res, 400, {
+                    success: false,
+                    message: 'Missing required fields: email, orderId, or productName'
+                });
+            }
+
+            const subject = `Order #${orderId} - Completed`;
+            const html = buildReceiptHtml({
+                customerName,
+                orderId,
+                gameName,
+                productName,
+                uid,
+                amount,
+                paymentMethod,
+                voucherCode
+            });
+
+            if (process.env.RESEND_API_KEY) {
+                await sendViaResend({
+                    to: recipientEmail,
+                    subject,
+                    html
+                });
+            } else {
+                if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
+                    return sendJson(res, 500, {
+                        success: false,
+                        message: 'Configure RESEND_API_KEY or EMAIL_USER / EMAIL_PASS in Render environment'
+                    });
+                }
+
+                await smtpTransporter.sendMail({
+                    from: `"GAULE STORE" <${process.env.EMAIL_USER}>`,
+                    to: recipientEmail,
+                    subject,
+                    html
+                });
+            }
+
+            return sendJson(res, 200, {
+                success: true,
+                message: 'Order completion email sent successfully'
+            });
+        } catch (err) {
+            console.error('Error sending order email:', err);
+            return sendJson(res, 500, {
+                success: false,
+                message: err.message || 'Failed to send email'
+            });
+        }
+    }
+
+    return sendJson(res, 404, { success: false, message: 'Route not found' });
 });
 
-app.listen(PORT, () => {
+server.listen(PORT, '0.0.0.0', () => {
     console.log(`Server running on port ${PORT}`);
 });
