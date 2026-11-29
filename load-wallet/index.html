@@ -1202,17 +1202,9 @@
 
       const btn = document.getElementById('submitBtn');
       btn.disabled = true;
-      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Verifying...';
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Submitting...';
 
       try {
-        const dupCheck = await db.ref('deposits').orderByChild('transactionId').equalTo(txnId).once('value');
-        if (dupCheck.exists()) {
-          showToast('This Transaction ID has already been submitted!');
-          btn.disabled = false;
-          btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Submit Deposit Request';
-          return;
-        }
-
         const depositData = {
           amount: amount,
           date: new Date().toLocaleString('en-US', { month: 'short', day: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
