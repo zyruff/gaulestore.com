@@ -1,167 +1,153 @@
-const express = require('express');
-const admin = require('firebase-admin');
-const cors = require('cors');
+import express from "express";
+import cors from "cors";
+import nodemailer from "nodemailer";
 
 const app = express();
+const PORT = process.env.PORT || 3000;
 
-app.set('trust proxy', 1);
 app.use(cors());
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(express.json({ limit: "1mb" }));
 
-try {
-  if (process.env.FIREBASE_SERVICE_ACCOUNT) {
-    const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
-    admin.initializeApp({
-      credential: admin.credential.cert(serviceAccount),
-      databaseURL: "https://rg-digital-store-default-rtdb.firebaseio.com"
-    });
-  } else {
-    admin.initializeApp({
-      credential: admin.credential.applicationDefault(),
-      databaseURL: "https://rg-digital-store-default-rtdb.firebaseio.com"
-    });
-  }
-  console.log("Firebase Admin & Realtime DB Initialized Successfully!");
-} catch (error) {
-  console.error("Firebase initialization error:", error);
+const STORE_GMAIL = process.env.STORE_GMAIL;
+const GMAIL_APP_PASS = process.env.GMAIL_APP_PASS;
+
+function escapeHtml(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 }
 
-const rtdb = admin.database();
-const PORT = process.env.PORT || 10000;
-const MASTER_API_SECRET = process.env.MASTER_API_SECRET;
-const MASTER_API_BASE = 'https://alicstore.com/api';
-
-async function fetchMasterPackages() {
-  try {
-    if (!MASTER_API_SECRET) return;
-    const response = await fetch(`${MASTER_API_BASE}/variations`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ secret_key: MASTER_API_SECRET })
-    });
-    const data = await response.json();
-    if (data.status === 'success') {
-      console.log("=== MASTER PANEL PACKAGES LOADED ===");
-    }
-  } catch (err) {
-    console.error("Error fetching packages:", err.message);
+function createTransporter() {
+  if (!STORE_GMAIL || !GMAIL_APP_PASS) {
+    throw new Error("Missing STORE_GMAIL or GMAIL_APP_PASS environment variables.");
   }
+
+  return nodemailer.createTransport({
+    service: "gmail",
+    auth: {
+      user: STORE_GMAIL,
+      pass: GMAIL_APP_PASS.replace(/\s+/g, ""),
+    },
+  });
 }
 
-app.get('/api/packages', async (req, res) => {
-  try {
-    const response = await fetch(`${MASTER_API_BASE}/variations`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ secret_key: MASTER_API_SECRET })
-    });
-    const data = await response.json();
-    res.json(data);
-  } catch (error) {
-    res.status(500).json({ status: 'error', message: error.message });
-  }
+function buildOrderCompletedHtml({
+  customerName,
+  orderId,
+  gameName,
+  productName,
+  paymentMethod,
+}) {
+  const safeName = escapeHtml(customerName || "Customer");
+  const safeOrderId = escapeHtml(String(orderId).replace(/^#/, ""));
+  const safeGame = escapeHtml(gameName || "Free Fire");
+  const safeProduct = escapeHtml(productName || "Top Up");
+  const safePayment = escapeHtml(paymentMethod || "Wallet Instant Pay");
+
+  return `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+</head>
+<body style="margin:0;padding:24px 12px;background:#f3f4f6;font-family:Arial,Helvetica,sans-serif;color:#1f2937;">
+  <div style="max-width:500px;margin:0 auto;background:#ffffff;border-radius:12px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,0.08);border:1px solid #e5e7eb;">
+    <div style="background:#000000;color:#ffffff;text-align:center;padding:22px 16px;font-size:18px;font-weight:700;letter-spacing:1.2px;">
+      RG DIGITAL STORE
+    </div>
+    <div style="padding:28px 22px;text-align:center;">
+      <h2 style="margin:0 0 10px;font-size:20px;font-weight:700;color:#111827;">Order Completed</h2>
+      <p style="margin:0 0 24px;font-size:14px;color:#4b5563;line-height:1.5;">
+        Hello <strong>${safeName}</strong>, your order has been successfully delivered.
+      </p>
+
+      <table width="100%" cellpadding="0" cellspacing="0" style="background:#f9fafb;border-radius:8px;padding:12px 16px;text-align:left;font-size:14px;border-collapse:collapse;">
+        <tr>
+          <td colspan="2" style="padding:4px 0 12px;font-size:11px;font-weight:700;color:#6b7280;letter-spacing:0.8px;text-transform:uppercase;">
+            ORDER DETAILS
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:10px 0;color:#6b7280;border-bottom:1px solid #e5e7eb;">Order ID</td>
+          <td style="padding:10px 0;color:#111827;font-weight:600;text-align:right;border-bottom:1px solid #e5e7eb;">#${safeOrderId}</td>
+        </tr>
+        <tr>
+          <td style="padding:10px 0;color:#6b7280;border-bottom:1px solid #e5e7eb;">Game</td>
+          <td style="padding:10px 0;color:#111827;font-weight:600;text-align:right;border-bottom:1px solid #e5e7eb;">${safeGame}</td>
+        </tr>
+        <tr>
+          <td style="padding:10px 0;color:#6b7280;border-bottom:1px solid #e5e7eb;">Product</td>
+          <td style="padding:10px 0;color:#111827;font-weight:600;text-align:right;border-bottom:1px solid #e5e7eb;">${safeProduct}</td>
+        </tr>
+        <tr>
+          <td style="padding:10px 0;color:#6b7280;">Payment Method</td>
+          <td style="padding:10px 0;color:#111827;font-weight:600;text-align:right;">${safePayment}</td>
+        </tr>
+      </table>
+    </div>
+  </div>
+</body>
+</html>`;
+}
+
+app.get("/", (_req, res) => {
+  res.status(200).json({ status: "ok", service: "RG Digital Store Mail Server" });
 });
 
-// Place Order API
-app.post('/api/place-order', async (req, res) => {
+app.post("/api/send-order-email", async (req, res) => {
   try {
-    const { package_id, player_id, client_order_id, quantity } = req.body;
+    const {
+      toEmail,
+      customerName,
+      orderId,
+      gameName,
+      productName,
+      paymentMethod,
+    } = req.body || {};
 
-    if (!package_id || !player_id || !client_order_id) {
-      return res.status(400).json({ status: 'error', message: 'Missing required fields' });
-    }
+    const cleanEmail = String(toEmail || "").trim();
+    const isValidEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail);
 
-    const protocol = req.headers['x-forwarded-proto'] || req.protocol;
-    const host = req.get('host');
-    const webhook_url = `${protocol}://${host}/api/webhook-receiver`;
-
-    const masterResponse = await fetch(`${MASTER_API_BASE}/place-order`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        secret_key: MASTER_API_SECRET,
-        package_id: Number(package_id),
-        player_id: String(player_id),
-        client_order_id: String(client_order_id),
-        quantity: Number(quantity || 1),
-        webhook_url: webhook_url
-      })
-    });
-
-    const masterData = await masterResponse.json();
-    console.log("Master Panel Response:", masterData);
-
-    res.status(masterResponse.status).json(masterData);
-  } catch (error) {
-    console.error("Place order error:", error);
-    res.status(500).json({ status: 'error', message: error.message });
-  }
-});
-
-// Webhook Receiver API
-app.post('/api/webhook-receiver', async (req, res) => {
-  try {
-    const { orderid, status, content } = req.body;
-    console.log("Received Webhook Data from Alic:", req.body);
-
-    if (!orderid) {
-      return res.status(400).json({ status: 'error', message: 'Missing orderid in webhook' });
-    }
-
-    let updatedStatus = 'pending';
-    if (status === 'success' || status === 'completed') {
-      updatedStatus = 'complete';
-    } else if (status === 'error' || status === 'failed' || status === 'cancelled') {
-      updatedStatus = 'cancelled';
-    } else {
-      updatedStatus = status;
-    }
-
-    const targetOrderId = String(orderid);
-    let orderUpdated = false;
-
-    const ordersRef = rtdb.ref('orders');
-    const snapshot = await ordersRef.once('value');
-
-    if (snapshot.exists()) {
-      const updates = {};
-      snapshot.forEach((childSnapshot) => {
-        const orderData = childSnapshot.val();
-        
-        // चाहे AlicStore ले नम्बर पठाओस् वा कस्टम आईडी, दुवैलाई म्याच गराउने
-        if (
-          String(orderData.clientOrderId) === targetOrderId || 
-          String(orderData.apiOrderId) === targetOrderId ||
-          childSnapshot.key === targetOrderId
-        ) {
-          updates[`${childSnapshot.key}/status`] = updatedStatus;
-          updates[`${childSnapshot.key}/webhookMessage`] = content || '';
-          orderUpdated = true;
-        }
+    if (!isValidEmail || !orderId || !productName) {
+      return res.status(400).json({
+        success: false,
+        error: "Valid toEmail, orderId, and productName are required.",
       });
-
-      if (orderUpdated) {
-        await ordersRef.update(updates);
-        console.log(`Realtime DB Order (${targetOrderId}) successfully updated to: ${updatedStatus}`);
-        return res.status(200).json({ status: 'success', message: 'Order status updated successfully' });
-      }
     }
 
-    console.warn(`Webhook order not found in Realtime DB: ${targetOrderId}`);
-    return res.status(404).json({ status: 'error', message: 'Order not found' });
+    const cleanOrderId = String(orderId).trim().replace(/^#/, "");
+    const transporter = createTransporter();
+    const html = buildOrderCompletedHtml({
+      customerName,
+      orderId: cleanOrderId,
+      gameName,
+      productName,
+      paymentMethod,
+    });
 
-  } catch (error) {
-    console.error("Webhook processing error:", error);
-    res.status(500).json({ status: 'error', message: error.message });
+    await transporter.sendMail({
+      from: `"RG DIGITAL STORE" <${STORE_GMAIL}>`,
+      to: cleanEmail,
+      subject: `Order #${cleanOrderId} - Complete`,
+      html,
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: "Order completion email sent.",
+    });
+  } catch (err) {
+    console.error("Failed to send order email:", err);
+    return res.status(500).json({
+      success: false,
+      error: "Failed to send email.",
+    });
   }
-});
-
-app.get('/', (req, res) => {
-  res.send('GAULE STORE Server is Running Successfully! 🚀');
 });
 
 app.listen(PORT, () => {
-  console.log(`Server is running on port ${PORT}`);
-  fetchMasterPackages();
+  console.log(`Mail server listening on port ${PORT}`);
 });
