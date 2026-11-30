@@ -783,16 +783,16 @@
             triggerUidError("Please enter your Game UID!");
             if (isFormValid) gameUidInput.focus();
             isFormValid = false;
-        } else if (uidValue !== currentCheckedUid || !verifiedPlayerName) {
-            triggerUidError("Please click Check to verify your Game UID first!");
-            if (isFormValid) gameUidInput.focus();
-            isFormValid = false;
         }
 
         if (!isFormValid) return;
 
+        const playerDisplay = (uidValue === currentCheckedUid && verifiedPlayerName)
+            ? verifiedPlayerName
+            : "Unverified";
+
         document.getElementById('modal-checkout-uid').innerText = uidValue;
-        document.getElementById('modal-checkout-player').innerText = verifiedPlayerName || "Unknown";
+        document.getElementById('modal-checkout-player').innerText = playerDisplay;
         document.getElementById('modal-checkout-item').innerText = selectedItemName;
         document.getElementById('modal-checkout-total').innerText = 'Rs ' + selectedItemPrice;
         document.getElementById('checkoutModal').classList.add('show');
@@ -833,6 +833,9 @@
             const userOrderId = 'RG-' + randomString + Date.now().toString().slice(-4);
             const now = new Date();
             const orderRef = push(ref(db, 'orders'));
+            const playerDisplay = (uidValue === currentCheckedUid && verifiedPlayerName)
+                ? verifiedPlayerName
+                : "Unverified";
 
             await set(orderRef, {
                 date: now.toLocaleDateString(),
@@ -844,7 +847,7 @@
                 product: selectedItemName,
                 amountDue: itemPriceNum,
                 uid: uidValue,
-                player_name: verifiedPlayerName || "Unknown",
+                player_name: playerDisplay,
                 clientOrderId: userOrderId,
                 status: "pending"
             });
