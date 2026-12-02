@@ -2,11 +2,13 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Load Wallet - RG Digital Store</title>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  
+
   <!-- Firebase SDKs -->
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
@@ -14,43 +16,63 @@
 
   <style>
     :root {
-      --bg-color: #f8fafc;
+      --bg-color: #f4f7fb;
+      --bg-gradient: radial-gradient(circle at top center, rgba(37, 99, 235, 0.08), transparent 55%), #f4f7fb;
       --card-bg: #ffffff;
+      --surface-subtle: #f8fafc;
       --border-color: #e2e8f0;
+      --border-strong: #cbd5e1;
       --primary: #0f172a;
       --accent: #2563eb;
       --accent-hover: #1d4ed8;
       --accent-soft: #eff6ff;
-      --success: #10b981;
+      --accent-border: #bfdbfe;
+      --success: #16a34a;
       --success-soft: #ecfdf5;
-      --warning: #f59e0b;
-      --warning-soft: #fef3c7;
-      --danger: #ef4444;
-      --danger-soft: #fee2e2;
+      --warning: #d97706;
+      --warning-soft: #fffbeb;
+      --warning-border: #fde68a;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --danger-border: #fecaca;
       --text-main: #0f172a;
+      --text-secondary: #475569;
       --text-muted: #64748b;
+      --radius-xl: 22px;
       --radius-lg: 18px;
       --radius-md: 12px;
-      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.04);
-      --shadow-md: 0 12px 28px -6px rgba(15, 23, 42, 0.08);
+      --radius-sm: 8px;
+      --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-sm: 0 4px 14px -4px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 16px 34px -10px rgba(15, 23, 42, 0.12);
+      --shadow-card-accent: 0 18px 34px -12px rgba(29, 78, 216, 0.38);
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
       -webkit-tap-highlight-color: transparent;
     }
 
+    html {
+      scroll-behavior: smooth;
+    }
+
     body {
-      background-color: var(--bg-color);
+      background: var(--bg-gradient);
       color: var(--text-main);
-      min-height: 100vh;
+      min-height: 100dvh;
       display: none;
       flex-direction: column;
       align-items: center;
-      padding: 0 0 85px 0;
+      padding: 0 0 calc(92px + env(safe-area-inset-bottom)) 0;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
     }
 
     /* Header Layout */
@@ -58,57 +80,146 @@
       width: 100%;
       display: flex;
       align-items: center;
-      padding: 12px 16px;
-      background: rgba(255, 255, 255, 0.95);
-      backdrop-filter: blur(8px);
-      border-bottom: 1.5px solid var(--border-color);
+      padding: 11px 16px;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(226, 232, 240, 0.85);
       justify-content: space-between;
       position: sticky;
       top: 0;
       z-index: 1000;
     }
 
-    .store-logo { height: 44px; width: auto; object-fit: contain; display: block; border-radius: 6px; }
-    
-    .header-right { display: flex; align-items: center; gap: 10px; position: relative; }
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      text-decoration: none;
+    }
+
+    .store-logo {
+      height: 40px;
+      width: auto;
+      object-fit: contain;
+      display: block;
+      border-radius: 8px;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      position: relative;
+    }
 
     .header-wallet {
       display: none;
       align-items: center;
-      gap: 6px;
-      background-color: var(--accent-soft);
-      border: 1px solid #bfdbfe;
-      color: var(--accent);
-      padding: 6px 12px;
-      border-radius: 20px;
+      gap: 7px;
+      background: linear-gradient(180deg, #eff6ff 0%, #dbeafe 100%);
+      border: 1px solid var(--accent-border);
+      color: var(--accent-hover);
+      padding: 7px 13px;
+      border-radius: 999px;
       font-size: 13px;
+      font-weight: 800;
+      text-decoration: none;
+      box-shadow: var(--shadow-xs);
+      transition: all 0.2s ease;
+    }
+
+    .header-wallet:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .header-wallet svg {
+      width: 15px;
+      height: 15px;
+      fill: currentColor;
+      flex-shrink: 0;
+    }
+
+    #profile-pic {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: none;
+      cursor: pointer;
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 0 1.5px var(--accent);
+      object-fit: cover;
+      transition: transform 0.2s ease;
+    }
+
+    #profile-pic:hover {
+      transform: scale(1.04);
+    }
+
+    #profile-dropdown {
+      display: none;
+      position: absolute;
+      top: 48px;
+      right: 0;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      padding: 16px;
+      width: 224px;
+      box-shadow: var(--shadow-md);
+      border-radius: var(--radius-md);
+      text-align: center;
+      z-index: 1200;
+    }
+
+    .user-name {
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 3px;
+      color: var(--text-main);
+    }
+
+    .user-email {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      word-break: break-all;
+    }
+
+    .change-name {
+      font-size: 12px;
+      color: var(--accent);
       font-weight: 700;
       text-decoration: none;
-      transition: all 0.2s;
+      display: inline-block;
+      margin-bottom: 12px;
     }
-    .header-wallet:hover { background-color: #dbeafe; }
-    .header-wallet svg { width: 16px; height: 16px; fill: var(--accent); }
 
-    #profile-pic { 
-      width: 36px; height: 36px; border-radius: 50%; display: none; 
-      cursor: pointer; border: 2px solid var(--accent); object-fit: cover; 
+    .change-name:hover {
+      text-decoration: underline;
     }
-    #profile-dropdown { 
-      display: none; position: absolute; top: 48px; right: 0; 
-      background: white; border: 1px solid var(--border-color); padding: 16px; 
-      width: 210px; box-shadow: var(--shadow-md); border-radius: 12px; 
-      text-align: center; z-index: 1000; 
-    }
-    .user-name { font-weight: 700; font-size: 14px; margin-bottom: 4px; color: var(--text-main); }
-    .user-email { font-size: 12px; color: var(--text-muted); margin-bottom: 12px; word-break: break-all; }
-    .change-name { font-size: 12px; color: var(--accent); font-weight: 600; text-decoration: none; display: block; margin-bottom: 14px; }
-    .logout-btn { background: var(--danger); color: white; border: none; padding: 9px 16px; font-weight: 600; cursor: pointer; border-radius: 8px; width: 100%; transition: 0.2s; }
-    .logout-btn:hover { background: #dc2626; }
 
+    .logout-btn {
+      background: var(--danger);
+      color: #ffffff;
+      border: none;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      border-radius: var(--radius-sm);
+      width: 100%;
+      transition: background 0.2s ease;
+    }
+
+    .logout-btn:hover {
+      background: #b91c1c;
+    }
+
+    /* Main Container */
     .wallet-container {
       width: 100%;
       max-width: 500px;
-      padding: 20px 16px;
+      padding: 20px 16px 0;
     }
 
     .page-header-row {
@@ -116,64 +227,110 @@
       align-items: center;
       justify-content: space-between;
       margin-bottom: 16px;
+      gap: 10px;
     }
 
     .page-main-title {
-      font-size: 19px;
+      font-size: 20px;
       font-weight: 800;
+      letter-spacing: -0.02em;
       color: var(--text-main);
     }
 
-    /* Balance Card */
+    .page-subtitle-pill {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      padding: 5px 10px;
+      border-radius: 999px;
+      box-shadow: var(--shadow-xs);
+    }
+
+    /* Premium Balance Card */
     .balance-card {
-      background: linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #1d4ed8 100%);
-      border-radius: var(--radius-lg);
+      background:
+        radial-gradient(circle at 88% 18%, rgba(96, 165, 250, 0.34), transparent 46%),
+        linear-gradient(135deg, #090d16 0%, #0f172a 48%, #1e3a8a 100%);
+      border-radius: var(--radius-xl);
       padding: 24px;
-      margin-bottom: 24px;
-      box-shadow: 0 12px 24px -8px rgba(37, 99, 235, 0.35);
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-card-accent);
       position: relative;
       overflow: hidden;
       color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.1);
     }
 
-    .balance-card::before {
+    .balance-card::after {
       content: "";
       position: absolute;
-      top: -50px;
-      right: -30px;
-      width: 160px;
-      height: 160px;
-      background: radial-gradient(circle, rgba(255, 255, 255, 0.12) 0%, transparent 70%);
+      bottom: -48px;
+      left: -24px;
+      width: 140px;
+      height: 140px;
+      background: radial-gradient(circle, rgba(59, 130, 246, 0.22) 0%, transparent 72%);
       border-radius: 50%;
+      pointer-events: none;
     }
 
     .balance-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
+      position: relative;
+      z-index: 1;
     }
 
     .balance-label {
-      font-size: 13px;
+      font-size: 12.5px;
       color: #cbd5e1;
-      font-weight: 500;
+      font-weight: 600;
+      letter-spacing: 0.01em;
     }
 
     .wallet-chip {
-      background: rgba(255, 255, 255, 0.15);
-      padding: 4px 10px;
-      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 4px 11px;
+      border-radius: 999px;
       font-size: 11px;
-      font-weight: 600;
-      backdrop-filter: blur(4px);
+      font-weight: 700;
+      color: #f8fafc;
+      backdrop-filter: blur(8px);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
     }
 
     .balance-amount {
-      font-size: 34px;
+      font-size: 35px;
       font-weight: 800;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
       color: #ffffff;
+      position: relative;
+      z-index: 1;
+      margin-bottom: 14px;
+    }
+
+    .balance-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 11.5px;
+      color: #cbd5e1;
+      position: relative;
+      z-index: 1;
+    }
+
+    .balance-footer i {
+      color: #34d399;
+      margin-right: 4px;
     }
 
     /* Section Card Wrapper */
@@ -182,32 +339,46 @@
       border: 1px solid var(--border-color);
       border-radius: var(--radius-lg);
       padding: 20px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
       box-shadow: var(--shadow-sm);
     }
 
     .section-title {
       font-size: 14px;
-      font-weight: 700;
+      font-weight: 800;
       color: var(--text-main);
       margin-bottom: 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
+    }
+
+    .section-title-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
     }
 
     .step-badge {
       background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
       color: var(--accent);
-      width: 22px;
-      height: 22px;
-      border-radius: 6px;
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       font-size: 12px;
       font-weight: 800;
-      margin-right: 6px;
+      flex-shrink: 0;
+    }
+
+    .step-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
     }
 
     /* Payment Methods Grid */
@@ -218,24 +389,26 @@
     }
 
     .method-card {
-      border: 2px solid var(--border-color);
-      border-radius: 14px;
-      padding: 14px 10px;
+      border: 1.5px solid var(--border-color);
+      border-radius: 15px;
+      padding: 15px 12px;
       text-align: center;
       cursor: pointer;
       transition: all 0.2s ease;
-      background: #ffffff;
+      background: var(--surface-subtle);
       position: relative;
     }
 
     .method-card:hover {
-      border-color: #cbd5e1;
+      border-color: var(--border-strong);
+      background: #ffffff;
       transform: translateY(-1px);
     }
 
     .method-card.active {
       border-color: var(--accent);
       background: var(--accent-soft);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
     }
 
     .method-card.active::after {
@@ -243,39 +416,50 @@
       font-family: "Font Awesome 6 Free";
       font-weight: 900;
       position: absolute;
-      top: 8px;
+      top: 9px;
       right: 10px;
       color: var(--accent);
-      font-size: 14px;
+      font-size: 15px;
     }
 
     .method-badge {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
       font-weight: 800;
       font-size: 14px;
-      margin-bottom: 6px;
-      color: #fff;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      margin-bottom: 8px;
+      color: #ffffff;
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.12);
     }
 
-    .esewa-bg { background: linear-gradient(135deg, #60bb46, #4ca334); }
-    .khalti-bg { background: linear-gradient(135deg, #5c2d91, #431d6e); }
+    .esewa-bg {
+      background: linear-gradient(135deg, #65c446 0%, #439b2b 100%);
+    }
+
+    .khalti-bg {
+      background: linear-gradient(135deg, #6b35ad 0%, #481d78 100%);
+    }
 
     .method-name {
-      font-size: 13px;
-      font-weight: 700;
+      font-size: 13.5px;
+      font-weight: 800;
       color: var(--text-main);
     }
 
-    /* Amount Input & Quick Chips */
+    .method-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    /* Amount Input */
     .amount-input-box {
       position: relative;
-      margin-bottom: 12px;
     }
 
     @keyframes shake {
@@ -286,6 +470,7 @@
 
     .amount-input-box.shake .amount-input {
       border-color: var(--danger) !important;
+      background: var(--danger-soft);
       animation: shake 0.4s ease-in-out;
     }
 
@@ -295,78 +480,53 @@
       top: 50%;
       transform: translateY(-50%);
       font-weight: 800;
-      font-size: 16px;
+      font-size: 14px;
       color: var(--text-muted);
+      background: #e2e8f0;
+      padding: 4px 8px;
+      border-radius: 6px;
+      pointer-events: none;
     }
 
     .amount-input {
       width: 100%;
-      padding: 15px 16px 15px 56px;
-      font-size: 22px;
+      padding: 15px 16px 15px 72px;
+      font-size: 23px;
       font-weight: 800;
       border: 1.5px solid var(--border-color);
       border-radius: var(--radius-md);
       outline: none;
       color: var(--text-main);
-      transition: all 0.2s;
-      background: #f8fafc;
+      transition: all 0.2s ease;
+      background: var(--surface-subtle);
     }
 
     .amount-input:focus {
       border-color: var(--accent);
       background: #ffffff;
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
-    }
-
-    .quick-amounts {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-    }
-
-    .quick-chip {
-      background: #f1f5f9;
-      border: 1px solid var(--border-color);
-      border-radius: 8px;
-      padding: 8px 4px;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text-main);
-      cursor: pointer;
-      text-align: center;
-      transition: all 0.15s;
-    }
-
-    .quick-chip:hover {
-      background: var(--accent-soft);
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-
-    .quick-chip:active {
-      transform: scale(0.95);
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
     }
 
     /* QR & Payment Details Box */
     .qr-box {
-      background: #f8fafc;
-      border: 1.5px dashed #cbd5e1;
-      border-radius: 14px;
-      padding: 20px;
+      background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 20px 16px;
       text-align: center;
     }
 
     .qr-placeholder {
-      width: 200px;
-      height: 200px;
+      width: 204px;
+      height: 204px;
       margin: 0 auto 14px;
       background: #ffffff;
       border: 1px solid var(--border-color);
-      border-radius: 14px;
+      border-radius: 16px;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 10px;
+      padding: 12px;
       box-shadow: var(--shadow-sm);
       transition: opacity 0.2s ease;
     }
@@ -375,6 +535,7 @@
       width: 100%;
       height: 100%;
       object-fit: contain;
+      border-radius: 8px;
     }
 
     .qr-empty-note {
@@ -382,14 +543,15 @@
       font-weight: 600;
       color: var(--text-muted);
       text-align: center;
-      line-height: 1.4;
+      line-height: 1.45;
     }
 
     .account-info {
       font-size: 13.5px;
-      font-weight: 700;
+      font-weight: 800;
       color: var(--text-main);
       margin-bottom: 12px;
+      min-height: 18px;
     }
 
     .qr-actions {
@@ -402,17 +564,17 @@
     .copy-pill {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
       background: #ffffff;
       border: 1px solid var(--border-color);
       padding: 8px 14px;
-      border-radius: 20px;
+      border-radius: 999px;
       font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
       color: var(--text-main);
-      transition: all 0.2s;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+      transition: all 0.2s ease;
+      box-shadow: var(--shadow-xs);
     }
 
     .copy-pill:hover {
@@ -421,12 +583,46 @@
       color: var(--accent);
     }
 
+    /* Payment Remarks Notice */
+    .remark-warning {
+      margin-top: 14px;
+      background: var(--danger-soft);
+      border: 1px solid var(--danger-border);
+      border-left: 4px solid var(--danger);
+      border-radius: 12px;
+      padding: 11px 13px;
+      text-align: left;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .remark-warning i {
+      color: var(--danger);
+      font-size: 15px;
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+
+    .remark-warning-text {
+      font-size: 12px;
+      line-height: 1.45;
+      color: #7f1d1d;
+      font-weight: 600;
+    }
+
+    .remark-warning-text strong {
+      font-weight: 800;
+      color: #991b1b;
+    }
+
     /* Form Inputs */
     .form-label-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
+      gap: 8px;
     }
 
     .view-example-link {
@@ -437,50 +633,89 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      transition: background 0.2s ease;
     }
-    .view-example-link:hover { text-decoration: underline; }
+
+    .view-example-link:hover {
+      background: #dbeafe;
+    }
+
+    .txn-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .txn-tag {
+      position: absolute;
+      left: 12px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--text-secondary);
+      background: #e2e8f0;
+      padding: 3px 7px;
+      border-radius: 6px;
+      pointer-events: none;
+      line-height: 1.2;
+    }
 
     .text-input {
       width: 100%;
-      padding: 13px 16px;
+      padding: 14px 16px 14px 66px;
       border: 1.5px solid var(--border-color);
       border-radius: var(--radius-md);
       font-size: 14px;
       font-weight: 600;
+      color: var(--text-main);
       outline: none;
-      transition: all 0.2s;
-      background: #f8fafc;
+      transition: all 0.2s ease;
+      background: var(--surface-subtle);
+    }
+
+    .text-input::placeholder {
+      color: #94a3b8;
+      font-weight: 500;
+      font-size: 13.5px;
+      letter-spacing: 0.01em;
     }
 
     .text-input:focus {
       border-color: var(--accent);
       background: #ffffff;
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
     }
 
     /* Submit Button */
     .submit-btn {
       width: 100%;
-      height: 50px;
-      background: var(--accent);
+      height: 52px;
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 100%);
       color: #ffffff;
       border: none;
       border-radius: var(--radius-md);
       font-size: 15px;
-      font-weight: 700;
+      font-weight: 800;
       cursor: pointer;
       transition: all 0.2s ease;
-      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+      box-shadow: 0 8px 18px -4px rgba(37, 99, 235, 0.42);
       margin-top: 16px;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 9px;
     }
 
     .submit-btn:hover {
-      background: var(--accent-hover);
+      filter: brightness(1.04);
       transform: translateY(-1px);
+    }
+
+    .submit-btn:active {
+      transform: translateY(0);
     }
 
     .submit-btn:disabled {
@@ -488,84 +723,162 @@
       box-shadow: none;
       cursor: not-allowed;
       transform: none;
+      filter: none;
     }
 
-    /* Deposit History Section */
-    .history-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      max-height: 300px;
-      overflow-y: auto;
+    /* My Deposits (Front Full Page Scroll Line-by-Line Layout) */
+    .deposits-card {
+      padding: 0;
+      overflow: hidden;
     }
 
-    .history-item {
-      background: #f8fafc;
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-md);
-      padding: 12px 14px;
+    .deposits-card-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-color);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      transition: 0.2s;
-    }
-
-    .history-item:hover {
+      gap: 10px;
       background: #ffffff;
-      border-color: #cbd5e1;
     }
 
-    .history-info {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .history-amt {
-      font-size: 14.5px;
+    .deposits-card-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 16px;
       font-weight: 800;
       color: var(--text-main);
     }
 
-    .history-meta {
+    .deposits-card-title i {
+      color: var(--text-main);
+      font-size: 16px;
+    }
+
+    .history-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      padding: 12px 16px;
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .history-tab {
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 6px 4px;
       font-size: 11.5px;
-      color: var(--text-muted);
+      font-weight: 700;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .history-tab:hover {
+      border-color: var(--border-strong);
+      color: var(--text-main);
+    }
+
+    .history-tab.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-hover);
+    }
+
+    .history-list {
       display: flex;
-      align-items: center;
+      flex-direction: column;
+      background: #ffffff;
+    }
+
+    .deposit-entry {
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      transition: background 0.15s ease;
+    }
+
+    .deposit-entry:last-child {
+      border-bottom: none;
+    }
+
+    .deposit-entry:hover {
+      background: #fafcff;
+    }
+
+    .deposit-line {
+      font-size: 14px;
+      line-height: 1.45;
+      color: var(--text-secondary);
+      font-weight: 500;
+      display: flex;
+      align-items: flex-start;
       flex-wrap: wrap;
       gap: 6px;
     }
 
-    .txn-badge {
-      background: #ffffff;
-      border: 1px solid var(--border-color);
-      padding: 2px 6px;
-      border-radius: 5px;
-      font-family: 'JetBrains Mono', monospace;
+    .deposit-label {
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .deposit-value {
+      color: #334155;
       font-weight: 600;
-      font-size: 11px;
-      color: var(--accent);
     }
 
-    .status-badge {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 20px;
-      text-transform: uppercase;
-      white-space: nowrap;
+    .deposit-txn-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #334155;
+      word-break: break-all;
     }
 
-    .status-processing { background: var(--warning-soft); color: #b45309; }
-    .status-approved { background: var(--success-soft); color: #047857; }
-    .status-rejected, .status-canceled, .status-cancelled { background: var(--danger-soft); color: #b91c1c; }
+    .deposit-message-value {
+      color: #1e293b;
+      font-weight: 600;
+      word-break: break-word;
+    }
+
+    .status-text-paid {
+      color: var(--success);
+      font-weight: 800;
+    }
+
+    .status-text-processing {
+      color: var(--warning);
+      font-weight: 800;
+    }
+
+    .status-text-rejected {
+      color: var(--danger);
+      font-weight: 800;
+    }
+
+    .history-empty {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+    }
 
     /* Modal Popup */
     .modal-overlay {
       position: fixed;
-      top: 0; left: 0; width: 100%; height: 100%;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
       background: rgba(15, 23, 42, 0.65);
-      backdrop-filter: blur(4px);
+      backdrop-filter: blur(6px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -573,28 +886,31 @@
       padding: 16px;
     }
 
-    .modal-overlay.show { display: flex; }
+    .modal-overlay.show {
+      display: flex;
+    }
 
     .modal-content {
-      background: #ffffff;
-      border-radius: var(--radius-lg);
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-xl);
       padding: 22px;
       width: 100%;
       max-width: 390px;
       box-shadow: var(--shadow-md);
-      animation: scaleUp 0.25s ease-out;
+      animation: scaleUp 0.24s ease-out;
     }
 
     @keyframes scaleUp {
-      from { transform: scale(0.92); opacity: 0; }
+      from { transform: scale(0.94); opacity: 0; }
       to { transform: scale(1); opacity: 1; }
     }
 
     .modal-img-box {
-      background: #f8fafc;
+      background: var(--surface-subtle);
       border: 1px solid var(--border-color);
-      border-radius: 12px;
-      padding: 10px;
+      border-radius: 14px;
+      padding: 12px;
       margin: 14px 0;
       text-align: center;
     }
@@ -611,18 +927,22 @@
       display: none;
       text-align: center;
       padding: 32px 20px;
-      background: #ffffff;
+      background: var(--card-bg);
       border: 1px solid var(--border-color);
-      border-radius: var(--radius-lg);
+      border-radius: var(--radius-xl);
       box-shadow: var(--shadow-md);
-      animation: scaleUp 0.35s ease-out;
+      animation: scaleUp 0.3s ease-out;
     }
 
-    .success-screen.show { display: block; }
+    .success-screen.show {
+      display: block;
+    }
 
     .success-icon {
-      width: 72px; height: 72px;
+      width: 72px;
+      height: 72px;
       background: var(--success-soft);
+      border: 1px solid #a7f3d0;
       color: var(--success);
       border-radius: 50%;
       display: flex;
@@ -631,14 +951,25 @@
       margin: 0 auto 18px;
     }
 
-    .success-title { font-size: 20px; font-weight: 800; margin-bottom: 8px; }
-    .success-desc { font-size: 13.5px; color: var(--text-muted); margin-bottom: 22px; line-height: 1.5; }
+    .success-title {
+      font-size: 21px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      color: var(--text-main);
+    }
+
+    .success-desc {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      margin-bottom: 22px;
+      line-height: 1.55;
+    }
 
     .success-details-card {
-      background: #f8fafc;
+      background: var(--surface-subtle);
       border: 1px solid var(--border-color);
       border-radius: var(--radius-md);
-      padding: 16px;
+      padding: 14px 16px;
       text-align: left;
       margin-bottom: 22px;
     }
@@ -648,16 +979,28 @@
       justify-content: space-between;
       align-items: center;
       font-size: 13px;
-      padding: 6px 0;
-      border-bottom: 1px dashed #e2e8f0;
+      padding: 8px 0;
+      border-bottom: 1px dashed var(--border-color);
+      gap: 10px;
     }
-    .success-row:last-child { border-bottom: none; }
-    .success-row span:first-child { color: var(--text-muted); }
-    .success-row span:last-child { font-weight: 700; }
+
+    .success-row:last-child {
+      border-bottom: none;
+    }
+
+    .success-row span:first-child {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .success-row span:last-child {
+      font-weight: 800;
+      color: var(--text-main);
+    }
 
     .new-deposit-btn {
       width: 100%;
-      padding: 13px;
+      height: 46px;
       background: var(--primary);
       color: #ffffff;
       border: none;
@@ -665,10 +1008,18 @@
       font-size: 14px;
       font-weight: 700;
       cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .new-deposit-btn:hover {
+      background: #1e293b;
     }
 
     /* Social Section */
-    .social-section { margin-top: 28px; }
+    .social-section {
+      margin-top: 24px;
+    }
+
     .social-grid {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
@@ -682,149 +1033,176 @@
       justify-content: center;
       padding: 12px 4px;
       border: 1px solid var(--border-color);
-      border-radius: 12px;
-      background: #ffffff;
+      border-radius: 14px;
+      background: var(--card-bg);
       color: var(--text-main);
       text-decoration: none;
       font-size: 11px;
-      font-weight: 600;
-      transition: all 0.2s;
+      font-weight: 700;
+      box-shadow: var(--shadow-xs);
+      transition: all 0.2s ease;
       gap: 6px;
     }
-    .social-btn:hover { transform: translateY(-2px); box-shadow: var(--shadow-sm); }
+
+    .social-btn:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-sm);
+    }
 
     .footer-copyright {
       text-align: center;
       font-size: 12px;
       color: var(--text-muted);
       margin-top: 24px;
+      font-weight: 500;
     }
 
     /* Toast */
     .toast {
       position: fixed;
-      bottom: 78px;
+      bottom: calc(78px + env(safe-area-inset-bottom));
       left: 50%;
       transform: translateX(-50%) translateY(100px);
       background: #0f172a;
       color: #ffffff;
       padding: 12px 20px;
-      border-radius: 30px;
+      border-radius: 999px;
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 700;
       box-shadow: var(--shadow-md);
       opacity: 0;
       transition: all 0.3s ease;
       z-index: 2500;
+      max-width: calc(100vw - 32px);
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
 
     /* Bottom Navigation Bar */
     .bottom-nav {
       position: fixed;
-      bottom: 0; left: 0; width: 100%;
-      background-color: #ffffff;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       display: flex;
       justify-content: space-around;
       align-items: center;
-      height: 64px;
+      height: calc(64px + env(safe-area-inset-bottom));
+      padding-bottom: env(safe-area-inset-bottom);
       border-top: 1px solid var(--border-color);
       z-index: 1000;
     }
+
     .bottom-nav .nav-item {
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       text-decoration: none;
-      color: #94a3b8;
+      color: #64748b;
       font-size: 11px;
-      font-weight: 600;
+      font-weight: 700;
       flex: 1;
       height: 100%;
       gap: 4px;
+      transition: color 0.2s ease;
     }
-    .bottom-nav .nav-item.active { color: var(--accent); }
+
+    .bottom-nav .nav-item.active {
+      color: var(--accent);
+    }
   </style>
 </head>
 <body>
 
   <!-- Top Header -->
-  <div class="header">
-    <a href="https://roshantamang2.com.np">
+  <header class="header">
+    <a href="https://roshantamang2.com.np" class="brand-link">
       <img src="https://roshantamang2.com.np/image/logo.png" alt="RG DIGITAL STORE" class="store-logo">
     </a>
     <div class="header-right">
-      <a href="#" id="header-wallet-btn" class="header-wallet">
+      <a href="#" id="header-wallet-btn" class="header-wallet tabular-nums">
         <svg viewBox="0 0 24 24"><path d="M21 18v1c0 1.1-.9 2-2 2H5c-1.11 0-2-.9-2-2V5c0-1.1.89-2 2-2h14c1.1 0 2 .9 2 2v1h-9c-1.11 0-2 .9-2 2v8c0 1.1.89 2 2 2h9zm-9-2h10V8H12v8zm4-2.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>
         <span>Rs. <span id="header-user-balance">0</span></span>
       </a>
 
-      <img id="profile-pic" onclick="toggleProfile(event)">
+      <img id="profile-pic" alt="User Profile" onclick="toggleProfile(event)">
       <div id="profile-dropdown">
         <div id="display-name" class="user-name"></div>
         <div id="display-email" class="user-email"></div>
-        <a href="https://myaccount.google.com/personal-info" target="_blank" class="change-name">Manage Account</a>
-        <button class="logout-btn" onclick="logoutUser()">Logout</button>
+        <a href="https://myaccount.google.com/personal-info" target="_blank" rel="noopener noreferrer" class="change-name">Manage Account</a>
+        <button type="button" class="logout-btn" onclick="logoutUser()">Logout</button>
       </div>
     </div>
-  </div>
+  </header>
 
-  <div class="wallet-container">
+  <main class="wallet-container">
     <div class="page-header-row">
-      <div class="page-main-title">Load Wallet</div>
+      <h1 class="page-main-title">Load Wallet</h1>
+      <span class="page-subtitle-pill"><i class="fa-solid fa-bolt" style="color: var(--accent);"></i> Instant Top-Up Ready</span>
     </div>
 
     <div id="mainFormContent">
       <!-- Balance Card -->
-      <div class="balance-card">
+      <section class="balance-card" aria-label="Wallet Balance">
         <div class="balance-top">
           <span class="balance-label">Available Balance</span>
           <span class="wallet-chip"><i class="fa-solid fa-shield-halved"></i> RG Wallet</span>
         </div>
-        <div class="balance-amount" id="userBalance">NPR 0</div>
-      </div>
+        <div class="balance-amount tabular-nums" id="userBalance">NPR 0</div>
+        <div class="balance-footer">
+          <span><i class="fa-solid fa-circle-check"></i> Verified Deposit Portal</span>
+          <span>NPR &bull; Instant Credit After Approval</span>
+        </div>
+      </section>
 
       <!-- Step 1: Payment Method -->
-      <div class="step-card">
+      <section class="step-card">
         <div class="section-title">
-          <span><span class="step-badge">1</span> Select Payment Method</span>
+          <span class="section-title-left"><span class="step-badge">1</span> Select Payment Method</span>
+          <span class="step-meta">QR &amp; Wallet</span>
         </div>
         <div class="methods-grid">
           <div class="method-card active" onclick="selectMethod('esewa', this)">
             <div class="method-badge esewa-bg">eS</div>
             <div class="method-name">eSewa</div>
+            <div class="method-sub">Mobile Wallet QR</div>
           </div>
           <div class="method-card" onclick="selectMethod('khalti', this)">
             <div class="method-badge khalti-bg">Kh</div>
             <div class="method-name">Khalti</div>
+            <div class="method-sub">Mobile Wallet QR</div>
           </div>
         </div>
-      </div>
+      </section>
 
       <!-- Step 2: Enter Amount -->
-      <div class="step-card">
+      <section class="step-card">
         <div class="section-title">
-          <span><span class="step-badge">2</span> Enter Amount</span>
-          <span style="font-size: 12px; color: var(--text-muted); font-weight: 600;">Min: NPR 10</span>
+          <span class="section-title-left"><span class="step-badge">2</span> Enter Amount</span>
+          <span class="step-meta tabular-nums">Min: NPR 10</span>
         </div>
         <div class="amount-input-box" id="amountBox">
           <span class="currency-prefix">NPR</span>
-          <input type="number" id="amountInput" class="amount-input" placeholder="0" min="10" />
+          <input type="number" id="amountInput" class="amount-input tabular-nums" placeholder="0" min="10" step="1" inputmode="numeric" />
         </div>
-        <div class="quick-amounts">
-          <div class="quick-chip" onclick="setQuickAmount(100)">+100</div>
-          <div class="quick-chip" onclick="setQuickAmount(500)">+500</div>
-          <div class="quick-chip" onclick="setQuickAmount(1000)">+1,000</div>
-          <div class="quick-chip" onclick="setQuickAmount(2000)">+2,000</div>
-        </div>
-      </div>
+      </section>
 
       <!-- Step 3: Scan & Pay -->
-      <div class="step-card">
+      <section class="step-card">
         <div class="section-title">
-          <span><span class="step-badge">3</span> Scan QR & Pay</span>
+          <span class="section-title-left"><span class="step-badge">3</span> Scan QR &amp; Pay</span>
+          <span class="step-meta">Step 3 of 4</span>
         </div>
         <div class="qr-box">
           <div class="qr-placeholder" id="qrWrapper">
@@ -835,43 +1213,69 @@
             </div>
           </div>
           <div class="account-info" id="accountTitle"></div>
-          
+
           <div class="qr-actions">
-            <div class="copy-pill" onclick="copyAccount()">
+            <button type="button" class="copy-pill tabular-nums" onclick="copyAccount()">
               <span id="accountNumber"></span>
               <i class="fa-regular fa-copy"></i>
-            </div>
-            <div class="copy-pill" onclick="downloadQR()">
+            </button>
+            <button type="button" class="copy-pill" onclick="downloadQR()">
               <i class="fa-solid fa-download"></i> Save QR
+            </button>
+          </div>
+
+          <div class="remark-warning" role="note">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <div class="remark-warning-text">
+              <strong>Important:</strong> Please do not write <strong>&ldquo;Top-up ❌&rdquo;</strong>, <strong>&ldquo;Free Fire ❌&rdquo;</strong>, or any game names in payment remarks. Write your name or leave remarks blank.
             </div>
           </div>
         </div>
-      </div>
+      </section>
 
       <!-- Step 4: Payment Proof & Submit -->
-      <div class="step-card">
+      <section class="step-card">
         <form id="depositForm" onsubmit="handleDepositSubmit(event)">
           <div class="form-label-row">
-            <span class="section-title" style="margin-bottom:0;"><span class="step-badge">4</span> Transaction ID / Remarks</span>
+            <span class="section-title" style="margin-bottom:0;">
+              <span class="section-title-left"><span class="step-badge">4</span> Transaction ID / Remarks</span>
+            </span>
             <span class="view-example-link" onclick="openTxnExampleModal()">
               <i class="fa-regular fa-circle-question"></i> Example
             </span>
           </div>
-          <input type="text" id="txnId" class="text-input" placeholder="e.g. 0A7X92B or Sender Name" autocomplete="off" />
+          <div class="txn-input-wrap">
+            <span class="txn-tag">E.G.</span>
+            <input type="text" id="txnId" class="text-input" placeholder="0A7X92B or Sender Name" autocomplete="off" />
+          </div>
 
           <button type="submit" class="submit-btn" id="submitBtn">
             <i class="fa-solid fa-paper-plane"></i> Submit Deposit Request
           </button>
         </form>
-      </div>
+      </section>
 
-      <!-- Customer Deposit History -->
-      <div class="step-card">
-        <div class="section-title">My Deposit History</div>
-        <div class="history-list" id="historyList">
-          <div style="text-align: center; padding: 16px; color: var(--text-muted); font-size: 13px;">Loading history...</div>
+      <!-- Customer Deposit History (Front Full Scroll Line-by-Line Style) -->
+      <section class="step-card deposits-card">
+        <div class="deposits-card-header">
+          <div class="deposits-card-title">
+            <i class="fa-regular fa-rectangle-list"></i>
+            <span>My Deposits</span>
+          </div>
+          <span class="step-meta" id="historyCountLabel">0 Total</span>
         </div>
-      </div>
+
+        <div class="history-tabs" role="tablist" aria-label="Filter deposit history">
+          <button type="button" class="history-tab active" data-filter="all" onclick="setHistoryFilter('all', this)">All</button>
+          <button type="button" class="history-tab" data-filter="processing" onclick="setHistoryFilter('processing', this)">Pending</button>
+          <button type="button" class="history-tab" data-filter="approved" onclick="setHistoryFilter('approved', this)">Paid</button>
+          <button type="button" class="history-tab" data-filter="rejected" onclick="setHistoryFilter('rejected', this)">Rejected</button>
+        </div>
+
+        <div class="history-list" id="historyList">
+          <div class="history-empty">Loading deposits...</div>
+        </div>
+      </section>
     </div>
 
     <!-- Transaction ID Example Modal -->
@@ -881,69 +1285,74 @@
           <h3 id="modalTitle" style="font-size: 16px; font-weight: 800;">Transaction ID Example</h3>
           <i class="fa-solid fa-xmark" style="cursor: pointer; font-size: 18px; color: var(--text-muted);" onclick="closeTxnExampleModal()"></i>
         </div>
-        <p style="font-size: 13px; color: var(--text-muted); line-height: 1.4;">Payment complete भएपछि receipt मा देखिने Transaction ID तल हेर्नुहोस्:</p>
+        <p style="font-size: 13px; color: var(--text-muted); line-height: 1.45;">Payment complete भएपछि receipt मा देखिने Transaction ID तल हेर्नुहोस्:</p>
         <div class="modal-img-box">
-          <img id="txnExampleImg" src="" alt="Transaction ID Example" style="display: none;" />
-          <div id="txnExampleEmpty" class="qr-empty-note">Example image not configured.</div>
+          <img id="txnExampleImg" src="https://roshantamang2.com.np/image/esewaexample.png" alt="Transaction ID Example" />
         </div>
         <button type="button" class="new-deposit-btn" onclick="closeTxnExampleModal()">Got It</button>
       </div>
     </div>
 
     <!-- Success Screen -->
-    <div id="successScreen" class="success-screen">
+    <section id="successScreen" class="success-screen">
       <div class="success-icon">
         <i class="fa-solid fa-check" style="font-size: 32px;"></i>
       </div>
       <div class="success-title">Request Submitted!</div>
-      <div class="success-desc">तपाईंको डिपोजिट अनुरोध प्राप्त भएको छ। भेरिफाई भएपछि ब्यालेन्स तुरुन्तै थपिनेछ।</div>
-      
+      <div class="success-desc">Your deposit request has been received. Your balance will be added immediately after verification.</div>
+
       <div class="success-details-card">
+        <div class="success-row">
+          <span>Serial NO</span>
+          <span id="resSerial" class="tabular-nums">#1</span>
+        </div>
         <div class="success-row">
           <span>Payment Method</span>
           <span id="resMethod">eSewa</span>
         </div>
         <div class="success-row">
-          <span>Deposit Amount</span>
-          <span id="resAmount">NPR 500</span>
+          <span>Transaction ID</span>
+          <span id="resTxn" style="font-family: 'JetBrains Mono', monospace;">0A7X92B</span>
         </div>
         <div class="success-row">
-          <span>Transaction ID</span>
-          <span id="resTxn" class="txn-badge">0A7X92B</span>
+          <span>Deposit Amount</span>
+          <span id="resAmount" class="tabular-nums">NPR 500</span>
         </div>
       </div>
 
-      <button class="new-deposit-btn" onclick="resetToForm()">Make Another Deposit</button>
-    </div>
+      <button type="button" class="new-deposit-btn" onclick="resetToForm()">Make Another Deposit</button>
+    </section>
 
     <!-- Support & Social -->
-    <div class="social-section">
-      <div class="section-title" style="margin-bottom: 10px;">Need Help? Connect With Us</div>
-      <div class="social-grid">
-        <a href="https://youtube.com" target="_blank" class="social-btn"><i class="fa-brands fa-youtube" style="color:#ff0000; font-size:18px;"></i><span>YouTube</span></a>
-        <a href="https://tiktok.com" target="_blank" class="social-btn"><i class="fa-brands fa-tiktok" style="color:#000000; font-size:18px;"></i><span>TikTok</span></a>
-        <a href="https://facebook.com" target="_blank" class="social-btn"><i class="fa-brands fa-facebook" style="color:#1877f2; font-size:18px;"></i><span>Facebook</span></a>
-        <a href="https://chat.whatsapp.com/GqvRSSHyEvG1u1w1OqPmVa" target="_blank" class="social-btn"><i class="fa-brands fa-whatsapp" style="color:#25d366; font-size:18px;"></i><span>WhatsApp</span></a>
-        <a href="https://messenger.com" target="_blank" class="social-btn"><i class="fa-brands fa-facebook-messenger" style="color:#006aff; font-size:18px;"></i><span>Messenger</span></a>
+    <section class="social-section">
+      <div class="section-title" style="margin-bottom: 10px;">
+        <span class="section-title-left">Need Help? Connect With Us</span>
       </div>
-    </div>
+      <div class="social-grid">
+        <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" class="social-btn"><i class="fa-brands fa-youtube" style="color:#ff0000; font-size:18px;"></i><span>YouTube</span></a>
+        <a href="https://tiktok.com" target="_blank" rel="noopener noreferrer" class="social-btn"><i class="fa-brands fa-tiktok" style="color:#0f172a; font-size:18px;"></i><span>TikTok</span></a>
+        <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" class="social-btn"><i class="fa-brands fa-facebook" style="color:#1877f2; font-size:18px;"></i><span>Facebook</span></a>
+        <a href="https://chat.whatsapp.com/GqvRSSHyEvG1u1w1OqPmVa" target="_blank" rel="noopener noreferrer" class="social-btn"><i class="fa-brands fa-whatsapp" style="color:#25d366; font-size:18px;"></i><span>WhatsApp</span></a>
+        <a href="https://messenger.com" target="_blank" rel="noopener noreferrer" class="social-btn"><i class="fa-brands fa-facebook-messenger" style="color:#006aff; font-size:18px;"></i><span>Messenger</span></a>
+      </div>
+    </section>
 
-    <div class="footer-copyright">
+    <footer class="footer-copyright">
       &copy; 2026 RG Digital Store. All rights reserved.
-    </div>
-  </div>
+    </footer>
+  </main>
 
   <!-- Toast -->
-  <div id="toast" class="toast">Copied!</div>
+  <div id="toast" class="toast" role="status" aria-live="polite">Copied!</div>
 
   <!-- Bottom Nav -->
-  <div class="bottom-nav">
+  <nav class="bottom-nav" aria-label="Bottom Navigation">
     <a href="https://roshantamang2.com.np" class="nav-item"><i class="fa-solid fa-house" style="font-size:17px;"></i><span>Home</span></a>
     <a href="https://roshantamang2.com.np" class="nav-item"><i class="fa-solid fa-bag-shopping" style="font-size:17px;"></i><span>Shop</span></a>
     <a href="https://roshantamang2.com.np/load-wallet" class="nav-item active"><i class="fa-solid fa-wallet" style="font-size:17px;"></i><span>Wallet</span></a>
     <a href="https://roshantamang2.com.np/order" class="nav-item"><i class="fa-solid fa-receipt" style="font-size:17px;"></i><span>Order</span></a>
     <a href="https://roshantamang2.com.np/account" class="nav-item"><i class="fa-solid fa-user" style="font-size:17px;"></i><span>Account</span></a>
-  </div>
+  </nav>
 
   <script>
     const firebaseConfig = {
@@ -961,8 +1370,12 @@
     const db = firebase.database();
     const auth = firebase.auth();
 
+    const DEFAULT_EXAMPLE_IMG = "https://roshantamang2.com.np/image/Esewaexample.png";
+
     let selectedMethod = 'esewa';
     let currentUser = null;
+    let userDeposits = [];
+    let activeHistoryFilter = 'all';
 
     // Populated dynamically from Admin Panel -> paymentSettings
     let paymentDetails = {
@@ -970,24 +1383,45 @@
         title: '',
         number: '',
         qr: '',
-        exampleImg: ''
+        exampleImg: DEFAULT_EXAMPLE_IMG
       },
       khalti: {
         title: '',
         number: '',
         qr: '',
-        exampleImg: ''
+        exampleImg: DEFAULT_EXAMPLE_IMG
       }
     };
+
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
 
     db.ref('paymentSettings').on('value', (snapshot) => {
       const data = snapshot.val();
       if (data) {
         if (data.esewa) {
-          paymentDetails.esewa = { ...paymentDetails.esewa, ...data.esewa };
+          paymentDetails.esewa = {
+            ...paymentDetails.esewa,
+            ...data.esewa,
+            exampleImg: (data.esewa.exampleImg && String(data.esewa.exampleImg).trim())
+              ? String(data.esewa.exampleImg).trim()
+              : DEFAULT_EXAMPLE_IMG
+          };
         }
         if (data.khalti) {
-          paymentDetails.khalti = { ...paymentDetails.khalti, ...data.khalti };
+          paymentDetails.khalti = {
+            ...paymentDetails.khalti,
+            ...data.khalti,
+            exampleImg: (data.khalti.exampleImg && String(data.khalti.exampleImg).trim())
+              ? String(data.khalti.exampleImg).trim()
+              : DEFAULT_EXAMPLE_IMG
+          };
         }
       }
       refreshActivePaymentView();
@@ -1020,36 +1454,22 @@
 
       const qrWrapper = document.getElementById('qrWrapper');
       qrWrapper.style.opacity = '0.3';
-      
+
       setTimeout(() => {
         refreshActivePaymentView();
         qrWrapper.style.opacity = '1';
       }, 150);
     }
 
-    function setQuickAmount(val) {
-      const input = document.getElementById('amountInput');
-      const current = parseInt(input.value) || 0;
-      input.value = current + val;
-    }
-
     function openTxnExampleModal() {
       const modal = document.getElementById('txnModal');
       const modalTitle = document.getElementById('modalTitle');
       const img = document.getElementById('txnExampleImg');
-      const emptyNote = document.getElementById('txnExampleEmpty');
-      const exampleUrl = (paymentDetails[selectedMethod]?.exampleImg || '').trim();
-      
+      const exampleUrl = (paymentDetails[selectedMethod]?.exampleImg || '').trim() || DEFAULT_EXAMPLE_IMG;
+
       modalTitle.innerText = selectedMethod === 'esewa' ? 'eSewa Transaction ID Example' : 'Khalti Transaction ID Example';
-      if (exampleUrl) {
-        img.src = exampleUrl;
-        img.style.display = 'block';
-        emptyNote.style.display = 'none';
-      } else {
-        img.removeAttribute('src');
-        img.style.display = 'none';
-        emptyNote.style.display = 'block';
-      }
+      img.src = exampleUrl;
+      img.style.display = 'block';
       modal.classList.add('show');
     }
 
@@ -1063,8 +1483,11 @@
         showToast('No account number set');
         return;
       }
-      navigator.clipboard.writeText(num);
-      showToast('Copied: ' + num);
+      navigator.clipboard.writeText(num).then(() => {
+        showToast('Copied: ' + num);
+      }).catch(() => {
+        showToast('Copied: ' + num);
+      });
     }
 
     function downloadQR() {
@@ -1086,7 +1509,7 @@
           showToast('QR Code Saved!');
         })
         .catch(() => {
-          window.open(imgUrl, '_blank');
+          window.open(imgUrl, '_blank', 'noopener,noreferrer');
         });
     }
 
@@ -1113,6 +1536,115 @@
       });
     }
 
+    window.setHistoryFilter = function (filterKey, btnEl) {
+      activeHistoryFilter = filterKey;
+      document.querySelectorAll('.history-tab').forEach(tab => tab.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+      renderDepositHistory();
+    };
+
+    function formatDepositDate(item) {
+      if (item.timestamp) {
+        const d = new Date(Number(item.timestamp));
+        if (!isNaN(d.getTime())) {
+          const dd = String(d.getDate()).padStart(2, '0');
+          const mm = String(d.getMonth() + 1).padStart(2, '0');
+          const yyyy = d.getFullYear();
+          const timeStr = d.toLocaleTimeString('en-US', {
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: true
+          });
+          return `${dd}-${mm}-${yyyy} ${timeStr}`;
+        }
+      }
+      return String(item.date || 'N/A');
+    }
+
+    function renderDepositHistory() {
+      const historyList = document.getElementById('historyList');
+      const countLabel = document.getElementById('historyCountLabel');
+      countLabel.innerText = `${userDeposits.length} Total`;
+
+      const filtered = userDeposits.filter(item => {
+        const st = String(item.status || 'processing').toLowerCase();
+        if (activeHistoryFilter === 'all') return true;
+        if (activeHistoryFilter === 'approved') return ['approved', 'paid'].includes(st);
+        if (activeHistoryFilter === 'rejected') return ['rejected', 'canceled', 'cancelled'].includes(st);
+        return st === activeHistoryFilter;
+      });
+
+      historyList.innerHTML = '';
+
+      if (filtered.length === 0) {
+        const emptyMsg = activeHistoryFilter === 'all'
+          ? 'No deposits found.'
+          : `No ${activeHistoryFilter} deposits found.`;
+        historyList.innerHTML = `<div class="history-empty">${escapeHtml(emptyMsg)}</div>`;
+        return;
+      }
+
+      filtered.forEach((item) => {
+        const rawStatus = String(item.status || 'processing').toLowerCase();
+        let statusClass = 'status-text-processing';
+        let displayStatus = rawStatus;
+
+        if (['approved', 'paid'].includes(rawStatus)) {
+          statusClass = 'status-text-paid';
+          displayStatus = 'paid';
+        } else if (['rejected', 'canceled', 'cancelled'].includes(rawStatus)) {
+          statusClass = 'status-text-rejected';
+          displayStatus = rawStatus;
+        }
+
+        const serialNo = escapeHtml(item.serialNo ?? item.serial ?? '-');
+        const dateText = escapeHtml(formatDepositDate(item));
+        const methodText = escapeHtml(item.method || 'eSewa');
+        const txnIdEscaped = escapeHtml(item.transactionId || item.txnId || 'N/A');
+        const amountVal = Math.round(Number(item.amount || 0));
+        const adminMsg = String(item.message ?? item.adminMessage ?? item.note ?? item.reason ?? '').trim();
+
+        const messageLineHtml = adminMsg
+          ? `<div class="deposit-line">
+               <span class="deposit-label">Message:</span>
+               <span class="deposit-message-value">${escapeHtml(adminMsg)}</span>
+             </div>`
+          : '';
+
+        const entry = document.createElement('div');
+        entry.className = 'deposit-entry';
+        entry.innerHTML = `
+          <div class="deposit-line tabular-nums">
+            <span class="deposit-label">Serial NO:</span>
+            <span class="deposit-value">${serialNo}</span>
+          </div>
+          <div class="deposit-line tabular-nums">
+            <span class="deposit-label">Date:</span>
+            <span class="deposit-value">${dateText}</span>
+          </div>
+          <div class="deposit-line">
+            <span class="deposit-label">Payment Method:</span>
+            <span class="deposit-value">${methodText}</span>
+          </div>
+          <div class="deposit-line">
+            <span class="deposit-label">Transaction ID:</span>
+            <span class="deposit-txn-value">${txnIdEscaped}</span>
+          </div>
+          <div class="deposit-line tabular-nums">
+            <span class="deposit-label">Amount:</span>
+            <span class="deposit-value">${amountVal} RS</span>
+          </div>
+          <div class="deposit-line">
+            <span class="deposit-label">Status:</span>
+            <span class="${statusClass}">${escapeHtml(displayStatus)}</span>
+          </div>
+          ${messageLineHtml}
+        `;
+        historyList.appendChild(entry);
+      });
+    }
+
     auth.onAuthStateChanged((user) => {
       if (!user) {
         window.location.href = 'https://roshantamang2.com.np/login';
@@ -1135,43 +1667,15 @@
         document.getElementById('header-user-balance').innerText = bal.toLocaleString();
       });
 
-      const historyList = document.getElementById('historyList');
       db.ref('deposits').orderByChild('uid').equalTo(user.uid).on('value', (snapshot) => {
-        historyList.innerHTML = '';
         const deposits = [];
-        
         snapshot.forEach((childSnapshot) => {
           deposits.push({ id: childSnapshot.key, ...childSnapshot.val() });
         });
 
         deposits.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
-
-        if (deposits.length === 0) {
-          historyList.innerHTML = '<div style="text-align: center; padding: 20px; color: var(--text-muted); font-size: 13px;">No deposit history found.</div>';
-          return;
-        }
-
-        deposits.forEach(item => {
-          const rawStatus = (item.status || 'processing').toLowerCase();
-          let statusClass = 'status-processing';
-          if (rawStatus === 'approved') statusClass = 'status-approved';
-          else if (['rejected', 'canceled', 'cancelled'].includes(rawStatus)) statusClass = 'status-rejected';
-
-          const statusText = rawStatus.charAt(0).toUpperCase() + rawStatus.slice(1);
-          const amountVal = Math.round(Number(item.amount || 0)).toLocaleString();
-          const txnId = item.transactionId || item.txnId || 'N/A';
-
-          const historyItem = document.createElement('div');
-          historyItem.className = 'history-item';
-          historyItem.innerHTML = `
-            <div class="history-info">
-              <span class="history-amt">NPR ${amountVal} <span style="font-size:11.5px; color:var(--text-muted); font-weight:600;">• ${item.method || 'eSewa'}</span></span>
-              <span class="history-meta"><span class="txn-badge">${txnId}</span> ${item.date || ''}</span>
-            </div>
-            <span class="status-badge ${statusClass}">${statusText}</span>
-          `;
-          historyList.appendChild(historyItem);
-        });
+        userDeposits = deposits;
+        renderDepositHistory();
       });
     });
 
@@ -1182,7 +1686,7 @@
       const amountInput = document.getElementById('amountInput');
       const amountBox = document.getElementById('amountBox');
       const txnIdInput = document.getElementById('txnId');
-      
+
       const amount = parseFloat(amountInput.value);
       const txnId = txnIdInput.value.trim();
 
@@ -1205,13 +1709,32 @@
       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Submitting...';
 
       try {
+        const counterRef = db.ref('counters/depositSerial');
+        const txResult = await counterRef.transaction((currentVal) => {
+          return (Number(currentVal) || 0) + 1;
+        });
+
+        if (!txResult.committed) {
+          throw new Error('Could not allocate serial number');
+        }
+
+        const nextSerial = Number(txResult.snapshot.val()) || 1;
+
         const depositData = {
+          serialNo: nextSerial,
           amount: amount,
-          date: new Date().toLocaleString('en-US', { month: 'short', day: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
+          date: new Date().toLocaleString('en-US', {
+            month: 'short',
+            day: '2-digit',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+          }),
           email: currentUser.email,
           method: selectedMethod === 'esewa' ? 'eSewa' : 'Khalti',
           name: currentUser.displayName || currentUser.email.split('@')[0],
           status: 'processing',
+          message: '',
           timestamp: Date.now(),
           transactionId: txnId,
           uid: currentUser.uid
@@ -1219,9 +1742,10 @@
 
         await db.ref('deposits').push(depositData);
 
+        document.getElementById('resSerial').innerText = '#' + nextSerial;
         document.getElementById('resMethod').innerText = depositData.method;
-        document.getElementById('resAmount').innerText = 'NPR ' + Math.round(amount).toLocaleString();
         document.getElementById('resTxn').innerText = txnId;
+        document.getElementById('resAmount').innerText = 'NPR ' + Math.round(amount).toLocaleString();
 
         document.getElementById('mainFormContent').style.display = 'none';
         document.getElementById('successScreen').classList.add('show');
