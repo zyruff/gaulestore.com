@@ -6,7 +6,7 @@
   <title>Load Wallet - RG Digital Store</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
   <!-- Firebase SDKs -->
@@ -98,7 +98,7 @@
     }
 
     .store-logo {
-      height: 40px;
+      height: 45px;
       width: auto;
       object-fit: contain;
       display: block;
@@ -616,7 +616,7 @@
       color: #991b1b;
     }
 
-    /* Form Inputs */
+    /* Step 4 Random Remark Box */
     .form-label-row {
       display: flex;
       justify-content: space-between;
@@ -643,50 +643,70 @@
       background: #dbeafe;
     }
 
-    .txn-input-wrap {
-      position: relative;
+    .generated-remark-box {
+      background: linear-gradient(180deg, #f8fafc 0%, #eff6ff 100%);
+      border: 1.5px solid var(--accent-border);
+      border-radius: 14px;
+      padding: 14px;
       display: flex;
       align-items: center;
+      justify-content: space-between;
+      gap: 10px;
     }
 
-    .txn-tag {
-      position: absolute;
-      left: 12px;
-      font-size: 10.5px;
-      font-weight: 700;
-      letter-spacing: 0.02em;
-      color: var(--text-secondary);
-      background: #e2e8f0;
-      padding: 3px 7px;
-      border-radius: 6px;
-      pointer-events: none;
-      line-height: 1.2;
+    .remark-code-display {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: var(--accent-hover);
+      user-select: all;
     }
 
-    .text-input {
-      width: 100%;
-      padding: 14px 16px 14px 66px;
-      border: 1.5px solid var(--border-color);
-      border-radius: var(--radius-md);
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--text-main);
-      outline: none;
-      transition: all 0.2s ease;
-      background: var(--surface-subtle);
+    .remark-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
     }
 
-    .text-input::placeholder {
-      color: #94a3b8;
-      font-weight: 500;
-      font-size: 13.5px;
-      letter-spacing: 0.01em;
-    }
-
-    .text-input:focus {
-      border-color: var(--accent);
+    .remark-action-btn {
       background: #ffffff;
-      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 8px 11px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.18s ease;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .remark-action-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .remark-helper-note {
+      margin-top: 9px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      font-weight: 600;
+      line-height: 1.45;
+    }
+
+    .remark-helper-note code {
+      font-family: 'JetBrains Mono', monospace;
+      background: #f1f5f9;
+      padding: 1px 6px;
+      border-radius: 5px;
+      color: var(--text-main);
+      font-weight: 700;
     }
 
     /* Submit Button */
@@ -836,8 +856,9 @@
     .deposit-txn-value {
       font-family: 'JetBrains Mono', monospace;
       font-size: 13.5px;
-      font-weight: 600;
-      color: #334155;
+      font-weight: 700;
+      color: #1e293b;
+      letter-spacing: 0.04em;
       word-break: break-all;
     }
 
@@ -1227,27 +1248,39 @@
           <div class="remark-warning" role="note">
             <i class="fa-solid fa-triangle-exclamation"></i>
             <div class="remark-warning-text">
-              <strong>Important:</strong> Please do not write <strong>&ldquo;Top-up ❌&rdquo;</strong>, <strong>&ldquo;Free Fire ❌&rdquo;</strong>, or any game names in payment remarks. Write your name or leave remarks blank.
+              <strong>Important:</strong> Please do not write <strong>&ldquo;Top-up&rdquo;</strong>, <strong>&ldquo;Free Fire&rdquo;</strong>, or any game names in payment remarks. Write your generated <strong>Remark code</strong> below.
             </div>
           </div>
         </div>
       </section>
 
-      <!-- Step 4: Payment Proof & Submit -->
+      <!-- Step 4: Auto-Generated Remark & Submit -->
       <section class="step-card">
         <form id="depositForm" onsubmit="handleDepositSubmit(event)">
           <div class="form-label-row">
             <span class="section-title" style="margin-bottom:0;">
-              <span class="section-title-left"><span class="step-badge">4</span> Transaction ID / Remarks</span>
+              <span class="section-title-left"><span class="step-badge">4</span> Payment Remark</span>
             </span>
             <span class="view-example-link" onclick="openTxnExampleModal()">
               <i class="fa-regular fa-circle-question"></i> Example
             </span>
           </div>
-          <div class="txn-input-wrap">
-            <span class="txn-tag">E.G.</span>
-            <input type="text" id="txnId" class="text-input" placeholder="0A7X92B or Sender Name" autocomplete="off" />
+
+          <div class="generated-remark-box">
+            <span id="generatedRemarkText" class="remark-code-display">GY2B7J</span>
+            <div class="remark-actions">
+              <button type="button" class="remark-action-btn" onclick="copyRemarkCode()">
+                <i class="fa-regular fa-copy"></i> Copy
+              </button>
+              <button type="button" class="remark-action-btn" onclick="regenerateRemarkCode()" title="Generate New Remark">
+                <i class="fa-solid fa-rotate"></i> New
+              </button>
+            </div>
           </div>
+
+          <p class="remark-helper-note">
+            Payment गर्दा eSewa / Khalti को Remark मा <code id="remarkHintCode">GY2B7J</code> लेख्नुहोस्, अनि तल Submit गर्नुहोस्।
+          </p>
 
           <button type="submit" class="submit-btn" id="submitBtn">
             <i class="fa-solid fa-paper-plane"></i> Submit Deposit Request
@@ -1285,9 +1318,9 @@
           <h3 id="modalTitle" style="font-size: 16px; font-weight: 800;">Transaction ID Example</h3>
           <i class="fa-solid fa-xmark" style="cursor: pointer; font-size: 18px; color: var(--text-muted);" onclick="closeTxnExampleModal()"></i>
         </div>
-        <p style="font-size: 13px; color: var(--text-muted); line-height: 1.45;">Payment complete भएपछि receipt मा देखिने Transaction ID तल हेर्नुहोस्:</p>
+        <p style="font-size: 13px; color: var(--text-muted); line-height: 1.45;">Payment complete भएपछि receipt मा देखिने विवरण तल हेर्नुहोस्:</p>
         <div class="modal-img-box">
-          <img id="txnExampleImg" src="https://roshantamang2.com.np/image/esewaexample.png" alt="Transaction ID Example" />
+          <img id="txnExampleImg" src="https://roshantamang2.com.np/image/Esewaexample.png" alt="Transaction ID Example" />
         </div>
         <button type="button" class="new-deposit-btn" onclick="closeTxnExampleModal()">Got It</button>
       </div>
@@ -1311,8 +1344,8 @@
           <span id="resMethod">eSewa</span>
         </div>
         <div class="success-row">
-          <span>Transaction ID</span>
-          <span id="resTxn" style="font-family: 'JetBrains Mono', monospace;">0A7X92B</span>
+          <span>Remark</span>
+          <span id="resTxn" style="font-family: 'JetBrains Mono', monospace; letter-spacing: 0.08em;">GY2B7J</span>
         </div>
         <div class="success-row">
           <span>Deposit Amount</span>
@@ -1371,11 +1404,13 @@
     const auth = firebase.auth();
 
     const DEFAULT_EXAMPLE_IMG = "https://roshantamang2.com.np/image/Esewaexample.png";
+    const REMARK_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
     let selectedMethod = 'esewa';
     let currentUser = null;
     let userDeposits = [];
     let activeHistoryFilter = 'all';
+    let currentRemarkCode = generateRandomRemark(6);
 
     // Populated dynamically from Admin Panel -> paymentSettings
     let paymentDetails = {
@@ -1392,6 +1427,45 @@
         exampleImg: DEFAULT_EXAMPLE_IMG
       }
     };
+
+    function generateRandomRemark(length = 6) {
+      let result = '';
+      if (window.crypto && window.crypto.getRandomValues) {
+        const bytes = new Uint8Array(length);
+        window.crypto.getRandomValues(bytes);
+        for (let i = 0; i < length; i++) {
+          result += REMARK_CHARS[bytes[i] % REMARK_CHARS.length];
+        }
+      } else {
+        for (let i = 0; i < length; i++) {
+          result += REMARK_CHARS[Math.floor(Math.random() * REMARK_CHARS.length)];
+        }
+      }
+      return result;
+    }
+
+    function applyRemarkToUI(code) {
+      currentRemarkCode = code;
+      document.getElementById('generatedRemarkText').innerText = code;
+      document.getElementById('remarkHintCode').innerText = code;
+    }
+
+    function regenerateRemarkCode() {
+      applyRemarkToUI(generateRandomRemark(6));
+      showToast('New Remark: ' + currentRemarkCode);
+    }
+
+    function copyRemarkCode() {
+      if (!currentRemarkCode) return;
+      navigator.clipboard.writeText(currentRemarkCode).then(() => {
+        showToast('Copied Remark: ' + currentRemarkCode);
+      }).catch(() => {
+        showToast('Copied Remark: ' + currentRemarkCode);
+      });
+    }
+
+    // Initialize remark on load
+    applyRemarkToUI(currentRemarkCode);
 
     function escapeHtml(value) {
       return String(value ?? '')
@@ -1467,7 +1541,7 @@
       const img = document.getElementById('txnExampleImg');
       const exampleUrl = (paymentDetails[selectedMethod]?.exampleImg || '').trim() || DEFAULT_EXAMPLE_IMG;
 
-      modalTitle.innerText = selectedMethod === 'esewa' ? 'eSewa Transaction ID Example' : 'Khalti Transaction ID Example';
+      modalTitle.innerText = selectedMethod === 'esewa' ? 'eSewa Remark Example' : 'Khalti Remark Example';
       img.src = exampleUrl;
       img.style.display = 'block';
       modal.classList.add('show');
@@ -1601,7 +1675,7 @@
         const serialNo = escapeHtml(item.serialNo ?? item.serial ?? '-');
         const dateText = escapeHtml(formatDepositDate(item));
         const methodText = escapeHtml(item.method || 'eSewa');
-        const txnIdEscaped = escapeHtml(item.transactionId || item.txnId || 'N/A');
+        const remarkEscaped = escapeHtml(item.remark || item.transactionId || item.txnId || 'N/A');
         const amountVal = Math.round(Number(item.amount || 0));
         const adminMsg = String(item.message ?? item.adminMessage ?? item.note ?? item.reason ?? '').trim();
 
@@ -1628,8 +1702,8 @@
             <span class="deposit-value">${methodText}</span>
           </div>
           <div class="deposit-line">
-            <span class="deposit-label">Transaction ID:</span>
-            <span class="deposit-txn-value">${txnIdEscaped}</span>
+            <span class="deposit-label">Remark:</span>
+            <span class="deposit-txn-value">${remarkEscaped}</span>
           </div>
           <div class="deposit-line tabular-nums">
             <span class="deposit-label">Amount:</span>
@@ -1685,22 +1759,14 @@
 
       const amountInput = document.getElementById('amountInput');
       const amountBox = document.getElementById('amountBox');
-      const txnIdInput = document.getElementById('txnId');
-
       const amount = parseFloat(amountInput.value);
-      const txnId = txnIdInput.value.trim();
+      const remarkCode = currentRemarkCode || generateRandomRemark(6);
 
       if (!amount || isNaN(amount) || amount < 10) {
         showToast('Minimum deposit amount is NPR 10');
         amountBox.classList.add('shake');
         setTimeout(() => amountBox.classList.remove('shake'), 400);
         amountInput.focus();
-        return;
-      }
-
-      if (txnId.length < 4) {
-        showToast('Please enter a valid Transaction ID');
-        txnIdInput.focus();
         return;
       }
 
@@ -1736,7 +1802,8 @@
           status: 'processing',
           message: '',
           timestamp: Date.now(),
-          transactionId: txnId,
+          remark: remarkCode,
+          transactionId: remarkCode,
           uid: currentUser.uid
         };
 
@@ -1744,7 +1811,7 @@
 
         document.getElementById('resSerial').innerText = '#' + nextSerial;
         document.getElementById('resMethod').innerText = depositData.method;
-        document.getElementById('resTxn').innerText = txnId;
+        document.getElementById('resTxn').innerText = remarkCode;
         document.getElementById('resAmount').innerText = 'NPR ' + Math.round(amount).toLocaleString();
 
         document.getElementById('mainFormContent').style.display = 'none';
@@ -1760,6 +1827,7 @@
 
     function resetToForm() {
       document.getElementById('depositForm').reset();
+      applyRemarkToUI(generateRandomRemark(6));
       document.getElementById('successScreen').classList.remove('show');
       document.getElementById('mainFormContent').style.display = 'block';
     }
