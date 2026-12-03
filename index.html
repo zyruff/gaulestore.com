@@ -246,7 +246,7 @@
             text-overflow: ellipsis;
         }
 
-        /* Auto Delivery Badge */
+        /* Delivery Badge */
         .badge-tag {
             position: absolute;
             top: 0;
@@ -956,8 +956,6 @@
         .chat-option-row.whatsapp:hover .chat-circle-icon { background: #25D366; color: #ffffff; }
         .chat-option-row.messenger .chat-circle-icon { color: #0084FF; border-color: #0084FF; }
         .chat-option-row.messenger:hover .chat-circle-icon { background: #0084FF; color: #ffffff; }
-        .chat-option-row.livechat .chat-circle-icon { color: #4f46e5; border-color: #4f46e5; }
-        .chat-option-row.livechat:hover .chat-circle-icon { background: #4f46e5; color: #ffffff; }
     </style>
 </head>
 <body>
@@ -991,9 +989,9 @@
 <!-- Swiper Banner Slider -->
 <div class="swiper">
     <div class="swiper-wrapper">
-        <div class="swiper-slide"><img src="image1.png" alt="RG Digital Store"></div>
-        <div class="swiper-slide"><img src="image2.png" alt="Upcoming Events"></div>
-        <div class="swiper-slide"><img src="image3.png" alt="Trusted Service"></div>
+        <div class="swiper-slide"><img src="/image1.png" alt="RG Digital Store"></div>
+        <div class="swiper-slide"><img src="/image2.png" alt="Upcoming Events"></div>
+        <div class="swiper-slide"><img src="/image3.png" alt="Trusted Service"></div>
     </div>
     <div class="swiper-pagination"></div>
 </div>
@@ -1017,7 +1015,7 @@
     <div class="service-container">
         <div class="service-item">
             <a href="https://roshantamang2.com.np/product/free-fire-auto-top-up-nepal" class="service-card" style="border: 2px solid #2563EB;">
-                <div class="badge-tag"><i class="fa-solid fa-bolt" style="font-size: 7px;"></i>MANUAL</div>
+                <div class="badge-tag"><i class="fa-solid fa-clock" style="font-size: 7px;"></i>MANUAL</div>
                 <img src="https://roshantamang2.com.np/image/free_fire.png" alt="Free Fire">
             </a>
             <div class="service-label">FREE FIRE</div>
@@ -1025,7 +1023,7 @@
        
         <div class="service-item">
             <a href="https://roshantamang2.com.np/product/level-up-pass-top-up-nepal" class="service-card" style="border: 2px solid #2563EB;">
-                <div class="badge-tag"><i class="fa-solid fa-bolt" style="font-size: 7px;"></i>MANUAL</div>
+                <div class="badge-tag"><i class="fa-solid fa-clock" style="font-size: 7px;"></i>MANUAL</div>
                 <img src="https://roshantamang2.com.np/product/level-up-pass-top-up-nepal/levelup.png" alt="Level Up Pass">
             </a>
             <div class="service-label">LEVEL UP PASS</div>
@@ -1215,7 +1213,7 @@
 <!-- Contact Icons -->
 <h3 style="text-align: center; font-family: sans-serif; color: black; margin-top: 30px;">Contact Us</h3>
 <div class="social-icons-container">
-    <a href="https://www.facebook.com/gauletopupcenter" target="_blank" style="color: #1877F2; display: flex;">
+    <a href="https://www.facebook.com/rgdigitalstore" target="_blank" style="color: #1877F2; display: flex;">
         <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-.55 0-1 .45-1 1v2h3v3h-3v6.95c5.05-.5 9-4.76 9-9.95z"/></svg>
     </a>
     <a href="https://www.youtube.com/@GAULE_STORE" target="_blank" style="color: #FF0000; display: flex;">
@@ -1285,13 +1283,9 @@
             <span class="chat-name-label">WhatsApp</span>
             <div class="chat-circle-icon"><i class="fa-brands fa-whatsapp"></i></div>
         </a>
-        <a href="https://m.me/gauletopupcenter" target="_blank" class="chat-option-row messenger">
+        <a href="https://m.me/rgdigitalstore" target="_blank" class="chat-option-row messenger">
             <span class="chat-name-label">Messenger</span>
             <div class="chat-circle-icon"><i class="fa-brands fa-facebook-messenger"></i></div>
-        </a>
-        <a href="https://roshantamang2.com.np/support/live-chat" target="_blank" class="chat-option-row livechat">
-            <span class="chat-name-label">Live Chat</span>
-            <div class="chat-circle-icon"><i class="fa-solid fa-headset"></i></div>
         </a>
     </div>
     <div class="chat-help-label" id="chatHelpLabel">Need Help?</div>
@@ -1327,6 +1321,16 @@
     let isAdmin = false;
     let showAll = false;
     let allReviews = [];
+
+    function escapeHTML(str = "") {
+        return String(str).replace(/[&<>"']/g, (m) => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        }[m]));
+    }
 
     window.toggleProfile = () => {
         const d = document.getElementById("profile-dropdown");
@@ -1425,9 +1429,11 @@
             const recentOrders = [...ordersArray].reverse().slice(0, 10);
             
             recentOrders.forEach(o => {
-                const userName = o.name || 'Customer';
-                const productName = o.product || 'Top Up';
-                const priceText = o.amountDue ? ` - Rs. ${o.amountDue}` : '';
+                const rawName = o.name || 'Customer';
+                const rawProduct = o.product || 'Top Up';
+                const userName = escapeHTML(rawName);
+                const productName = escapeHTML(rawProduct);
+                const priceText = o.amountDue ? ` - Rs. ${escapeHTML(o.amountDue)}` : '';
                 const stat = (o.status || '').toLowerCase();
 
                 let badgeClass = 'status-pending';
@@ -1457,12 +1463,13 @@
                 }
 
                 const userPhoto = userPhotosMap[o.userId] || userPhotosMap[o.email];
+                const initial = escapeHTML(rawName.charAt(0));
                 let avatarHTML = '';
                 if (userPhoto) {
-                    avatarHTML = `<img src="${userPhoto}" class="ro-avatar" alt="${userName}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                                  <div class="ro-letter-avatar" style="display:none; background:${getAvatarColor(userName)};">${userName.charAt(0)}</div>`;
+                    avatarHTML = `<img src="${escapeHTML(userPhoto)}" class="ro-avatar" alt="${userName}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                  <div class="ro-letter-avatar" style="display:none; background:${getAvatarColor(rawName)};">${initial}</div>`;
                 } else {
-                    avatarHTML = `<div class="ro-letter-avatar" style="background:${getAvatarColor(userName)};">${userName.charAt(0)}</div>`;
+                    avatarHTML = `<div class="ro-letter-avatar" style="background:${getAvatarColor(rawName)};">${initial}</div>`;
                 }
 
                 ordersListDiv.innerHTML += `
@@ -1515,6 +1522,7 @@
 
             top10.slice(0, 3).forEach((user, index) => {
                 const rank = index + 1;
+                const safeName = escapeHTML(user.name);
                 const avatar = userPhotosMap[user.userId] || userPhotosMap[user.email] || `https://ui-avatars.com/api/?name=${encodeURIComponent(user.name)}&background=e2e8f0&color=1e293b&bold=true`;
                 const crown = rank === 1 ? `<i class="fa-solid fa-crown crown-icon"></i>` : '';
 
@@ -1522,10 +1530,10 @@
                     <div class="podium-item rank-${rank}">
                         <div class="podium-avatar-wrap">
                             ${crown}
-                            <img src="${avatar}" class="podium-avatar" alt="${user.name}">
+                            <img src="${escapeHTML(avatar)}" class="podium-avatar" alt="${safeName}">
                             <div class="rank-badge">${rank}</div>
                         </div>
-                        <div class="podium-name">${user.name}</div>
+                        <div class="podium-name">${safeName}</div>
                         <div class="podium-amount">Rs. ${user.total.toLocaleString()}</div>
                     </div>
                 `;
@@ -1533,14 +1541,15 @@
 
             top10.slice(3, 10).forEach((user, index) => {
                 const rank = index + 4;
+                const safeName = escapeHTML(user.name);
                 const avatar = userPhotosMap[user.userId] || userPhotosMap[user.email] || `https://ui-avatars.com/api/?name=${encodeURIComponent(user.name)}&background=f1f5f9&color=334155&bold=true`;
 
                 listDiv.innerHTML += `
                     <div class="lb-row">
                         <div class="lb-row-left">
                             <span class="lb-rank-num">#${rank}</span>
-                            <img src="${avatar}" class="lb-row-avatar" alt="${user.name}">
-                            <span class="lb-row-name">${user.name}</span>
+                            <img src="${escapeHTML(avatar)}" class="lb-row-avatar" alt="${safeName}">
+                            <span class="lb-row-name">${safeName}</span>
                         </div>
                         <div class="lb-row-amount">Rs. ${user.total.toLocaleString()}</div>
                     </div>
@@ -1653,9 +1662,13 @@
         const storeLogoUrl = "https://roshantamang2.com.np/image/favicon.ico";
 
         reviewsToShow.forEach(review => {
+            const safeId = escapeHTML(review.id);
+            const safeName = escapeHTML(review.name || "User");
+            const safeComment = escapeHTML(review.comment || "");
+            const safeReply = escapeHTML(review.reply || "");
             const photo = review.photo || userPhotosMap[review.userId] || userPhotosMap[review.email] || `https://ui-avatars.com/api/?name=${encodeURIComponent(review.name || "U")}&background=e2e8f0&color=1e293b`;
             const isOwner = review.email === "ffzyru@gmail.com";
-            const starCount = Number(review.stars || 5);
+            const starCount = Math.min(5, Math.max(1, Number(review.stars || 5)));
             const starsDisplay = `<span style="color:#f59e0b; font-size:15px; letter-spacing: 2px;">${"★".repeat(starCount)}</span>`;
             
             const replySection = review.reply ? `
@@ -1669,30 +1682,30 @@
                         </div>
                         <span class="review-reply-author">RG DIGITAL STORE ${blueBadge}</span>
                     </div>
-                    <div class="review-reply-text">${review.reply}</div>
+                    <div class="review-reply-text">${safeReply}</div>
                 </div>
             </div>` : "";
 
             const adminPanel = isAdmin ? `
             <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px dashed #e2e8f0;">
-                <button onclick="sendReply('${review.id}')" style="padding: 6px 14px; font-size: 11px; cursor: pointer; background: #0ea5e9; color: #fff; border: none; border-radius: 8px;">Reply</button>
-                <button onclick="deleteReview('${review.id}')" style="padding: 6px 12px; font-size: 11px; cursor: pointer; background: #ef4444; color: #fff; border: none; border-radius: 8px;">Delete</button>
+                <button onclick="sendReply('${safeId}')" style="padding: 6px 14px; font-size: 11px; cursor: pointer; background: #0ea5e9; color: #fff; border: none; border-radius: 8px;">Reply</button>
+                <button onclick="deleteReview('${safeId}')" style="padding: 6px 12px; font-size: 11px; cursor: pointer; background: #ef4444; color: #fff; border: none; border-radius: 8px;">Delete</button>
             </div>` : "";
 
             reviewsDiv.innerHTML += `
             <div style="background: #ffffff; border: 1px solid #e2e8f0; padding: 16px; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.04);">
                 <div style="display:flex; align-items:flex-start; justify-content: space-between;">
                     <div style="display:flex; align-items:center; gap: 10px;">
-                        <img src="${photo}" style="width: 44px; height: 44px; border-radius: 50%; object-fit: cover;">
+                        <img src="${escapeHTML(photo)}" style="width: 44px; height: 44px; border-radius: 50%; object-fit: cover;">
                         <div>
                             <div style="font-size: 15px; font-weight: 700; color: #0f172a; display: flex; align-items: center;">
-                                ${review.name || "User"} ${isOwner ? blueBadge : ""}
+                                ${safeName} ${isOwner ? blueBadge : ""}
                             </div>
                             <div>${starsDisplay}</div>
                         </div>
                     </div>
                 </div>
-                <div style="margin-top: 10px; font-size: 14px; color: #1e293b;">${review.comment || ""}</div>
+                <div style="margin-top: 10px; font-size: 14px; color: #1e293b;">${safeComment}</div>
                 ${replySection}
                 ${adminPanel}
             </div>`;
@@ -1781,12 +1794,6 @@
 
 </body>
 </html>
-
-
-
-
-
-
 
 <style>
   .rg-prem-backdrop {
@@ -2004,4 +2011,3 @@
     });
   })();
 </script>
-
