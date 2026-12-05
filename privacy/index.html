@@ -3,307 +3,270 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Privacy Policy - Gaule Store</title>
+    <title>Privacy Policy | RG DIGITAL STORE</title>
+    <link rel="canonical" href="https://roshantamang2.com.np/privacy/" />
+    <meta name="theme-color" content="#2563EB">
+    <meta name="description" content="Read the Privacy Policy of RG Digital Store to learn how we handle account details, order information, payment proofs, and data security.">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
     <style>
-        :root {
-            --primary-color: #ff6b00;
-            --secondary-color: #1a1a2e;
-            --text-color: #333;
-            --bg-color: #f4f6f9;
-            --card-bg: #ffffff;
-            --accent-bg: #f8f9fa;
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
-
         body {
-            background-color: var(--bg-color);
-            color: var(--text-color);
-            line-height: 1.6;
-            padding: 20px;
+            font-family: sans-serif;
+            margin: 0;
+            background-color: #f4f4f4;
+            color: #1e293b;
+            padding: 16px;
+            box-sizing: border-box;
         }
-
-        .container {
-            max-width: 900px;
-            margin: 40px auto;
-            background: var(--card-bg);
-            padding: 40px;
-            border-radius: 12px;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
-            border-top: 5px solid var(--primary-color);
-            position: relative;
+        .privacy-wrapper {
+            width: 100%;
+            max-width: 100%;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            border: 1px solid #f1f5f9;
+            padding: 20px 18px;
+            box-sizing: border-box;
         }
-
-        /* --- Back Button Styling --- */
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
         .back-btn {
             display: inline-flex;
             align-items: center;
-            gap: 6px;
+            gap: 7px;
             text-decoration: none;
-            color: #666;
-            font-size: 14px;
-            font-weight: 600;
-            padding: 8px 16px;
-            border-radius: 6px;
-            background-color: var(--accent-bg);
-            border: 1px solid #e0e0e0;
-            margin-bottom: 25px;
-            transition: all 0.2s ease;
+            background: #f1f5f9;
+            color: #0f172a;
+            border: 1px solid #cbd5e1;
+            padding: 7px 14px;
+            border-radius: 10px;
+            font-size: 12.5px;
+            font-weight: 700;
+            transition: background 0.2s ease, border-color 0.2s ease;
         }
-
         .back-btn:hover {
-            color: var(--primary-color);
-            border-color: var(--primary-color);
-            background-color: #fff4ed;
-            transform: translateX(-3px);
+            background: #e2e8f0;
+            border-color: #94a3b8;
         }
-
-        .header {
-            text-align: center;
-            margin-bottom: 40px;
-            border-bottom: 2px solid #eee;
-            padding-bottom: 20px;
+        .privacy-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #eff6ff;
+            color: #2563EB;
+            font-size: 11.5px;
+            font-weight: 800;
+            padding: 5px 12px;
+            border-radius: 999px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
         }
-
-        .header h1 {
-            color: var(--secondary-color);
-            font-size: 32px;
-            margin-bottom: 10px;
+        .privacy-title {
+            margin: 0 0 6px 0;
+            font-size: 22px;
+            font-weight: 900;
+            color: #0f172a;
         }
-
-        .header p {
-            color: #666;
-            font-size: 14px;
+        .privacy-meta {
+            font-size: 12.5px;
+            color: #64748b;
+            margin-bottom: 18px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid #f1f5f9;
         }
-
-        .store-name {
-            color: var(--primary-color);
-            font-weight: bold;
+        .privacy-highlight {
+            background: #eff6ff;
+            border-left: 4px solid #2563EB;
+            border-radius: 10px;
+            padding: 12px 14px;
+            font-size: 13.5px;
+            line-height: 1.55;
+            color: #1e3a8a;
+            margin-bottom: 20px;
         }
-
-        .policy-section {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 30px;
-            margin-bottom: 30px;
+        .privacy-section {
+            margin-bottom: 20px;
         }
-
-        @media (max-width: 768px) {
-            .policy-section {
-                grid-template-columns: 1fr;
-                gap: 20px;
-                border-bottom: none; /* यहाँबाट लाइन हटाइयो */
-                padding-bottom: 0;
-            }
-        }
-
-        .lang-block h2 {
-            color: var(--secondary-color);
-            font-size: 18px;
-            margin-bottom: 12px;
+        .privacy-section h2 {
+            margin: 0 0 8px 0;
+            font-size: 16px;
+            font-weight: 800;
+            color: #0f172a;
             display: flex;
             align-items: center;
+            gap: 8px;
         }
-
-        .lang-block h2::before {
-            content: "•";
-            color: var(--primary-color);
-            font-size: 25px;
-            margin-right: 10px;
-            line-height: 1;
+        .privacy-section h2 i {
+            color: #2563EB;
+            font-size: 15px;
         }
-
-        p, ul {
-            color: #555;
-            font-size: 14px;
-            margin-bottom: 15px;
+        .privacy-section p {
+            margin: 0 0 10px 0;
+            font-size: 13.5px;
+            line-height: 1.6;
+            color: #334155;
         }
-
-        ul {
-            list-style-type: none;
-        }
-
-        li {
-            position: relative;
+        .privacy-section ul {
+            margin: 6px 0 10px 0;
             padding-left: 20px;
-            margin-bottom: 8px;
+            font-size: 13.5px;
+            line-height: 1.6;
+            color: #334155;
         }
-
-        li::before {
-            content: "✓";
-            position: absolute;
-            left: 0;
-            color: #28a745;
-            font-weight: bold;
+        .privacy-section li {
+            margin-bottom: 6px;
         }
-
-        .safety-box {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 30px;
-            background-color: #d4edda;
-            border-left: 5px solid #28a745;
-            padding: 20px;
-            border-radius: 4px;
-            margin: 30px 0;
-            color: #155724;
+        .support-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 16px;
+            margin-top: 22px;
         }
-
-        @media (max-width: 768px) {
-            .safety-box {
-                grid-template-columns: 1fr;
-                gap: 15px;
-            }
+        .support-box h3 {
+            margin: 0 0 8px 0;
+            font-size: 15px;
+            font-weight: 800;
+            color: #0f172a;
         }
-
-        .footer {
-            text-align: center;
-            margin-top: 40px;
-            padding-top: 20px;
-            border-top: 1px solid #eee;
+        .support-box p {
+            margin: 0 0 12px 0;
             font-size: 13px;
-            color: #888;
+            color: #475569;
+            line-height: 1.5;
         }
-
-        @media (max-width: 600px) {
-            .container {
-                padding: 20px;
-                margin: 10px auto;
+        .support-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .support-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            text-decoration: none;
+            font-size: 12.5px;
+            font-weight: 700;
+            padding: 8px 14px;
+            border-radius: 10px;
+            color: #ffffff;
+        }
+        .support-btn.wa { background: #16a34a; }
+        .support-btn.fb { background: #2563EB; }
+        .support-btn.mail { background: #0f172a; }
+        .copyright-text {
+            margin-top: 22px;
+            padding-top: 14px;
+            border-top: 1px solid #f1f5f9;
+            text-align: center;
+            font-size: 12.5px;
+            color: #64748b;
+        }
+        @media screen and (min-width: 900px) {
+            body {
+                padding: 20px 24px;
             }
-            .header h1 {
-                font-size: 24px;
+            .privacy-wrapper {
+                width: 100%;
+                max-width: 100%;
+                padding: 28px 32px;
+            }
+            .privacy-title {
+                font-size: 26px;
             }
         }
     </style>
 </head>
 <body>
 
-    <div class="container">
-        
-        <!-- Back Button -->
-        <a href="../index.html" class="back-btn">
-            <span>←</span> Back
+<main class="privacy-wrapper">
+    <div class="top-bar">
+        <a href="https://roshantamang2.com.np" class="back-btn">
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>Back</span>
         </a>
-
-        <div class="header">
-            <h1>Privacy Policy</h1>
-            <p>Last Updated: July 2026 / अन्तिम अपडेट: जुलाई २०२६</p>
-            <p>Your Privacy Matters at <span class="store-name">Gaule Store</span></p>
+        <div class="privacy-badge">
+            <i class="fa-solid fa-user-shield"></i>
+            <span>Privacy Policy</span>
         </div>
-
-        <!-- Introduction Section -->
-        <div class="policy-section">
-            <div class="lang-block">
-                <p>At Gaule Store, we value your privacy and are committed to protecting your personal information. This Privacy Policy explains what data we collect, how we use it, and how we keep it safe when you use our Free Fire UID top-up service.</p>
-            </div>
-            <div class="lang-block">
-                <p>Gaule Store मा हामी走进तपाईंको गोपनीयताको कदर गर्छौं र तपाईंको व्यक्तिगत जानकारी सुरक्षित राख्न प्रतिबद्ध छौं। यस गोपनीयता नीतिले हामी कुन डाटा कलेक्ट गर्छौं, त्यसलाई कसरी प्रयोग गर्छौं र हाम्रो Free Fire UID टप-अप सेवा प्रयोग गर्दा कसरी सुरक्षित राख्छौं भन्ने बारे स्पष्ट पार्छ।</p>
-            </div>
-        </div>
-
-        <!-- 1. Information We Collect -->
-        <div class="policy-section">
-            <div class="lang-block">
-                <h2>1. Information We Collect</h2>
-                <p>To process your top-up orders smoothly, we only collect minimal and necessary information:</p>
-                <ul>
-                    <li>Your Free Fire Player UID.</li>
-                    <li>Your contact info (Name, Phone number, or Facebook profile link to contact you if needed).</li>
-                    <li>Payment verification details (Screenshots of eSewa/Khalti/IME Pay or Transaction ID).</li>
-                </ul>
-            </div>
-            <div class="lang-block">
-                <h2>१. हामीले सङ्कलन गर्ने जानकारी</h2>
-                <p>तपाईंको टप-अप अर्डर सजिलैसँग पूरा गर्नको लागि, हामी आवश्यक पर्ने न्यूनतम जानकारी मात्र लिने गर्छौं:</p>
-                <ul>
-                    <li>तपाईंको Free Fire Player UID।</li>
-                    <li>तपाईंको सम्पर्क विवरण (नाम, फोन नम्बर वा आवश्यक परेमा सम्पर्क गर्न फेसबुक प्रोफाइल लिङ्क)।</li>
-                    <li>भुक्तानी प्रमाणीकरण विवरण (eSewa/Khalti/IME Pay को स्क्रिनसट वा Transaction ID)।</li>
-                </ul>
-            </div>
-        </div>
-
-        <!-- 2. How We Use Your Information -->
-        <div class="policy-section">
-            <div class="lang-block">
-                <h2>2. How We Use Your Data</h2>
-                <ul>
-                    <li>To deliver diamonds directly to your Free Fire account via UID.</li>
-                    <li>To verify payments and prevent fraud or scams.</li>
-                    <li>To provide customer support and notify you regarding order updates.</li>
-                </ul>
-            </div>
-            <div class="lang-block">
-                <h2>२. जानकारीको प्रयोग कसरी गरिन्छ?</h2>
-                <ul>
-                    <li>UID मार्फत सिधै तपाईंको Free Fire अकाउन्टमा डाइमण्ड डेलिभर गर्न।</li>
-                    <li>भुक्तानी प्रमाणित गर्न र सम्भावित ठगी वा स्क्यामहरू रोक्न।</li>
-                    <li>ग्राहक सेवा (Customer Support) प्रदान गर्न र अर्डर सम्बन्धी जानकारी दिन।</li>
-                </ul>
-            </div>
-        </div>
-
-        <!-- Data Safety Highlights -->
-        <div class="safety-box">
-            <div>
-                <strong>3. No Passwords/Logins Collected:</strong><br>
-                Since we operate strictly on a UID-only top-up model, Gaule Store NEVER asks for or stores your game account passwords, OTPs, or social login credentials.
-            </div>
-            <div>
-                <strong>३. पासवर्ड वा लगइन सुरक्षित:</strong><br>
-                हामी पूर्ण रूपमा UID टप-अप मोडलमा काम गर्ने हुनाले, Gaule Store ले तपाईंको गेमको पासवर्ड, OTP, वा सामाजिक सञ्जालको लगइन विवरण कहिल्यै पनि माग्दैन र सेभ गर्दैन।
-            </div>
-        </div>
-
-        <!-- 4. Data Protection and Sharing -->
-        <div class="policy-section">
-            <div class="lang-block">
-                <h2>4. Data Security & Sharing</h2>
-                <p>We respect your data. Your personal details and payment screenshots are strictly confidential. We NEVER sell, trade, or share your information with third-party companies or advertisers.</p>
-            </div>
-            <div class="lang-block">
-                <h2>४. टाटा सुरक्षा र साझेदारी</h2>
-                <p>हामी तपाईंको डाटाको सम्मान गर्छौं। तपाईंको व्यक्तिगत विवरण र पेमेन्ट स्क्रिनसटहरू पूर्ण रूपमा गोप्य राखिन्छन्। हामी तपाईंको जानकारी कुनै पनि तेस्रो-पक्ष (Third-party) कम्पनी वा विज्ञापनदाताहरूलाई कहिल्यै बेच्ने वा सेयर गर्ने छैनौं।</p>
-            </div>
-        </div>
-
-        <!-- 5. Your Rights & Consent -->
-        <div class="policy-section">
-            <div class="lang-block">
-                <h2>5. Your Consent</h2>
-                <p>By purchasing from Gaule Store, you consent to our Privacy Policy. If you have any concerns regarding how your data is handled, feel free to message our official support channel.</p>
-            </div>
-            <div class="lang-block">
-                <h2>५. तपाईंको सहमति</h2>
-                <p>Gaule Store बाट सामान खरिद गर्दा, तपाईं हाम्रो गोपनीयता नीतिमा सहमत हुनुहुन्छ। यदि तपाईंको डाटा कसरी व्यवस्थापन गरिन्छ भन्ने बारे कुनै जिज्ञासा भएमा, हाम्रो आधिकारिक सपोर्ट च्यानलमा मेसेज गर्न सक्नुहुन्छ।</p>
-            </div>
-        </div>
-
-
-        
-        <!-- Single Line Footer Integration -->
-        <footer class="footer">
-            <p class="copyright">
-                &copy; 2026 Gaule Store. All rights reserved.
-            </p>
-
-            <div class="footer-links">
-                <a href="../faq/">FAQ</a> <span class="pipe">|</span> 
-                <a href="../about/">About</a> <span class="pipe">|</span> 
-                <a href="../refund/">Refund Policy</a> <span class="pipe">|</span>
-                <br class="mobile-break">
-                <a href="../terms/">Terms and Conditions</a> <span class="pipe">|</span>
-                <br class="mobile-break">
-                <a href="../privacy/">Privacy Policy</a>
-            </div>
-        </footer>
-
     </div>
+
+    <h1 class="privacy-title">Privacy Policy — RG Digital Store</h1>
+    <div class="privacy-meta">
+        Last Updated: December 2026 &bull; Store: <strong>RG Digital Store</strong> (<code>roshantamang2.com.np</code>)
+    </div>
+
+    <div class="privacy-highlight">
+        <strong>Your Privacy Matters:</strong> <strong>RG Digital Store</strong> (<code>roshantamang2.com.np</code>) respects your privacy and collects only the information needed to manage your account, process orders and wallet deposits, and provide customer support.
+    </div>
+
+    <section class="privacy-section">
+        <h2><i class="fa-solid fa-database"></i> 1. Information We Collect</h2>
+        <ul>
+            <li><strong>Account Information:</strong> Details such as your name, email address, or sign-in profile information when you create or access an account.</li>
+            <li><strong>Order &amp; Game Details:</strong> Player ID / UID, game server/region, selected packages, order history, and wallet balance records.</li>
+            <li><strong>Payment &amp; Verification Data:</strong> Transaction IDs, payment remarks, deposit proofs, or screenshots submitted for order or wallet verification.</li>
+            <li><strong>Support Communications:</strong> Messages and details you share when contacting us via WhatsApp, Messenger, or Email.</li>
+        </ul>
+    </section>
+
+    <section class="privacy-section">
+        <h2><i class="fa-solid fa-gears"></i> 2. How We Use Your Information</h2>
+        <ul>
+            <li>To process, deliver, and track gaming top-ups, digital vouchers, and wallet transactions.</li>
+            <li>To verify payments, prevent fraud or duplicate claims, and resolve refund or order issues.</li>
+            <li>To respond to customer support inquiries and improve website performance and reliability.</li>
+        </ul>
+    </section>
+
+    <section class="privacy-section">
+        <h2><i class="fa-solid fa-share-nodes"></i> 3. Sharing of Information</h2>
+        <p>We do not sell your personal information. Information is shared only when necessary to fulfill your order or operate essential services (such as authentication, database/hosting infrastructure, payment verification, or legal requirements).</p>
+    </section>
+
+    <section class="privacy-section">
+        <h2><i class="fa-solid fa-lock"></i> 4. Data Security &amp; Retention</h2>
+        <p>We take reasonable measures to protect account, order, and transaction records against unauthorized access or misuse. Data is retained as long as needed to provide services, maintain transaction records, or comply with applicable obligations.</p>
+    </section>
+
+    <section class="privacy-section">
+        <h2><i class="fa-solid fa-user-check"></i> 5. Your Choices &amp; Requests</h2>
+        <p>If you need help updating account details, checking an order record, or requesting assistance regarding your data, please reach out to our support team.</p>
+    </section>
+
+    <section class="privacy-section">
+        <h2><i class="fa-solid fa-pen-to-square"></i> 6. Policy Updates</h2>
+        <p>We may update this Privacy Policy periodically. Any changes become effective once posted on this page with an updated revision date.</p>
+    </section>
+
+    <div class="support-box">
+        <h3>Privacy &amp; Support Contact</h3>
+        <p>Have questions about this Privacy Policy or your account data? Contact us directly:</p>
+        <div class="support-links">
+            <a href="https://wa.me/9779761081110?text=Hello%20RG%20Digital%20Store,%20I%20have%20a%20privacy%20question." target="_blank" class="support-btn wa">
+                <i class="fa-brands fa-whatsapp"></i> WhatsApp Support
+            </a>
+            <a href="https://m.me/rgdigitalstore" target="_blank" class="support-btn fb">
+                <i class="fa-brands fa-facebook-messenger"></i> Messenger
+            </a>
+            <a href="mailto:rgdigital7@gmail.com?subject=Privacy%20Policy%20Inquiry%20-%20RG%20Digital%20Store" class="support-btn mail">
+                <i class="fa-solid fa-envelope"></i> Email Support
+            </a>
+        </div>
+    </div>
+
+    <div class="copyright-text">
+        &copy; 2026 RG Digital Store. All rights reserved.
+    </div>
+</main>
 
 </body>
 </html>
