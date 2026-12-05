@@ -3,329 +3,254 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>About Us - Gaule Store</title>
+    <title>About Us | RG DIGITAL STORE</title>
+    <link rel="canonical" href="https://roshantamang2.com.np/about/" />
+    <meta name="theme-color" content="#2563EB">
+    <meta name="description" content="Learn about RG Digital Store, our gaming top-up services, digital vouchers, wallet system, and customer support in Nepal.">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
     <style>
-        :root {
-            --primary-color: #ff6b00;
-            --secondary-color: #1a1a2e;
-            --text-color: #333;
-            --bg-color: #f4f6f9;
-            --card-bg: #ffffff;
-            --accent-bg: #f8f9fa;
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
-
         body {
-            background-color: var(--bg-color);
-            color: var(--text-color);
-            line-height: 1.6;
-            padding: 20px;
+            font-family: sans-serif;
+            margin: 0;
+            background-color: #f4f4f4;
+            color: #1e293b;
+            padding: 16px;
+            box-sizing: border-box;
         }
-
-        .container {
-            max-width: 900px;
-            margin: 40px auto;
-            background: var(--card-bg);
-            padding: 40px;
-            border-radius: 12px;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
-            border-top: 5px solid var(--primary-color);
-            position: relative;
+        .about-wrapper {
+            width: 100%;
+            max-width: 100%;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            border: 1px solid #f1f5f9;
+            padding: 20px 18px;
+            box-sizing: border-box;
         }
-
-        /* --- Back Button Styling --- */
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
         .back-btn {
             display: inline-flex;
             align-items: center;
-            gap: 6px;
+            gap: 7px;
             text-decoration: none;
-            color: #666;
-            font-size: 14px;
-            font-weight: 600;
-            padding: 8px 16px;
-            border-radius: 6px;
-            background-color: var(--accent-bg);
-            border: 1px solid #e0e0e0;
-            margin-bottom: 25px;
-            transition: all 0.2s ease;
+            background: #f1f5f9;
+            color: #0f172a;
+            border: 1px solid #cbd5e1;
+            padding: 7px 14px;
+            border-radius: 10px;
+            font-size: 12.5px;
+            font-weight: 700;
+            transition: background 0.2s ease, border-color 0.2s ease;
         }
-
         .back-btn:hover {
-            color: var(--primary-color);
-            border-color: var(--primary-color);
-            background-color: #fff4ed;
-            transform: translateX(-3px);
+            background: #e2e8f0;
+            border-color: #94a3b8;
         }
-
-        .header {
-            text-align: center;
-            margin-bottom: 40px;
-            border-bottom: 2px solid #eee;
-            padding-bottom: 20px;
+        .about-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #eff6ff;
+            color: #2563EB;
+            font-size: 11.5px;
+            font-weight: 800;
+            padding: 5px 12px;
+            border-radius: 999px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
         }
-
-        .header h1 {
-            color: var(--secondary-color);
-            font-size: 32px;
-            margin-bottom: 10px;
+        .about-title {
+            margin: 0 0 6px 0;
+            font-size: 22px;
+            font-weight: 900;
+            color: #0f172a;
         }
-
-        .header p {
-            color: #666;
-            font-size: 14px;
+        .about-meta {
+            font-size: 12.5px;
+            color: #64748b;
+            margin-bottom: 18px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid #f1f5f9;
         }
-
-        .store-name {
-            color: var(--primary-color);
-            font-weight: bold;
+        .about-highlight {
+            background: #eff6ff;
+            border-left: 4px solid #2563EB;
+            border-radius: 10px;
+            padding: 12px 14px;
+            font-size: 13.5px;
+            line-height: 1.55;
+            color: #1e3a8a;
+            margin-bottom: 20px;
         }
-
-        .policy-section {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 30px;
-            margin-bottom: 30px;
+        .about-section {
+            margin-bottom: 20px;
         }
-
-        @media (max-width: 768px) {
-            .policy-section {
-                grid-template-columns: 1fr;
-                gap: 20px;
-                /* ❌ डबल धर्का हटाउन यहाँबाट मोबाइल बर्डर फालियो */
-                border-bottom: none; 
-                padding-bottom: 0px;
-            }
-        }
-
-        .lang-block h2 {
-            color: var(--secondary-color);
-            font-size: 18px;
-            margin-bottom: 12px;
+        .about-section h2 {
+            margin: 0 0 8px 0;
+            font-size: 16px;
+            font-weight: 800;
+            color: #0f172a;
             display: flex;
             align-items: center;
+            gap: 8px;
         }
-
-        .lang-block h2::before {
-            content: "•";
-            color: var(--primary-color);
-            font-size: 25px;
-            margin-right: 10px;
-            line-height: 1;
+        .about-section h2 i {
+            color: #2563EB;
+            font-size: 15px;
         }
-
-        p, ul {
-            color: #555;
-            font-size: 14px;
-            margin-bottom: 15px;
+        .about-section p {
+            margin: 0 0 10px 0;
+            font-size: 13.5px;
+            line-height: 1.6;
+            color: #334155;
         }
-
-        ul {
-            list-style-type: none;
-        }
-
-        li {
-            position: relative;
+        .about-section ul {
+            margin: 6px 0 10px 0;
             padding-left: 20px;
-            margin-bottom: 8px;
+            font-size: 13.5px;
+            line-height: 1.6;
+            color: #334155;
         }
-
-        li::before {
-            content: "➔";
-            position: absolute;
-            left: 0;
-            color: var(--primary-color);
-            font-weight: bold;
+        .about-section li {
+            margin-bottom: 6px;
         }
-
-        /* Highlight / Feature Grid Box */
-        .highlight-box {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 30px;
-            background-color: #fff4ed;
-            border-left: 5px solid var(--primary-color);
-            padding: 20px;
-            border-radius: 4px;
-            margin: 30px 0;
-            color: #555;
+        .support-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 16px;
+            margin-top: 22px;
         }
-
-        @media (max-width: 768px) {
-            .highlight-box {
-                grid-template-columns: 1fr;
-                gap: 15px;
-            }
+        .support-box h3 {
+            margin: 0 0 8px 0;
+            font-size: 15px;
+            font-weight: 800;
+            color: #0f172a;
         }
-
-        /* --- Footer Styles --- */
-        .footer {
-            text-align: center;
-            margin-top: 40px;
-            padding-top: 20px;
-            border-top: 1px solid #eee; /* केवल यो एउटा सिंगल धर्को मात्र बस्छ */
-            font-family: Arial, sans-serif;
+        .support-box p {
+            margin: 0 0 12px 0;
+            font-size: 13px;
+            color: #475569;
+            line-height: 1.5;
         }
-
-        .copyright {
-            color: #777;
-            font-size: 14px;
-            margin-bottom: 15px;
+        .support-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
         }
-
-        .footer-links {
-            font-size: 14px;
-            line-height: 2.2; 
-        }
-
-        .footer-links a {
-            color: #777;
+        .support-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
             text-decoration: none;
+            font-size: 12.5px;
+            font-weight: 700;
+            padding: 8px 14px;
+            border-radius: 10px;
+            color: #ffffff;
         }
-
-        .footer-links a:hover {
-            color: #000;
+        .support-btn.wa { background: #16a34a; }
+        .support-btn.fb { background: #2563EB; }
+        .support-btn.mail { background: #0f172a; }
+        .copyright-text {
+            margin-top: 22px;
+            padding-top: 14px;
+            border-top: 1px solid #f1f5f9;
+            text-align: center;
+            font-size: 12.5px;
+            color: #64748b;
         }
-
-        .footer-links .pipe {
-            color: #ccc;
-            margin: 0 8px;
-        }
-
-        @media (min-width: 768px) {
-            .footer-links {
-                line-height: 1.5;
+        @media screen and (min-width: 900px) {
+            body {
+                padding: 20px 24px;
             }
-            .mobile-break {
-                display: none;
+            .about-wrapper {
+                width: 100%;
+                max-width: 100%;
+                padding: 28px 32px;
             }
-        }
-
-        @media (max-width: 600px) {
-            .container {
-                padding: 20px;
-                margin: 10px auto;
-            }
-            .header h1 {
-                font-size: 24px;
+            .about-title {
+                font-size: 26px;
             }
         }
     </style>
 </head>
 <body>
 
-    <div class="container">
-        
-        <!-- Back Button -->
-        <a href="../index.html" class="back-btn">
-            <span>←</span> Back
+<main class="about-wrapper">
+    <div class="top-bar">
+        <a href="https://roshantamang2.com.np" class="back-btn">
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>Back</span>
         </a>
-
-        <div class="header">
-            <h1>About Us</h1>
-            <p>Get to Know Us Better / हाम्रो बारेमा जान्नुहोस्</p>
-            <p>Welcome to <span class="store-name">Gaule Store</span></p>
+        <div class="about-badge">
+            <i class="fa-solid fa-store"></i>
+            <span>About Us</span>
         </div>
-
-        <!-- Intro Section -->
-        <div class="policy-section">
-            <div class="lang-block">
-                <h2>Who We Are</h2>
-                <p>Welcome to Gaule Store, your most trusted destination for instant game top-ups and digital vouchers in Nepal. We are committed to providing premium gaming services with maximum speed, security, and the best rates in the market.</p>
-            </div>
-            <div class="lang-block">
-                <h2>हाम्रो परिचय</h2>
-                <p>Gaule Store मा तपाईंलाई स्वागत छ! हामी नेपालभरिका गेमर्सका लागि सबैभन्दा भरपर्दो र द्रुत गेम टप-अप तथा डिजिटल भौचर सेवा प्रदान गर्ने आधिकारिक प्ल्याटफर्म हौं। सुलभ मूल्य र सुरक्षित डेलिभरी नै हाम्रो मुख्य विशेषता हो।</p>
-            </div>
-        </div>
-
-        <!-- Games Supported Section -->
-        <div class="policy-section">
-            <div class="lang-block">
-                <h2>Supported Games & Vouchers</h2>
-                <p>We officially provide top-ups, coins, and premium credits for all your favorite mobile and PC titles:</p>
-                <ul>
-                    <li>Free Fire (Diamonds Top Up)</li>
-                    <li>PUBG Mobile (UC Top Up)</li>
-                    <li>Mobile Legends (Diamonds)</li>
-                    <li>Roblox (Robux Credits)</li>
-                    <li>eFootball (Coins Recharge)</li>
-                    <li>Delta Force Services</li>
-                    <li>Glory Bot Premium Services</li>
-                    <li>UniPin Vouchers (Global & Local)</li>
-                </ul>
-            </div>
-            <div class="lang-block">
-                <h2>सपोर्टेड गेम र भौचरहरू</h2>
-                <p>हामी यहाँ उपलब्ध भएका सबै लोकप्रिय गेमहरूको टप-अप र डिजिटल भौचरहरू आधिकारिक रूपमा उपलब्ध गराउँछौं:</p>
-                <ul>
-                    <li>Free Fire (डाइमण्ड टप-अप)</li>
-                    <li>PUBG Mobile (UC टप-अप)</li>
-                    <li>Mobile Legends (डाइमण्ड्स)</li>
-                    <li>Roblox (रोबक्स क्रेडिट)</li>
-                    <li>eFootball (क्वाइन रिचार्ज)</li>
-                    <li>Delta Force सेवाहरू</li>
-                    <li>Glory Bot प्रिमियम सेवाहरू</li>
-                    <li>UniPin भौचरहरू (ग्लोबल र लोकल)</li>
-                </ul>
-            </div>
-        </div>
-
-        <!-- Highlight Box (Feature Box Style) -->
-        <div class="highlight-box">
-            <div>
-                <strong>Our Mission:</strong><br>
-                To empower Nepalese gamers by making top-up services smooth and simple. No credit cards needed—just use your local wallets and bank transfers to get your game loaded instantly.
-            </div>
-            <div>
-                <strong>हाम्रो लक्ष्य:</strong><br>
-                नेपाली गेमर्सका लागि टप-अप प्रकृयालाई सरल र झन्झटमुक्त बनाउनु नै हाम्रो लक्ष्य हो। कुनै क्रेडिट कार्ड चाहिँदैन—आफ्नो mobile वालेट वा बैंकबाट सजिलै नेपालमै बसेर गेमिङको मज्जा लिनुहोस्।
-            </div>
-        </div>
-
-        <!-- Why Choose Us -->
-        <div class="policy-section">
-            <div class="lang-block">
-                <h2>Why Choose Gaule Store?</h2>
-                <ul>
-                    <li>Super fast delivery within 5-15 minutes.</li>
-                    <li>100% legal, safe, and official game currency.</li>
-                    <li>Easy payment with eSewa, Khalti, IME Pay, & Bank.</li>
-                </ul>
-            </div>
-            <div class="lang-block">
-                <h2>हामीलाई नै किन रोज्ने?</h2>
-                <ul>
-                    <li>५ देखि १५ मिनेट भित्र सुपर फास्ट डेलिभरी।</li>
-                    <li>१००% कानुनी र आधिकारिक गेम टप-अप।</li>
-                    <li>eSewa, Khalti, IME Pay र बैंक मार्फत सहज भुक्तानी।</li>
-                </ul>
-            </div>
-        </div>
-
-        <!-- Single Line Footer Integration -->
-        <footer class="footer">
-            <p class="copyright">
-                &copy; 2026 Gaule Store. All rights reserved.
-            </p>
-
-            <div class="footer-links">
-                <a href="../faq/">FAQ</a> <span class="pipe">|</span> 
-                <a href="../about/">About</a> <span class="pipe">|</span> 
-                <a href="../refund/">Refund Policy</a> <span class="pipe">|</span>
-                <br class="mobile-break">
-                <a href="../terms/">Terms and Conditions</a> <span class="pipe">|</span>
-                <br class="mobile-break">
-                <a href="../privacy/">Privacy Policy</a>
-            </div>
-        </footer>
-
     </div>
+
+    <h1 class="about-title">About RG Digital Store</h1>
+    <div class="about-meta">
+        Last Updated: December 2026 &bull; Store: <strong>RG Digital Store</strong> (<code>roshantamang2.com.np</code>)
+    </div>
+
+    <div class="about-highlight">
+        <strong>RG Digital Store</strong> is an online gaming top-up and digital voucher storefront in Nepal focused on fast order processing, convenient wallet balance management, and responsive customer support.
+    </div>
+
+    <section class="about-section">
+        <h2><i class="fa-solid fa-bullseye"></i> 1. Who We Are</h2>
+        <p>RG Digital Store (<code>roshantamang2.com.np</code>) was built to give gamers and digital buyers a simple, reliable place to purchase game currency, vouchers, and digital top-ups without unnecessary hassle.</p>
+    </section>
+
+    <section class="about-section">
+        <h2><i class="fa-solid fa-gamepad"></i> 2. What We Offer</h2>
+        <ul>
+            <li><strong>Gaming Top-Ups:</strong> Convenient top-up options for popular games including Free Fire, PUBG Mobile, Mobile Legends, Roblox, and more.</li>
+            <li><strong>Digital Vouchers &amp; Codes:</strong> Access to digital vouchers and gift codes such as UniPin, Garena Shell, PUBG Voucher, and Smile One.</li>
+            <li><strong>Store Wallet &amp; Order Tracking:</strong> Easy wallet balance deposits, order history tracking, and clear status updates.</li>
+        </ul>
+    </section>
+
+    <section class="about-section">
+        <h2><i class="fa-solid fa-shield-halved"></i> 3. Why Choose Us</h2>
+        <ul>
+            <li><strong>Simple &amp; Fast Ordering:</strong> Clean interface designed for smooth browsing and quick order placement on mobile and desktop.</li>
+            <li><strong>Transparent Policies:</strong> Clear <a href="../terms/" style="color:#2563EB; font-weight:700; text-decoration:none;">Terms and Conditions</a> and <a href="../refund/" style="color:#2563EB; font-weight:700; text-decoration:none;">Refund Policy</a> so you know what to expect on every transaction.</li>
+            <li><strong>Direct Support:</strong> Helpful support via WhatsApp, Messenger, and Email whenever you need assistance with an order.</li>
+        </ul>
+    </section>
+
+    <div class="support-box">
+        <h3>Get in Touch</h3>
+        <p>Have questions, partnership inquiries, or need help with an order? Contact us anytime:</p>
+        <div class="support-links">
+            <a href="https://wa.me/9779761081110?text=Hello%20RG%20Digital%20Store,%20I%20would%20like%20to%20connect." target="_blank" class="support-btn wa">
+                <i class="fa-brands fa-whatsapp"></i> WhatsApp Support
+            </a>
+            <a href="https://m.me/rgdigitalstore" target="_blank" class="support-btn fb">
+                <i class="fa-brands fa-facebook-messenger"></i> Messenger
+            </a>
+            <a href="mailto:rgdigital7@gmail.com?subject=Inquiry%20-%20RG%20Digital%20Store" class="support-btn mail">
+                <i class="fa-solid fa-envelope"></i> Email Support
+            </a>
+        </div>
+    </div>
+
+    <div class="copyright-text">
+        &copy; 2026 RG Digital Store. All rights reserved.
+    </div>
+</main>
 
 </body>
 </html>
