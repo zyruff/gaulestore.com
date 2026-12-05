@@ -3,287 +3,276 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Terms and Conditions - Gaule Store</title>
+    <title>Terms and Conditions | RG DIGITAL STORE</title>
+    <link rel="canonical" href="https://roshantamang2.com.np/terms/" />
+    <meta name="theme-color" content="#2563EB">
+    <meta name="description" content="Read the Terms and Conditions of RG Digital Store for gaming top-ups, digital vouchers, wallet balance, and account usage in Nepal.">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
     <style>
-        :root {
-            --primary-color: #ff6b00;
-            --secondary-color: #1a1a2e;
-            --text-color: #333;
-            --bg-color: #f4f6f9;
-            --card-bg: #ffffff;
-            --accent-bg: #f8f9fa;
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
-
         body {
-            background-color: var(--bg-color);
-            color: var(--text-color);
-            line-height: 1.6;
-            padding: 20px;
+            font-family: sans-serif;
+            margin: 0;
+            background-color: #f4f4f4;
+            color: #1e293b;
+            padding: 16px;
+            box-sizing: border-box;
         }
-
-        .container {
-            max-width: 900px;
-            margin: 40px auto;
-            background: var(--card-bg);
-            padding: 40px;
-            border-radius: 12px;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
-            border-top: 5px solid var(--primary-color);
-            position: relative;
+        .terms-wrapper {
+            width: 100%;
+            max-width: 100%;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            border: 1px solid #f1f5f9;
+            padding: 20px 18px;
+            box-sizing: border-box;
         }
-
-        /* --- Back Button Styling --- */
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
         .back-btn {
             display: inline-flex;
             align-items: center;
-            gap: 6px;
+            gap: 7px;
             text-decoration: none;
-            color: #666;
-            font-size: 14px;
-            font-weight: 600;
-            padding: 8px 16px;
-            border-radius: 6px;
-            background-color: var(--accent-bg);
-            border: 1px solid #e0e0e0;
-            margin-bottom: 25px;
-            transition: all 0.2s ease;
+            background: #f1f5f9;
+            color: #0f172a;
+            border: 1px solid #cbd5e1;
+            padding: 7px 14px;
+            border-radius: 10px;
+            font-size: 12.5px;
+            font-weight: 700;
+            transition: background 0.2s ease, border-color 0.2s ease;
         }
-
         .back-btn:hover {
-            color: var(--primary-color);
-            border-color: var(--primary-color);
-            background-color: #fff4ed;
-            transform: translateX(-3px);
+            background: #e2e8f0;
+            border-color: #94a3b8;
         }
-
-        .header {
-            text-align: center;
-            margin-bottom: 40px;
-            border-bottom: 2px solid #eee;
-            padding-bottom: 20px;
+        .terms-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #eff6ff;
+            color: #2563EB;
+            font-size: 11.5px;
+            font-weight: 800;
+            padding: 5px 12px;
+            border-radius: 999px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
         }
-
-        .header h1 {
-            color: var(--secondary-color);
-            font-size: 32px;
-            margin-bottom: 10px;
+        .terms-title {
+            margin: 0 0 6px 0;
+            font-size: 22px;
+            font-weight: 900;
+            color: #0f172a;
         }
-
-        .header p {
-            color: #666;
-            font-size: 14px;
+        .terms-meta {
+            font-size: 12.5px;
+            color: #64748b;
+            margin-bottom: 18px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid #f1f5f9;
         }
-
-        .store-name {
-            color: var(--primary-color);
-            font-weight: bold;
+        .terms-highlight {
+            background: #eff6ff;
+            border-left: 4px solid #2563EB;
+            border-radius: 10px;
+            padding: 12px 14px;
+            font-size: 13.5px;
+            line-height: 1.55;
+            color: #1e3a8a;
+            margin-bottom: 20px;
         }
-
-        .policy-section {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 30px;
-            margin-bottom: 30px;
+        .terms-section {
+            margin-bottom: 20px;
         }
-
-        @media (max-width: 768px) {
-            .policy-section {
-                grid-template-columns: 1fr;
-                gap: 20px;
-                border-bottom: 1px solid #eee;
-                padding-bottom: 20px;
-            }
-        }
-
-        .lang-block h2 {
-            color: var(--secondary-color);
-            font-size: 18px;
-            margin-bottom: 12px;
+        .terms-section h2 {
+            margin: 0 0 8px 0;
+            font-size: 16px;
+            font-weight: 800;
+            color: #0f172a;
             display: flex;
             align-items: center;
+            gap: 8px;
         }
-
-        .lang-block h2::before {
-            content: "•";
-            color: var(--primary-color);
-            font-size: 25px;
-            margin-right: 10px;
-            line-height: 1;
+        .terms-section h2 i {
+            color: #2563EB;
+            font-size: 15px;
         }
-
-        p, ul {
-            color: #555;
-            font-size: 14px;
-            margin-bottom: 15px;
+        .terms-section p {
+            margin: 0 0 10px 0;
+            font-size: 13.5px;
+            line-height: 1.6;
+            color: #334155;
         }
-
-        ul {
-            list-style-type: none;
-        }
-
-        li {
-            position: relative;
+        .terms-section ul {
+            margin: 6px 0 10px 0;
             padding-left: 20px;
-            margin-bottom: 8px;
+            font-size: 13.5px;
+            line-height: 1.6;
+            color: #334155;
         }
-
-        li::before {
-            content: "➔";
-            position: absolute;
-            left: 0;
-            color: var(--primary-color);
-            font-weight: bold;
+        .terms-section li {
+            margin-bottom: 6px;
         }
-
-        .warning-box {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 30px;
-            background-color: #f8d7da;
-            border-left: 5px solid #dc3545;
-            padding: 20px;
-            border-radius: 4px;
-            margin: 30px 0;
-            color: #721c24;
+        .support-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 16px;
+            margin-top: 22px;
         }
-
-        @media (max-width: 768px) {
-            .warning-box {
-                grid-template-columns: 1fr;
-                gap: 15px;
-            }
+        .support-box h3 {
+            margin: 0 0 8px 0;
+            font-size: 15px;
+            font-weight: 800;
+            color: #0f172a;
         }
-
-        .footer {
-            text-align: center;
-            margin-top: 40px;
-            padding-top: 20px;
-            border-top: 1px solid #eee;
+        .support-box p {
+            margin: 0 0 12px 0;
             font-size: 13px;
-            color: #888;
+            color: #475569;
+            line-height: 1.5;
         }
-
-        @media (max-width: 600px) {
-            .container {
-                padding: 20px;
-                margin: 10px auto;
+        .support-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .support-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            text-decoration: none;
+            font-size: 12.5px;
+            font-weight: 700;
+            padding: 8px 14px;
+            border-radius: 10px;
+            color: #ffffff;
+        }
+        .support-btn.wa { background: #16a34a; }
+        .support-btn.fb { background: #2563EB; }
+        .support-btn.mail { background: #0f172a; }
+        .copyright-text {
+            margin-top: 22px;
+            padding-top: 14px;
+            border-top: 1px solid #f1f5f9;
+            text-align: center;
+            font-size: 12.5px;
+            color: #64748b;
+        }
+        @media screen and (min-width: 900px) {
+            body {
+                padding: 20px 24px;
             }
-            .header h1 {
-                font-size: 24px;
+            .terms-wrapper {
+                width: 100%;
+                max-width: 100%;
+                padding: 28px 32px;
+            }
+            .terms-title {
+                font-size: 26px;
             }
         }
     </style>
 </head>
 <body>
 
-    <div class="container">
-        
-        <!-- Back Button -->
-        <a href="../index.html" class="back-btn">
-            <span>←</span> Back
+<main class="terms-wrapper">
+    <div class="top-bar">
+        <a href="https://roshantamang2.com.np" class="back-btn">
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>Back</span>
         </a>
-
-        <div class="header">
-            <h1>Terms & Conditions</h1>
-            <p>Last Updated: July 2026 / अन्तिम अपडेट: जुलाई २०२६</p>
-            <p>Terms of Service for <span class="store-name">Gaule Store</span></p>
-        </div>
-
-        <!-- Introduction Section -->
-        <div class="policy-section">
-            <div class="lang-block">
-                <p>Welcome to Gaule Store. By placing an order and using our Free Fire UID top-up services, you automatically agree to the following terms and conditions. Please read them carefully.</p>
-            </div>
-            <div class="lang-block">
-                <p>Gaule Store मा तपाईंलाई स्वागत छ। हाम्रो वेबसाइट वा सेवाहरू मार्फत Free Fire UID टप-अप अर्डर गर्दा तपाईं यी नियम र सर्तहरू पूर्ण रूपमा पालना गर्न सहमत हुनुहुन्छ। कृपया अर्डर गर्नु अघि यी बुँदाहरू ध्यानपूर्वक पढ्नुहोला।</p>
-            </div>
-        </div>
-
-        <!-- 1. Accuracy of Information -->
-        <div class="policy-section">
-            <div class="lang-block">
-                <h2>1. Player UID Accuracy</h2>
-                <ul>
-                    <li>You are solely responsible for providing the correct Free Fire Player UID.</li>
-                    <li>Gaule Store will not verify if the UID belongs to you or your intended account.</li>
-                    <li>Orders completed on an incorrect UID provided by you cannot be reversed.</li>
-                </ul>
-            </div>
-            <div class="lang-block">
-                <h2>१. प्लेयर UID को आधिकारिकता</h2>
-                <ul>
-                    <li>सही Free Fire Player UID प्रविष्ट गर्ने पूर्ण जिम्मेवारी ग्राहकको हुनेछ।</li>
-                    <li>तपाईंले दिनुभएको UID सही व्यक्तिको हो कि होइन भनेर Gaule Store ले चेक गर्ने छैन।</li>
-                    <li>तपाईंको गल्तीका कारण गलत UID मा टप-अप सफल भएमा उक्त डाइमण्ड फिर्ता गर्न सकिने छैन।</li>
-                </ul>
-            </div>
-        </div>
-
-        <!-- 2. Payments and Rates -->
-        <div class="policy-section">
-            <div class="lang-block">
-                <h2>2. Payments and Pricing</h2>
-                <ul>
-                    <li>All prices listed on Gaule Store are subject to change without prior notice based on market rates.</li>
-                    <li>Payments must be made in full through authorized channels (eSewa, Khalti, IME Pay, Bank Transfer).</li>
-                    <li>Fraudulent payments or unauthorized transactions will be reported immediately.</li>
-                </ul>
-            </div>
-            <div class="lang-block">
-                <h2>२. भुक्तानी र मूल्य दर</h2>
-                <ul>
-                    <li>Gaule Store मा राखिएका मूल्यहरू बजारको दर अनुसार बिना कुनै पूर्व सूचना परिवर्तन हुन सक्छन्।</li>
-                    <li>अर्डरको पूर्ण भुक्तानी हाम्रा आधिकारिक माध्यमहरू (eSewa, Khalti, IME Pay, बैंक) बाट मात्र गरिनुपर्छ।</li>
-                    <li>कुनै पनि किसिमको नक्कली पेमेन्ट वा जालसाजी गरेको पाइएमा कानुनी कारबाही अगाडि बढाइनेछ।</li>
-                </ul>
-            </div>
-        </div>
-
-        <!-- Warning Box -->
-        <div class="warning-box">
-            <div>
-                <strong>3. Anti-Scam Policy:</strong><br>
-                Gaule Store will NEVER ask for your game password, Facebook/Google login credentials, or OTP. Do not share your sensitive details with anyone claiming to be our representative.
-            </div>
-            <div>
-                <strong>३. एन्टि-स्क्याम नीति:</strong><br>
-                Gaule Store ले तपाईंको गेमको पासवर्ड, फेसबुक/गुगल लगइन विवरण वा OTP कहिल्यै माग्दैन। हाम्रो प्रतिनिधि भन्दै कसैले यस्ता विवरण मागेमा कसैलाई पनि सेयर नगर्नुहोला।
-            </div>
-        </div>
-
-        <!-- 4. Service Delivery Timeline -->
-        <div class="policy-section">
-            <div class="lang-block">
-                <h2>4. Delivery and Delays</h2>
-                <p>Most UID top-ups are delivered within 5 to 15 minutes. However, delays may happen due to Garena server issues, wallet bank network failures, or high order volumes. We appreciate your patience during such times.</p>
-            </div>
-            <div class="lang-block">
-                <h2>४. सेवा वितरण र ढिलाइ</h2>
-                <p>धेरैजसो UID टप-अपहरू ५ देखि १५ मिनेट भित्र डेलिभर हुन्छन्। तर, गेरेना (Garena) को सर्भर डाउन हुँदा, बैंक वा वालेटको नेटवर्कमा समस्या आउँदा वा धेरै अर्डर एकैपटक आउँदा केही ढिलाइ हुन सक्छ। यस्तो अवस्थामा धैर्य गरिदिनुहुन अनुरोध छ।</p>
-            </div>
-        </div>
-
-        <!-- 5. Modifications of Terms -->
-        <div class="policy-section">
-            <div class="lang-block">
-                <h2>5. Changes to Terms</h2>
-                <p>Gaule Store reserves the right to update or modify these Terms and Conditions at any time. The updated terms will be effective immediately upon posting on this page.</p>
-            </div>
-            <div class="lang-block">
-                <h2>५. सर्तहरूमा परिमार्जन</h2>
-                <p>Gaule Store सँग कुनै पनि समयमा यी नियम र सर्तहरू परिमार्जन वा परिवर्तन गर्ने अधिकार सुरक्षित रहन्छ। परिवर्तन गरिएका नयाँ नियमहरू यस पेजमा अपडेट हुनासाथ स्वतः लागू हुनेछन्।</p>
-            </div>
-        </div>
-            <p>© 2026 Gaule Store. All Rights Reserved.</p>
+        <div class="terms-badge">
+            <i class="fa-solid fa-file-contract"></i>
+            <span>Terms and Conditions</span>
         </div>
     </div>
+
+    <h1 class="terms-title">Terms and Conditions — RG Digital Store</h1>
+    <div class="terms-meta">
+        Last Updated: December 2026 &bull; Store: <strong>RG Digital Store</strong> (<code>roshantamang2.com.np</code>)
+    </div>
+
+    <div class="terms-highlight">
+        <strong>Agreement to Terms:</strong> By accessing or using <strong>RG Digital Store</strong> (<code>roshantamang2.com.np</code>), loading wallet balance, or purchasing gaming top-ups and digital vouchers, you agree to comply with these Terms and Conditions.
+    </div>
+
+    <section class="terms-section">
+        <h2><i class="fa-solid fa-user-check"></i> 1. Account &amp; Eligibility</h2>
+        <ul>
+            <li>You are responsible for maintaining the confidentiality and security of your account and login access.</li>
+            <li>You agree to provide accurate and complete information when creating an account, loading wallet funds, or placing orders.</li>
+            <li>Any unauthorized activity, abuse, or misuse of the platform may result in temporary or permanent suspension of your account.</li>
+        </ul>
+    </section>
+
+    <section class="terms-section">
+        <h2><i class="fa-solid fa-gamepad"></i> 2. Orders, UID &amp; Digital Products</h2>
+        <ul>
+            <li>All orders for in-game currency, top-ups, and digital vouchers/codes are subject to availability, verification, and game/server status.</li>
+            <li>You must verify your <strong>Player ID / UID</strong>, game server, and region before submitting an order. We are not liable for orders delivered to an incorrect ID or region provided by you.</li>
+            <li>Prices, package availability, and promotional offers may change without prior notice.</li>
+        </ul>
+    </section>
+
+    <section class="terms-section">
+        <h2><i class="fa-solid fa-wallet"></i> 3. Payments &amp; Store Wallet</h2>
+        <ul>
+            <li>Wallet deposits and order payments are processed through supported payment channels and require valid payment proof or confirmation where applicable.</li>
+            <li>Fake, tampered, or reused payment receipts/transaction IDs are strictly prohibited and will lead to order rejection and account restriction.</li>
+            <li>Wallet balance is intended for purchasing products and services on RG Digital Store and is subject to our <a href="../refund/" style="color:#2563EB; font-weight:700; text-decoration:none;">Refund Policy</a>.</li>
+        </ul>
+    </section>
+
+    <section class="terms-section">
+        <h2><i class="fa-solid fa-rotate-left"></i> 4. Refunds &amp; Cancellations</h2>
+        <p>Delivered digital goods and redeemed vouchers are generally non-refundable. Please review our full <a href="../refund/" style="color:#2563EB; font-weight:700; text-decoration:none;">Refund Policy</a> for eligibility, wallet credits, and refund timelines.</p>
+    </section>
+
+    <section class="terms-section">
+        <h2><i class="fa-solid fa-triangle-exclamation"></i> 5. Limitation of Liability</h2>
+        <ul>
+            <li>We are not responsible for delays, service interruptions, or account actions (such as bans or region blocks) caused by game publishers, third-party payment gateways, network issues, or force majeure events.</li>
+            <li>To the fullest extent permitted by applicable law, RG Digital Store's liability for any claim shall not exceed the amount paid by you for the specific order in question.</li>
+        </ul>
+    </section>
+
+    <section class="terms-section">
+        <h2><i class="fa-solid fa-pen-to-square"></i> 6. Changes to Terms</h2>
+        <p>We may update these Terms and Conditions from time to time. Continued use of the website after updates are posted constitutes acceptance of the revised terms.</p>
+    </section>
+
+    <div class="support-box">
+        <h3>Customer Support</h3>
+        <p>If you have questions about these Terms and Conditions or your orders, contact us:</p>
+        <div class="support-links">
+            <a href="https://wa.me/9779761081110?text=Hello%20RG%20Digital%20Store,%20I%20have%20a%20question%20about%20Terms%20and%20Conditions." target="_blank" class="support-btn wa">
+                <i class="fa-brands fa-whatsapp"></i> WhatsApp Support
+            </a>
+            <a href="https://m.me/rgdigitalstore" target="_blank" class="support-btn fb">
+                <i class="fa-brands fa-facebook-messenger"></i> Messenger
+            </a>
+            <a href="mailto:rgdigital7@gmail.com?subject=Terms%20and%20Conditions%20Inquiry%20-%20RG%20Digital%20Store" class="support-btn mail">
+                <i class="fa-solid fa-envelope"></i> Email Support
+            </a>
+        </div>
+    </div>
+
+    <div class="copyright-text">
+        &copy; 2026 RG Digital Store. All rights reserved.
+    </div>
+</main>
 
 </body>
 </html>
