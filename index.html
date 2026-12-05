@@ -23,6 +23,7 @@
     <link rel="apple-touch-icon" href="https://roshantamang2.com.np/image/favicon.ico">
     
     <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#2563EB">
     <meta name="description" content="RG Digital Store provides fast and secure gaming top-up services in Nepal.">
 
     <!-- Swiper CSS -->
@@ -956,6 +957,210 @@
         .chat-option-row.whatsapp:hover .chat-circle-icon { background: #25D366; color: #ffffff; }
         .chat-option-row.messenger .chat-circle-icon { color: #0084FF; border-color: #0084FF; }
         .chat-option-row.messenger:hover .chat-circle-icon { background: #0084FF; color: #ffffff; }
+
+        /* Compact Get the App Banner */
+        .rg-app-banner {
+            display: none;
+            position: fixed;
+            bottom: 75px;
+            left: 14px;
+            width: auto;
+            max-width: 232px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 7px 8px 7px 9px;
+            box-shadow: 0 6px 18px rgba(15, 23, 42, 0.14);
+            z-index: 9998;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            box-sizing: border-box;
+            font-family: sans-serif;
+        }
+        .rg-app-banner.show {
+            display: flex;
+        }
+        .rg-app-banner-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+        }
+        .rg-app-icon-box {
+            width: 28px;
+            height: 28px;
+            border-radius: 7px;
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            color: #0f172a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            flex-shrink: 0;
+        }
+        .rg-app-meta {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.2;
+            min-width: 0;
+        }
+        .rg-app-title {
+            font-size: 11.5px;
+            font-weight: 700;
+            color: #0f172a;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .rg-app-sub {
+            font-size: 9.5px;
+            color: #64748b;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .rg-app-banner-right {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+        .rg-install-btn {
+            background: #0f172a;
+            color: #ffffff;
+            border: none;
+            border-radius: 5px;
+            padding: 5px 8px;
+            font-size: 9.5px;
+            font-weight: 800;
+            letter-spacing: 0.3px;
+            text-transform: uppercase;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .rg-install-btn:hover {
+            background: #1e293b;
+        }
+        .rg-close-btn {
+            background: transparent;
+            border: none;
+            color: #94a3b8;
+            font-size: 12px;
+            line-height: 1;
+            padding: 2px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .rg-close-btn:hover {
+            color: #334155;
+        }
+        @media screen and (max-width: 420px) {
+            .rg-app-banner {
+                max-width: 196px;
+                left: 10px;
+                padding: 6px 7px;
+                gap: 6px;
+            }
+            .rg-app-icon-box {
+                width: 24px;
+                height: 24px;
+                font-size: 11px;
+            }
+            .rg-app-title {
+                font-size: 11px;
+            }
+            .rg-app-sub {
+                font-size: 9px;
+            }
+            .rg-install-btn {
+                padding: 4px 7px;
+                font-size: 9px;
+            }
+        }
+
+        /* Fallback Install Guide Modal (when browser hasn't fired beforeinstallprompt yet) */
+        .rg-install-modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            z-index: 10000;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            box-sizing: border-box;
+        }
+        .rg-install-modal-backdrop.active {
+            display: flex;
+        }
+        .rg-install-modal {
+            width: 100%;
+            max-width: 340px;
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 18px;
+            box-shadow: 0 18px 40px rgba(15, 23, 42, 0.25);
+            font-family: sans-serif;
+            box-sizing: border-box;
+        }
+        .rg-modal-head {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        .rg-modal-head img {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            object-fit: cover;
+            border: 1px solid #e2e8f0;
+        }
+        .rg-modal-title {
+            margin: 0;
+            font-size: 15px;
+            font-weight: 800;
+            color: #0f172a;
+        }
+        .rg-modal-domain {
+            font-size: 12px;
+            color: #64748b;
+        }
+        .rg-modal-desc {
+            margin: 0 0 14px 0;
+            font-size: 12.5px;
+            color: #334155;
+            line-height: 1.5;
+        }
+        .rg-modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+        .rg-modal-btn-close {
+            background: #f1f5f9;
+            color: #334155;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 14px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .rg-modal-btn-retry {
+            background: #2563EB;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 14px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
     </style>
 </head>
 <body>
@@ -1248,6 +1453,45 @@
     </div>
 </footer>
 
+<!-- Compact Get the App Banner -->
+<div id="rgAppBanner" class="rg-app-banner" role="region" aria-label="Install RG Digital Store App">
+    <div class="rg-app-banner-left">
+        <div class="rg-app-icon-box">
+            <i class="fa-solid fa-download"></i>
+        </div>
+        <div class="rg-app-meta">
+            <span class="rg-app-title">Get the App</span>
+            <span class="rg-app-sub">Faster. Better. Easier.</span>
+        </div>
+    </div>
+    <div class="rg-app-banner-right">
+        <button type="button" id="rgInstallActionBtn" class="rg-install-btn">INSTALL</button>
+        <button type="button" id="rgCloseBannerBtn" class="rg-close-btn" aria-label="Close">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+    </div>
+</div>
+
+<!-- Fallback Modal when native prompt isn't ready yet -->
+<div id="rgInstallModalBackdrop" class="rg-install-modal-backdrop" role="dialog" aria-modal="true">
+    <div class="rg-install-modal">
+        <div class="rg-modal-head">
+            <img src="https://roshantamang2.com.np/image/favicon.ico" alt="RG Digital Store">
+            <div>
+                <h4 class="rg-modal-title">Install RG Digital Store</h4>
+                <div class="rg-modal-domain">roshantamang2.com.np</div>
+            </div>
+        </div>
+        <p class="rg-modal-desc" id="rgModalDesc">
+              <b>Error Install app</b> Chrome  <b>⋮</b> <b>"Install and create shortcut"</b> <b>"Add to Home screen"</b>
+        </p>
+        <div class="rg-modal-actions">
+            <button type="button" id="rgModalCloseBtn" class="rg-modal-btn-close">Close</button>
+            <button type="button" id="rgModalRetryBtn" class="rg-modal-btn-retry">Try Install</button>
+        </div>
+    </div>
+</div>
+
 <!-- Bottom Navigation Bar -->
 <div class="bottom-nav">
     <a href="https://roshantamang2.com.np" class="nav-item">
@@ -1294,6 +1538,164 @@
         <span class="badge">1</span>
     </div>
 </div>
+
+<!-- PWA Install Banner Script -->
+<script>
+    (function () {
+        let deferredInstallPrompt = window.__rgDeferredPrompt || null;
+
+        const banner = document.getElementById("rgAppBanner");
+        const installActionBtn = document.getElementById("rgInstallActionBtn");
+        const closeBannerBtn = document.getElementById("rgCloseBannerBtn");
+        const modalBackdrop = document.getElementById("rgInstallModalBackdrop");
+        const modalCloseBtn = document.getElementById("rgModalCloseBtn");
+        const modalRetryBtn = document.getElementById("rgModalRetryBtn");
+
+        const isStandalone =
+            window.matchMedia("(display-mode: standalone)").matches ||
+            window.matchMedia("(display-mode: fullscreen)").matches ||
+            window.navigator.standalone === true;
+
+        const markedInstalled = localStorage.getItem("rgAppInstalled") === "1";
+        const dismissed = localStorage.getItem("rgInstallBannerDismissed") === "1";
+
+        function hideBanner() {
+            if (banner) {
+                banner.classList.remove("show");
+                banner.style.display = "none";
+            }
+        }
+
+        function showBannerIfEligible() {
+            if (!banner) return;
+            if (isStandalone || markedInstalled || dismissed) {
+                hideBanner();
+                return;
+            }
+            banner.style.display = "";
+            banner.classList.add("show");
+        }
+
+        function openInstallModal() {
+            if (modalBackdrop) {
+                modalBackdrop.classList.add("active");
+            }
+        }
+
+        function closeInstallModal() {
+            if (modalBackdrop) {
+                modalBackdrop.classList.remove("active");
+            }
+        }
+
+        async function triggerNativeInstall() {
+            const promptEvent = deferredInstallPrompt || window.__rgDeferredPrompt;
+            if (promptEvent && typeof promptEvent.prompt === "function") {
+                try {
+                    promptEvent.prompt();
+                    const choice = await promptEvent.userChoice;
+                    deferredInstallPrompt = null;
+                    window.__rgDeferredPrompt = null;
+                    if (choice && choice.outcome === "accepted") {
+                        localStorage.setItem("rgAppInstalled", "1");
+                        closeInstallModal();
+                        hideBanner();
+                    }
+                    return true;
+                } catch (_) {}
+            }
+            return false;
+        }
+
+        async function checkAlreadyInstalled() {
+            if (isStandalone || markedInstalled) {
+                hideBanner();
+                return true;
+            }
+
+            if (typeof navigator.getInstalledRelatedApps === "function") {
+                try {
+                    const relatedApps = await navigator.getInstalledRelatedApps();
+                    if (Array.isArray(relatedApps) && relatedApps.length > 0) {
+                        localStorage.setItem("rgAppInstalled", "1");
+                        hideBanner();
+                        return true;
+                    }
+                } catch (_) {}
+            }
+
+            return false;
+        }
+
+        if ("serviceWorker" in navigator) {
+            window.addEventListener("load", () => {
+                navigator.serviceWorker.register("/sw.js").catch(() => {});
+            });
+        }
+
+        checkAlreadyInstalled().then((already) => {
+            if (!already) {
+                showBannerIfEligible();
+            }
+        });
+
+        window.addEventListener("beforeinstallprompt", (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            window.__rgDeferredPrompt = e;
+            checkAlreadyInstalled().then((already) => {
+                if (!already) {
+                    showBannerIfEligible();
+                }
+            });
+        });
+
+        if (installActionBtn) {
+            installActionBtn.addEventListener("click", async () => {
+                const triggered = await triggerNativeInstall();
+                if (!triggered) {
+                    openInstallModal();
+                }
+            });
+        }
+
+        if (modalRetryBtn) {
+            modalRetryBtn.addEventListener("click", async () => {
+                const triggered = await triggerNativeInstall();
+                if (!triggered) {
+                    alert("ब्राउजरको माथिल्लो दायाँ कुनाको ⋮ मेनु खोलेर 'Install and create shortcut' वा 'Add to Home screen' छान्नुहोस्।");
+                }
+            });
+        }
+
+        if (modalCloseBtn) {
+            modalCloseBtn.addEventListener("click", closeInstallModal);
+        }
+
+        if (modalBackdrop) {
+            modalBackdrop.addEventListener("click", (e) => {
+                if (e.target === modalBackdrop) {
+                    closeInstallModal();
+                }
+            });
+        }
+
+        if (closeBannerBtn) {
+            closeBannerBtn.addEventListener("click", () => {
+                localStorage.setItem("rgInstallBannerDismissed", "1");
+                hideBanner();
+            });
+        }
+
+        window.addEventListener("appinstalled", () => {
+            deferredInstallPrompt = null;
+            window.__rgDeferredPrompt = null;
+            localStorage.setItem("rgAppInstalled", "1");
+            closeInstallModal();
+            hideBanner();
+        });
+    })();
+</script>
 
 <!-- Unified JavaScript Section -->
 <script src="https://unpkg.com/swiper/swiper-bundle.min.js"></script>
@@ -1793,9 +2195,7 @@
 </script>
 </body>
 </html>
-
-
-
+ 
 
 <style>
   .rg-prem-backdrop {
