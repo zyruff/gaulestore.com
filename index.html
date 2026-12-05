@@ -26,6 +26,15 @@
     <meta name="theme-color" content="#2563EB">
     <meta name="description" content="RG Digital Store provides fast and secure gaming top-up services in Nepal.">
 
+    <!-- Early PWA Prompt Capture -->
+    <script>
+        window.addEventListener("beforeinstallprompt", function (e) {
+            e.preventDefault();
+            window.__rgDeferredPrompt = e;
+            window.dispatchEvent(new CustomEvent("rg:promptready", { detail: e }));
+        });
+    </script>
+
     <!-- Swiper CSS -->
     <link rel="stylesheet" href="https://unpkg.com/swiper/swiper-bundle.min.css" />
     <!-- FontAwesome CSS -->
@@ -1483,7 +1492,7 @@
             </div>
         </div>
         <p class="rg-modal-desc" id="rgModalDesc">
-              <b>Error Install app</b> Chrome  <b>⋮</b> <b>"Install and create shortcut"</b> <b>"Add to Home screen"</b>
+            ब्राउजरको <b>Install app</b> प्रम्प्ट अझै तयार छैन। Chrome को माथिल्लो दायाँ कुनाको <b>⋮</b> मेनुमा थिचेर <b>"Install and create shortcut"</b> वा <b>"Add to Home screen"</b> छान्नुहोस्।
         </p>
         <div class="rg-modal-actions">
             <button type="button" id="rgModalCloseBtn" class="rg-modal-btn-close">Close</button>
@@ -1551,13 +1560,13 @@
         const modalCloseBtn = document.getElementById("rgModalCloseBtn");
         const modalRetryBtn = document.getElementById("rgModalRetryBtn");
 
+        // पुरानो permanent dismiss flag भए हटाइदिने ताकि रिफ्रेस गर्दा सधैँ आओस्
+        localStorage.removeItem("rgInstallBannerDismissed");
+
         const isStandalone =
             window.matchMedia("(display-mode: standalone)").matches ||
             window.matchMedia("(display-mode: fullscreen)").matches ||
             window.navigator.standalone === true;
-
-        const markedInstalled = localStorage.getItem("rgAppInstalled") === "1";
-        const dismissed = localStorage.getItem("rgInstallBannerDismissed") === "1";
 
         function hideBanner() {
             if (banner) {
@@ -1568,11 +1577,11 @@
 
         function showBannerIfEligible() {
             if (!banner) return;
-            if (isStandalone || markedInstalled || dismissed) {
+            if (isStandalone) {
                 hideBanner();
                 return;
             }
-            banner.style.display = "";
+            banner.style.display = "flex";
             banner.classList.add("show");
         }
 
@@ -1607,47 +1616,26 @@
             return false;
         }
 
-        async function checkAlreadyInstalled() {
-            if (isStandalone || markedInstalled) {
-                hideBanner();
-                return true;
-            }
-
-            if (typeof navigator.getInstalledRelatedApps === "function") {
-                try {
-                    const relatedApps = await navigator.getInstalledRelatedApps();
-                    if (Array.isArray(relatedApps) && relatedApps.length > 0) {
-                        localStorage.setItem("rgAppInstalled", "1");
-                        hideBanner();
-                        return true;
-                    }
-                } catch (_) {}
-            }
-
-            return false;
-        }
-
         if ("serviceWorker" in navigator) {
             window.addEventListener("load", () => {
                 navigator.serviceWorker.register("/sw.js").catch(() => {});
+                showBannerIfEligible();
             });
         }
 
-        checkAlreadyInstalled().then((already) => {
-            if (!already) {
-                showBannerIfEligible();
-            }
+        // पेज लोड वा रिफ्रेस हुँदा तुरुन्त ब्यानर देखाउने
+        showBannerIfEligible();
+
+        window.addEventListener("rg:promptready", (e) => {
+            deferredInstallPrompt = e.detail || window.__rgDeferredPrompt;
+            showBannerIfEligible();
         });
 
         window.addEventListener("beforeinstallprompt", (e) => {
             e.preventDefault();
             deferredInstallPrompt = e;
             window.__rgDeferredPrompt = e;
-            checkAlreadyInstalled().then((already) => {
-                if (!already) {
-                    showBannerIfEligible();
-                }
-            });
+            showBannerIfEligible();
         });
 
         if (installActionBtn) {
@@ -1680,9 +1668,9 @@
             });
         }
 
+        // × थिच्दा अहिले मात्र लुक्छ; रिफ्रेस गर्दा फेरि आउँछ
         if (closeBannerBtn) {
             closeBannerBtn.addEventListener("click", () => {
-                localStorage.setItem("rgInstallBannerDismissed", "1");
                 hideBanner();
             });
         }
@@ -2195,7 +2183,9 @@
 </script>
 </body>
 </html>
- 
+
+
+
 
 <style>
   .rg-prem-backdrop {
