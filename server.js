@@ -63,6 +63,17 @@ function escapeHtml(value) {
         .replace(/'/g, '&#39;');
 }
 
+function formatVoucherHtml(voucherCode) {
+    const raw = String(voucherCode || '').trim();
+    if (!raw) return '';
+    return raw
+        .split(/\r?\n/)
+        .map(line => line.trim())
+        .filter(Boolean)
+        .map(line => escapeHtml(line))
+        .join('<br>');
+}
+
 function buildReceiptHtml({
     customerName,
     username,
@@ -82,7 +93,7 @@ function buildReceiptHtml({
     const safeUid = escapeHtml(uid || '');
     const safeAmount = escapeHtml(amount ?? 0);
     const safeMethod = escapeHtml(paymentMethod || 'Wallet Instant Pay');
-    const safeVoucher = escapeHtml(voucherCode || '');
+    const voucherHtml = formatVoucherHtml(voucherCode);
 
     const usernameRowHtml = safeUsername
         ? `
@@ -100,11 +111,11 @@ function buildReceiptHtml({
                         </tr>`
         : '';
 
-    const bottomBoxHtml = safeVoucher
+    const bottomBoxHtml = voucherHtml
         ? `
         <div style="background: #fefce8; border: 1.5px dashed #ca8a04; padding: 14px; border-radius: 8px; margin-bottom: 20px; text-align: center;">
             <div style="font-size: 11px; font-weight: bold; color: #a16207; letter-spacing: 0.5px; margin-bottom: 6px;">YOUR VOUCHER CODE</div>
-            <div style="font-family: monospace; font-size: 15px; font-weight: bold; color: #111827; word-break: break-all;">${safeVoucher}</div>
+            <div style="font-family: monospace; font-size: 15px; font-weight: bold; color: #111827; word-break: break-all; line-height: 1.6;">${voucherHtml}</div>
         </div>`
         : '';
 
@@ -314,7 +325,7 @@ const server = http.createServer(async (req, res) => {
             const uid = String(body.uid || body.player_id || '').trim();
             const amount = body.amount ?? body.amountDue ?? 0;
             const paymentMethod = String(body.paymentMethod || body.method || 'Wallet Instant Pay').trim();
-            const voucherCode = String(body.voucherCode || body.voucher_code || '').trim();
+            const voucherCode = String(body.voucherCode || body.couponCode || body.voucher_code || '').trim();
 
             if (!recipientEmail || !orderId || !productName) {
                 return sendJson(res, 400, {
