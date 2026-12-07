@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="canonical" href="https://roshantamang2.com.np/product/free-fire-glory-bot-nepal" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta property="og:title" content="RG Digital Store - Free Fire Guild Glory Bot in Nepal" />
+    <meta property="og:description" content="Free Fire Guild Glory Bot is currently under maintenance at RG Digital Store." />
+    <meta property="og:image" content="https://roshantamang2.com.np/product/free-fire-glory-bot-nepal/ffglory.png" />
+    <meta property="og:url" content="https://roshantamang2.com.np/product/free-fire-glory-bot-nepal" />
+    <meta property="og:type" content="website" />
+
+    <title>RG Digital Store | Maintenance - Free Fire Guild Glory Bot</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Firebase JS SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', sans-serif; }
+        body { background-color: #f7fafc; color: #2d3748; padding-bottom: 80px; }
+        
+        /* Header Layout */
+        .header { display: flex; align-items: center; padding: 12px; background: white; border-bottom: 2px solid #2563EB; justify-content: space-between; gap: 8px; position: sticky; top: 0; z-index: 1000; width: 100%; }
+        .header-right { display: flex; align-items: center; gap: 8px; position: relative; margin-left: auto; flex-shrink: 0; }
+        
+        /* Header Wallet Style */
+        .header-wallet {
+            display: none;
+            align-items: center;
+            gap: 5px;
+            background-color: #eff6ff;
+            border: 1px solid #93c5fd;
+            color: #2563EB;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12.5px;
+            font-weight: bold;
+            text-decoration: none;
+            cursor: pointer;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .header-wallet:hover { background-color: #dbeafe; }
+        .header-wallet svg { width: 16px; height: 16px; fill: #2563EB; flex-shrink: 0; }
+        .header-wallet > span { white-space: nowrap; }
+
+        #profile-pic { width: 35px; height: 35px; border-radius: 50%; display: none; cursor: pointer; border: 2px solid #dc2626; object-fit: cover; flex-shrink: 0; }
+        #profile-dropdown { display: none; position: absolute; top: 50px; right: 0; background: white; border: 1px solid #ccc; padding: 15px; width: 200px; box-shadow: 0px 4px 10px rgba(0,0,0,0.1); border-radius: 8px; text-align: center; z-index: 1000; }
+        .user-name { font-weight: bold; font-size: 14px; margin-bottom: 5px; }
+        .user-email { font-size: 12px; color: #666; margin-bottom: 10px; }
+        .change-name { font-size: 11px; color: #dc2626; text-decoration: none; display: block; margin-bottom: 15px; }
+        .logout-btn { background: #dc2626; color: white; border: none; padding: 8px 20px; cursor: pointer; border-radius: 4px; width: 100%; }
+        
+        .store-logo { height: 48px; width: auto; object-fit: contain; display: block; background-color: #ffffff; padding: 2px; border-radius: 6px; }
+        .login-svg { width: 32px; height: 32px; cursor: pointer; stroke: black; fill: none; display: block; flex-shrink: 0; }
+
+        /* Product Banner */
+        .banner-container { padding: 16px; background: #ffffff; border-bottom: 1px solid #e2e8f0; margin-bottom: 14px; }
+        .banner-flex { display: flex; gap: 14px; align-items: flex-start; }
+        .avatar-img { width: 75px; height: 75px; border-radius: 16px; border: 1px solid #e2e8f0; object-fit: cover; flex-shrink: 0; }
+        
+        .banner-text-group { display: flex; flex-direction: column; justify-content: flex-start; width: 100%; }
+        .product-main-title { font-size: 20px; font-weight: 700; color: #1a202c; margin-bottom: 2px; line-height: 1.3; }
+        
+        .badges-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 6px; margin-bottom: 4px; }
+        .maintenance-badge { background-color: #fef2f2; border: 1px solid #fecaca; color: #dc2626; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 20px; display: inline-flex; align-items: center; gap: 5px; }
+        .region-badge { background-color: rgba(46, 213, 115, 0.15); color: #1e7e34; font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 20px; display: inline-flex; align-items: center; gap: 4px; }
+        .banner-desc { font-size: 12px; color: #718096; line-height: 1.35; margin-top: 2px; }
+
+        /* Maintenance Card */
+        .section-box { margin: 18px 16px; }
+        .maintenance-card {
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 28px 20px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+        }
+        .maintenance-icon-wrap {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            background-color: #fffbeb;
+            border: 1px solid #fde68a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 16px auto;
+        }
+        .maintenance-icon-wrap i {
+            font-size: 30px;
+            color: #d97706;
+        }
+        .maintenance-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1a202c;
+            margin-bottom: 8px;
+        }
+        .maintenance-text {
+            font-size: 13.5px;
+            color: #4a5568;
+            line-height: 1.6;
+            max-width: 440px;
+            margin: 0 auto 18px auto;
+        }
+        .maintenance-status-box {
+            background-color: #f8fafc;
+            border: 1px dashed #cbd5e0;
+            border-radius: 10px;
+            padding: 12px 14px;
+            max-width: 400px;
+            margin: 0 auto 20px auto;
+            text-align: left;
+            font-size: 12.5px;
+        }
+        .status-line {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 6px;
+        }
+        .status-line:last-child { margin-bottom: 0; }
+        .status-label { color: #718096; }
+        .status-val { font-weight: 600; color: #1a202c; }
+        .status-val.paused { color: #dc2626; }
+
+        .maintenance-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+        }
+        .btn-primary-home {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background-color: #2563EB;
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 13.5px;
+            font-weight: 600;
+            padding: 11px 18px;
+            border-radius: 25px;
+            transition: background 0.2s;
+        }
+        .btn-primary-home:hover { background-color: #1d4ed8; }
+
+        .btn-whatsapp-support {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background-color: #25d366;
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 13.5px;
+            font-weight: 600;
+            padding: 11px 18px;
+            border-radius: 25px;
+            transition: opacity 0.2s;
+        }
+        .btn-whatsapp-support:hover { opacity: 0.9; }
+
+        /* Social Media Buttons Style */
+        .box-title { font-size: 14px; text-transform: uppercase; font-weight: 700; color: #1a202c; margin-bottom: 10px; }
+        .info-panel { background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; box-shadow: 0 4px 6px rgba(0,0,0,0.02); text-align: center; }
+        .social-grid { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 8px; }
+        .social-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; text-decoration: none; color: #fff; transition: opacity 0.2s, transform 0.1s; }
+        .social-btn:hover { opacity: 0.88; transform: translateY(-1px); }
+        .social-btn.youtube { background-color: #ff0000; }
+        .social-btn.tiktok { background-color: #000000; }
+        .social-btn.facebook { background-color: #1877f2; }
+        .social-btn.whatsapp { background-color: #25d366; }
+        .social-btn.messenger { background-color: #0084ff; }
+
+        /* Footer Copyright Style */
+        .footer-copyright {
+            text-align: center;
+            font-size: 12px;
+            color: #718096;
+            padding: 20px 16px 10px 16px;
+            margin-top: 20px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        /* Bottom Navigation Bar */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: #ffffff;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            height: 62px;
+            border-top: 1px solid #eaeaea;
+            padding: 0 5px;
+            z-index: 1000;
+            box-sizing: border-box;
+        }
+        .bottom-nav .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            color: #888;
+            font-size: 11px;
+            font-weight: 500;
+            flex: 1;
+            height: 100%;
+            transition: all 0.2s ease-in-out;
+            background: transparent;
+            border: none;
+        }
+        .bottom-nav .nav-item svg { width: 18px; height: 18px; margin-bottom: 3px; stroke: currentColor; fill: none; }
+        .bottom-nav .nav-item.active { color: #2563EB; font-weight: 600; }
+    </style>
+</head>
+<body>
+
+<!-- Header with Logo and Wallet -->
+<div class="header">
+    <a href="https://roshantamang2.com.np" style="flex-shrink: 0;">
+        <img src="https://roshantamang2.com.np/image/logo.png" alt="RG Digital Store Logo" class="store-logo">
+    </a>
+    <div class="header-right">
+        <a href="https://roshantamang2.com.np/load-wallet" id="header-wallet-btn" class="header-wallet">
+            <svg viewBox="0 0 24 24"><path d="M21 18v1c0 1.1-.9 2-2 2H5c-1.11 0-2-.9-2-2V5c0-1.1.89-2 2-2h14c1.1 0 2 .9 2 2v1h-9c-1.11 0-2 .9-2 2v8c0 1.1.89 2 2 2h9zm-9-2h10V8H12v8zm4-2.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>
+            <span>Rs. <span id="header-user-balance">0</span></span>
+        </a>
+
+        <a href="https://roshantamang2.com.np/login" id="login-container" style="flex-shrink: 0;">
+            <svg class="login-svg" viewBox="0 0 24 24" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+        </a>
+        
+        <img id="profile-pic" onclick="toggleProfile()">
+        <div id="profile-dropdown">
+            <div id="display-name" class="user-name"></div>
+            <div id="display-email" class="user-email"></div>
+            <a href="https://myaccount.google.com/personal-info" target="_blank" class="change-name">Change Name</a>
+            <button class="logout-btn" onclick="logoutUser()">Logout</button>
+        </div>
+    </div>
+</div>
+
+<!-- Product Banner -->
+<div class="banner-container">
+    <div class="banner-flex">
+        <img class="avatar-img" src="https://roshantamang2.com.np/product/free-fire-glory-bot-nepal/ffglory.png" alt="Guild Glory Bot">
+        <div class="banner-text-group">
+            <h1 class="product-main-title">Free Fire Guild Glory Bot</h1>
+            <div class="badges-row">
+                <div class="maintenance-badge">
+                    <i class="fa-solid fa-screwdriver-wrench"></i> Under Maintenance
+                </div>
+                <div class="region-badge">
+                    <i class="fa-solid fa-globe"></i> Nepal / Bangladesh
+                </div>
+            </div>
+            <p class="banner-desc">Guild Glory Bot service is temporarily paused for system maintenance and bot stability upgrades.</p>
+        </div>
+    </div>
+</div>
+
+<!-- Maintenance Notice Card -->
+<div class="section-box">
+    <div class="maintenance-card">
+        <div class="maintenance-icon-wrap">
+            <i class="fa-solid fa-wrench"></i>
+        </div>
+        <h2 class="maintenance-title">Temporarily Under Maintenance</h2>
+        <p class="maintenance-text">
+            We are currently performing scheduled maintenance on the <strong>Free Fire Guild Glory Bot</strong> service to ensure smooth and reliable delivery. Orders are paused for now—please check back shortly.
+        </p>
+
+        <div class="maintenance-status-box">
+            <div class="status-line">
+                <span class="status-label">Service:</span>
+                <span class="status-val">Free Fire Guild Glory Bot</span>
+            </div>
+            <div class="status-line">
+                <span class="status-label">Ordering Status:</span>
+                <span class="status-val paused">Paused (Maintenance)</span>
+            </div>
+            <div class="status-line">
+                <span class="status-label">Wallet Balance:</span>
+                <span class="status-val" style="color: #16a34a;">Safe & Untouched</span>
+            </div>
+        </div>
+
+        <div class="maintenance-actions">
+            <a href="https://roshantamang2.com.np" class="btn-primary-home">
+                <i class="fa-solid fa-store"></i> Browse Other Products
+            </a>
+            <a href="https://wa.me/9779761081110" target="_blank" class="btn-whatsapp-support">
+                <i class="fa-brands fa-whatsapp"></i> Ask Support
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Stay Connected Section -->
+<div class="section-box">
+    <div class="box-title">Stay Connected</div>
+    <div class="info-panel">
+        <p style="font-size: 12px; color: #718096; margin-bottom: 12px;">Connect with us on our official social media platforms:</p>
+        <div class="social-grid">
+            <a href="https://youtube.com/@yourchannel" target="_blank" class="social-btn youtube"><i class="fa-brands fa-youtube"></i> YouTube</a>
+            <a href="https://tiktok.com/@yourprofile" target="_blank" class="social-btn tiktok"><i class="fa-brands fa-tiktok"></i> TikTok</a>
+            <a href="https://facebook.com/@yourpage" target="_blank" class="social-btn facebook"><i class="fa-brands fa-facebook"></i> Facebook</a>
+            <a href="https://wa.me/9779761081110" target="_blank" class="social-btn whatsapp"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>
+            <a href="https://m.me/yourmessenger" target="_blank" class="social-btn messenger"><i class="fa-brands fa-facebook-messenger"></i> Messenger</a>
+        </div>
+    </div>
+</div>
+
+<!-- Copyright Footer Section -->
+<div class="footer-copyright">
+    &copy; 2026 <strong>RG Digital Store</strong>. All Rights Reserved.
+</div>
+
+<!-- Bottom Navigation Bar -->
+<div class="bottom-nav">
+    <a href="https://roshantamang2.com.np" class="nav-item">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+        <span>Home</span>
+    </a>
+    <a href="https://roshantamang2.com.np" class="nav-item active">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+        <span>Shop</span>
+    </a>
+    <a href="https://roshantamang2.com.np/load-wallet" class="nav-item">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4"></path>
+            <path d="M4 6v12a2 2 0 0 0 2 2h14v-4"></path>
+            <path d="M18 12a2 2 0 0 0-2 2c0 1.1.9 2 2 2h4v-4h-4z"></path>
+        </svg>
+        <span>Wallet</span>
+    </a>
+    <a href="https://roshantamang2.com.np/order" class="nav-item">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+        <span>Order</span>
+    </a>
+    <a href="https://roshantamang2.com.np/account" class="nav-item">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+        <span>Account</span>
+    </a>
+</div>
+
+<script>
+    function toggleProfile() {
+        const dropdown = document.getElementById('profile-dropdown');
+        dropdown.style.display = dropdown.style.display === 'block' ? 'none' : 'block';
+    }
+</script>
+
+<!-- Firebase Auth & Wallet Balance Sync -->
+<script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyCFUQu06EvmJCtplZ8dRqVhHnB7I1yQuKw",
+      authDomain: "rg-digital-store.firebaseapp.com",
+      databaseURL: "https://rg-digital-store-default-rtdb.firebaseio.com",
+      projectId: "rg-digital-store",
+      storageBucket: "rg-digital-store.firebasestorage.app",
+      messagingSenderId: "257332660691",
+      appId: "1:257332660691:web:e9ff5e85282a4e9d1d4726",
+      measurementId: "G-S09Q860R4V"
+    };
+
+    if (!firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
+    }
+    const auth = firebase.auth();
+    const db = firebase.database();
+
+    auth.onAuthStateChanged((user) => {
+        if (user) {
+            document.getElementById('login-container').style.display = 'none';
+            const profilePic = document.getElementById('profile-pic');
+            profilePic.style.display = 'block';
+            profilePic.src = user.photoURL || 'https://via.placeholder.com/35';
+            document.getElementById('display-name').innerText = user.displayName || 'User';
+            document.getElementById('display-email').innerText = user.email || '';
+            document.getElementById('header-wallet-btn').style.display = 'flex';
+
+            db.ref(`users/${user.uid}/balance`).on('value', (snapshot) => {
+                const balance = snapshot.val();
+                const currentBalance = balance !== null ? Number(balance) : 0;
+                document.getElementById('header-user-balance').innerText = currentBalance.toLocaleString('en-US');
+            });
+        } else {
+            document.getElementById('login-container').style.display = 'block';
+            document.getElementById('profile-pic').style.display = 'none';
+            document.getElementById('profile-dropdown').style.display = 'none';
+            document.getElementById('header-wallet-btn').style.display = 'none';
+            document.getElementById('header-user-balance').innerText = '0';
+        }
+    });
+
+    window.logoutUser = function() {
+        auth.signOut().then(() => {
+            window.location.href = "https://roshantamang2.com.np/login";
+        });
+    };
+</script>
+</body>
+</html>
