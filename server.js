@@ -450,6 +450,67 @@ const server = http.createServer(async (req, res) => {
         }
     }
 
+    // 3.5 Search Products & Auto-Fetch Packages: GET /api/vertex/search?q=free
+    if (req.method === 'GET' && urlPath === '/api/vertex/search') {
+        try {
+            const q = (parsedUrl.searchParams.get('q') || '').trim().toLowerCase();
+            if (!q) {
+                return sendJson(res, 400, {
+                    ok: false,
+                    error: { code: 'VALIDATION_FAILED', message: 'Missing query parameter: q (e.g. ?q=free)' }
+                });
+            }
+
+            let matched = [];
+            for (let page = 1; page <= 8; page++) {
+                const resPage = await vertexRequest(`/api/v1/reseller/products?page=${page}&per_page=100`);
+                const list = resPage?.data?.products || [];
+                if (!list.length) break;
+
+                for (const item of list) {
+                    if (
+                        String(item.name || '').toLowerCase().includes(q) ||
+                        String(item.slug || '').toLowerCase().includes(q)
+                    ) {
+                        matched.push(item);
+                    }
+                }
+                if (list.length < 100) break;
+            }
+
+            const resultsWithPackages = [];
+            for (const prod of matched.slice(0, 10)) {
+                const detail = await vertexRequest(`/api/v1/reseller/products/${prod.id}`);
+                const p = detail?.data?.product || {};
+                resultsWithPackages.push({
+                    product_id: p.id,
+                    name: p.name,
+                    slug: p.slug,
+                    usdt_rate: p.usdt_rate,
+                    checkout_fields: p.checkout_fields || [],
+                    packages: (p.variations || []).map(v => ({
+                        package_id: v.id,
+                        label: v.label,
+                        reseller_price_usdt: v.reseller_price_usdt ?? v.reseller_price,
+                        in_stock: v.in_stock
+                    }))
+                });
+            }
+
+            return sendJson(res, 200, {
+                ok: true,
+                query: q,
+                count: resultsWithPackages.length,
+                results: resultsWithPackages
+            });
+        } catch (err) {
+            return sendJson(res, err.status || 500, {
+                ok: false,
+                error: { code: err.code || 'SEARCH_FAILED', message: err.message }
+            });
+        }
+    }
+
     // 4. Player ID Check: POST /api/vertex/player-check
     if (req.method === 'POST' && urlPath === '/api/vertex/player-check') {
         try {
