@@ -406,6 +406,35 @@ async function updateFirebaseOrderStatus({ clientRef, apiOrderId, finalStatus, v
     }
 }
 
+function extractVoucherFromPayload(payload, orderObj) {
+    const rawCodes = payload.codes || orderObj.codes || orderObj.voucher || orderObj.pin || null;
+    if (!rawCodes) return '';
+
+    if (Array.isArray(rawCodes)) {
+        const extracted = [];
+        for (const entry of rawCodes) {
+            if (typeof entry === 'string') {
+                extracted.push(entry);
+            } else if (entry && typeof entry === 'object') {
+                if (typeof entry.code === 'string') extracted.push(entry.code);
+                if (Array.isArray(entry.codes)) {
+                    for (const c of entry.codes) {
+                        if (typeof c === 'string') extracted.push(c);
+                        else if (c && c.code) extracted.push(String(c.code));
+                    }
+                }
+            }
+        }
+        return extracted.filter(Boolean).join('\n');
+    }
+
+    if (typeof rawCodes === 'object' && rawCodes.code) {
+        return String(rawCodes.code);
+    }
+
+    return String(rawCodes);
+}
+
 // --- VertexBazaar Reseller API Helper ---
 async function vertexRequest(endpointPath, { method = 'GET', body = null } = {}) {
     if (!VERTEX_API_KEY) {
@@ -425,19 +454,31 @@ async function vertexRequest(endpointPath, { method = 'GET', body = null } = {})
     }
 
     const response = await fetch(url, options);
-    const json = await response.json().catch(() => ({}));
+    const rawText = await response.text();
+    let parsed = {};
+    try {
+        parsed = rawText ? JSON.parse(rawText) : {};
+    } catch (_) {
+        parsed = { message: rawText };
+    }
 
-    if (!response.ok || json.ok === false) {
-        const errCode = json?.error?.code || `HTTP_${response.status}`;
-        const errMsg = json?.error?.message || `VertexBazaar API failed with status ${response.status}`;
+    console.log(`[Vertex ${method} ${endpointPath}] HTTP ${response.status}:`, rawText);
+
+    if (!response.ok || parsed.ok === false) {
+        const errCode = parsed?.error?.code || `HTTP_${response.status}`;
+        const errMsg = parsed?.error?.message || parsed?.message || rawText || `VertexBazaar API failed with status ${response.status}`;
         const error = new Error(`${errCode}: ${errMsg}`);
         error.code = errCode;
         error.status = response.status;
-        error.raw = json;
+        error.raw = parsed;
         throw error;
     }
 
-    return json;
+    if (typeof parsed === 'object' && parsed !== null && !parsed.message && rawText) {
+        parsed.raw_message = rawText;
+    }
+
+    return parsed;
 }
 
 function isValidVertexSignature(req, rawBuffer) {
@@ -639,12 +680,15 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'POST' && urlPath === '/api/vertex/order') {
         try {
             const { data: body } = await parseBodyWithRaw(req);
+            console.log('Incoming order request:', JSON.stringify(body));
             const result = await vertexRequest('/api/v1/reseller/orders', {
                 method: 'POST',
                 body
             });
-            return sendJson(res, 200, result);
+            console.log('Vertex order result:', JSON.stringify(result));
+            return sendJson(res, 200, { ok: true, ...result });
         } catch (err) {
+            console.error('Vertex order error:', err.message);
             return sendJson(res, err.status || 500, {
                 ok: false,
                 error: { code: err.code || 'ORDER_FAILED', message: err.message }
@@ -667,8 +711,7 @@ const server = http.createServer(async (req, res) => {
             const clientRef = orderObj.client_ref || payload.client_ref || '';
             const rawStatus = String(orderObj.status || payload.status || '').toLowerCase();
             const errorReason = orderObj.error_message || orderObj.message || payload.message || '';
-            const codes = payload.codes || orderObj.codes || orderObj.voucher || orderObj.pin || null;
-            const voucherCode = Array.isArray(codes) ? codes.join('\n') : (codes || '');
+            const voucherCode = extractVoucherFromPayload(payload, orderObj);
 
             console.log('VertexBazaar Webhook:', JSON.stringify({ eventName, orderId, clientRef, rawStatus, voucherCode }, null, 2));
 
