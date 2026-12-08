@@ -683,7 +683,8 @@
 </div>
 
 <script>
-    const FF_INFO_API_URL = "https://ff-info-api-3c91.onrender.com/info?uid=";
+    const VERTEX_PLAYER_CHECK_URL = "https://gaule-store.onrender.com/api/vertex/player-check";
+    const PLAYER_CHECK_PRODUCT_ID = 130;
 
     function goToLogin() {
         window.location.href = "https://roshantamang2.com.np/login";
@@ -842,12 +843,20 @@
         checkTriggerBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Checking...`;
 
         try {
-            const response = await fetch(`${FF_INFO_API_URL}${encodeURIComponent(uidValue)}`, {
-                method: 'GET'
+            const response = await fetch(VERTEX_PLAYER_CHECK_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    product_id: PLAYER_CHECK_PRODUCT_ID,
+                    player_id: uidValue
+                })
             });
 
-            const data = await response.json();
-            const playerName = (response.ok && data && data.success !== false) ? extractPlayerName(data) : null;
+            const res = await response.json();
+            const payload = res.data || res;
+            const playerName = (response.ok && res.ok !== false && payload.ok !== false)
+                ? extractPlayerName(payload)
+                : null;
 
             if (response.ok && playerName) {
                 verifiedPlayerName = playerName;
@@ -858,7 +867,8 @@
                 gameUidInput.classList.remove('error-border');
                 uidError.style.display = "none";
             } else {
-                triggerUidError(data?.error || "Invalid UID or server error. Please try again.");
+                const errMsg = payload?.message || res?.error?.message || res?.message || "Invalid UID or server error. Please try again.";
+                triggerUidError(errMsg);
                 playerInfoBox.style.display = 'none';
                 checkTriggerBtn.style.display = 'flex';
                 verifiedPlayerName = "";
