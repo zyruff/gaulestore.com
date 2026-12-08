@@ -2,6 +2,13 @@ const http = require('http');
 const crypto = require('crypto');
 const nodemailer = require('nodemailer');
 
+let admin = null;
+try {
+    admin = require('firebase-admin');
+} catch (err) {
+    console.warn('firebase-admin not installed; DB auto-sync skipped.');
+}
+
 const PORT = process.env.PORT || 3000;
 
 const VERTEX_BASE_URL = (process.env.VERTEX_BASE_URL || 'https://vertexbazaar.com').replace(/\/+$/, '');
@@ -9,7 +16,26 @@ const VERTEX_API_KEY = process.env.VERTEX_API_KEY || '';
 const VERTEX_WEBHOOK_SECRET = process.env.VERTEX_WEBHOOK_SECRET || '';
 
 const FIREBASE_DB_URL = (process.env.FIREBASE_DB_URL || 'https://rg-digital-store-default-rtdb.firebaseio.com').replace(/\/+$/, '');
-const FIREBASE_DB_SECRET = process.env.FIREBASE_DB_SECRET || '';
+
+if (admin && !admin.apps.length) {
+    const projectId = process.env.FIREBASE_PROJECT_ID;
+    const clientEmail = process.env.FIREBASE_CLIENT_EMAIL;
+    const privateKey = (process.env.FIREBASE_PRIVATE_KEY || '').replace(/\\n/g, '\n');
+
+    if (projectId && clientEmail && privateKey) {
+        admin.initializeApp({
+            credential: admin.credential.cert({
+                projectId,
+                clientEmail,
+                privateKey
+            }),
+            databaseURL: FIREBASE_DB_URL
+        });
+        console.log('Firebase Admin initialized successfully');
+    } else {
+        console.warn('Firebase Admin env vars missing (FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL, FIREBASE_PRIVATE_KEY).');
+    }
+}
 
 const smtpTransporter = nodemailer.createTransport({
     host: 'smtp.gmail.com',
@@ -316,59 +342,34 @@ async function deliverEmail({ to, subject, html }) {
     });
 }
 
-// --- Firebase Realtime Database REST Helper ---
-function firebaseDbUrl(dbPath, queryParams = {}) {
-    const cleanPath = String(dbPath || '').replace(/^\/+/, '');
-    const url = new URL(`${FIREBASE_DB_URL}/${cleanPath}.json`);
-    if (FIREBASE_DB_SECRET) {
-        url.searchParams.set('auth', FIREBASE_DB_SECRET);
-    }
-    for (const [k, v] of Object.entries(queryParams)) {
-        url.searchParams.set(k, v);
-    }
-    return url.toString();
-}
-
-async function updateFirebaseOrderStatus({ clientRef, apiOrderId, finalStatus, voucherCode }) {
-    if (!FIREBASE_DB_SECRET) {
-        console.warn('FIREBASE_DB_SECRET is not set; skipping automatic Firebase status update.');
+// --- Firebase Realtime Database Helper (via firebase-admin) ---
+async function updateFirebaseOrderStatus({ clientRef, apiOrderId, finalStatus, voucherCode, errorReason }) {
+    if (!admin || !admin.apps.length) {
+        console.warn('Firebase Admin is not initialized; skipping automatic Firebase status update.');
         return;
     }
 
+    const ordersRef = admin.database().ref('orders');
     let matchedKey = null;
     let matchedOrder = null;
 
     if (clientRef) {
-        const qUrl = firebaseDbUrl('orders', {
-            orderBy: '"clientOrderId"',
-            equalTo: JSON.stringify(String(clientRef))
-        });
-        const resp = await fetch(qUrl);
-        if (resp.ok) {
-            const data = await resp.json();
-            if (data && typeof data === 'object') {
-                const entries = Object.entries(data);
-                if (entries.length > 0) {
-                    [matchedKey, matchedOrder] = entries[0];
-                }
-            }
+        const snap = await ordersRef.orderByChild('clientOrderId').equalTo(String(clientRef)).once('value');
+        if (snap.exists()) {
+            snap.forEach(child => {
+                matchedKey = child.key;
+                matchedOrder = child.val();
+            });
         }
     }
 
     if (!matchedKey && apiOrderId) {
-        const qUrl = firebaseDbUrl('orders', {
-            orderBy: '"apiOrderId"',
-            equalTo: JSON.stringify(String(apiOrderId))
-        });
-        const resp = await fetch(qUrl);
-        if (resp.ok) {
-            const data = await resp.json();
-            if (data && typeof data === 'object') {
-                const entries = Object.entries(data);
-                if (entries.length > 0) {
-                    [matchedKey, matchedOrder] = entries[0];
-                }
-            }
+        const snap = await ordersRef.orderByChild('apiOrderId').equalTo(String(apiOrderId)).once('value');
+        if (snap.exists()) {
+            snap.forEach(child => {
+                matchedKey = child.key;
+                matchedOrder = child.val();
+            });
         }
     }
 
@@ -377,28 +378,20 @@ async function updateFirebaseOrderStatus({ clientRef, apiOrderId, finalStatus, v
         return;
     }
 
-    const patchPayload = {
+    const updates = {
         status: finalStatus,
         updatedAt: Date.now()
     };
     if (voucherCode) {
-        patchPayload.voucherCode = String(voucherCode);
+        updates.voucherCode = String(voucherCode);
+    }
+    if (finalStatus === 'failed' && errorReason) {
+        updates.failReason = String(errorReason);
     }
 
-    const patchResp = await fetch(firebaseDbUrl(`orders/${matchedKey}`), {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(patchPayload)
-    });
-
-    if (!patchResp.ok) {
-        const errText = await patchResp.text().catch(() => '');
-        throw new Error(`Firebase PATCH failed (${patchResp.status}): ${errText}`);
-    }
-
+    await ordersRef.child(matchedKey).update(updates);
     console.log(`Firebase order ${matchedKey} updated to status: ${finalStatus}`);
 
-    // Refund wallet balance once if order failed
     if (
         finalStatus === 'failed' &&
         matchedOrder &&
@@ -406,23 +399,10 @@ async function updateFirebaseOrderStatus({ clientRef, apiOrderId, finalStatus, v
         matchedOrder.userId &&
         Number(matchedOrder.amountDue) > 0
     ) {
-        const balUrl = firebaseDbUrl(`users/${matchedOrder.userId}/balance`);
-        const balResp = await fetch(balUrl);
-        if (balResp.ok) {
-            const currentBal = Number(await balResp.json()) || 0;
-            const refundedBal = currentBal + Number(matchedOrder.amountDue);
-            await fetch(balUrl, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(refundedBal)
-            });
-            await fetch(firebaseDbUrl(`orders/${matchedKey}`), {
-                method: 'PATCH',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ refunded: true })
-            });
-            console.log(`Refunded Rs. ${matchedOrder.amountDue} to user ${matchedOrder.userId}`);
-        }
+        const userBalRef = admin.database().ref(`users/${matchedOrder.userId}/balance`);
+        await userBalRef.transaction(curr => (Number(curr) || 0) + Number(matchedOrder.amountDue));
+        await ordersRef.child(matchedKey).update({ refunded: true });
+        console.log(`Refunded Rs. ${matchedOrder.amountDue} to user ${matchedOrder.userId}`);
     }
 }
 
@@ -686,6 +666,7 @@ const server = http.createServer(async (req, res) => {
             const orderId = orderObj.id || orderObj.order_id || payload.order_id || null;
             const clientRef = orderObj.client_ref || payload.client_ref || '';
             const rawStatus = String(orderObj.status || payload.status || '').toLowerCase();
+            const errorReason = orderObj.error_message || orderObj.message || payload.message || '';
             const codes = payload.codes || orderObj.codes || orderObj.voucher || orderObj.pin || null;
             const voucherCode = Array.isArray(codes) ? codes.join('\n') : (codes || '');
 
@@ -700,8 +681,9 @@ const server = http.createServer(async (req, res) => {
             ) {
                 finalStatus = 'complete';
             } else if (
-                ['failed', 'fail', 'cancelled', 'canceled', 'refunded'].includes(rawStatus) ||
+                ['failed', 'fail', 'error', 'cancelled', 'canceled', 'refunded'].includes(rawStatus) ||
                 eventName.includes('failed') ||
+                eventName.includes('error') ||
                 eventName.includes('cancelled') ||
                 eventName.includes('refunded')
             ) {
@@ -713,7 +695,8 @@ const server = http.createServer(async (req, res) => {
                     clientRef,
                     apiOrderId: orderId,
                     finalStatus,
-                    voucherCode
+                    voucherCode,
+                    errorReason
                 });
             }
 
