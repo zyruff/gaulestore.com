@@ -1,7 +1,12 @@
 const http = require('http');
+const crypto = require('crypto');
 const nodemailer = require('nodemailer');
 
 const PORT = process.env.PORT || 3000;
+
+const VERTEX_BASE_URL = (process.env.VERTEX_BASE_URL || 'https://vertexbazaar.com').replace(/\/+$/, '');
+const VERTEX_API_KEY = process.env.VERTEX_API_KEY || '';
+const VERTEX_WEBHOOK_SECRET = process.env.VERTEX_WEBHOOK_SECRET || '';
 
 const smtpTransporter = nodemailer.createTransport({
     host: 'smtp.gmail.com',
@@ -20,7 +25,7 @@ const smtpTransporter = nodemailer.createTransport({
 function setCorsHeaders(res) {
     res.setHeader('Access-Control-Allow-Origin', '*');
     res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Api-Key');
 }
 
 function sendJson(res, statusCode, payload) {
@@ -29,27 +34,38 @@ function sendJson(res, statusCode, payload) {
     res.end(JSON.stringify(payload));
 }
 
-function parseJsonBody(req) {
+// Raw buffer र parsed JSON दुवै फर्काउँछ (HMAC signature जाँच्न सजिलो होस् भनेर)
+function parseBodyWithRaw(req) {
     return new Promise((resolve, reject) => {
-        let raw = '';
+        const chunks = [];
+        let totalBytes = 0;
+
         req.on('data', chunk => {
-            raw += chunk.toString('utf8');
-            if (raw.length > 1e6) {
+            totalBytes += chunk.length;
+            if (totalBytes > 1e6) {
                 reject(new Error('Request body too large'));
                 req.destroy();
-            }
-        });
-        req.on('end', () => {
-            if (!raw) {
-                resolve({});
                 return;
             }
+            chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+        });
+
+        req.on('end', () => {
+            const rawBuffer = Buffer.concat(chunks);
+            const rawText = rawBuffer.toString('utf8');
+
+            if (!rawText) {
+                resolve({ rawBuffer, data: {} });
+                return;
+            }
+
             try {
-                resolve(JSON.parse(raw));
+                resolve({ rawBuffer, data: JSON.parse(rawText) });
             } catch (err) {
                 reject(new Error('Invalid JSON body'));
             }
         });
+
         req.on('error', reject);
     });
 }
@@ -298,8 +314,67 @@ async function deliverEmail({ to, subject, html }) {
     });
 }
 
+// --- VertexBazaar Reseller API Helper ---
+async function vertexRequest(endpointPath, { method = 'GET', body = null } = {}) {
+    if (!VERTEX_API_KEY) {
+        throw new Error('VERTEX_API_KEY is not configured in Render environment');
+    }
+
+    const url = `${VERTEX_BASE_URL}${endpointPath}`;
+    const headers = {
+        'X-Api-Key': VERTEX_API_KEY,
+        'Accept': 'application/json'
+    };
+
+    const options = { method, headers };
+    if (body && method !== 'GET') {
+        headers['Content-Type'] = 'application/json';
+        options.body = JSON.stringify(body);
+    }
+
+    const response = await fetch(url, options);
+    const json = await response.json().catch(() => ({}));
+
+    if (!response.ok || json.ok === false) {
+        const errCode = json?.error?.code || `HTTP_${response.status}`;
+        const errMsg = json?.error?.message || `VertexBazaar API failed with status ${response.status}`;
+        const error = new Error(`${errCode}: ${errMsg}`);
+        error.code = errCode;
+        error.status = response.status;
+        error.raw = json;
+        throw error;
+    }
+
+    return json;
+}
+
+function isValidVertexSignature(req, rawBuffer) {
+    if (!VERTEX_WEBHOOK_SECRET) return true;
+
+    const signature =
+        req.headers['x-webhook-signature'] ||
+        req.headers['x-signature'] ||
+        req.headers['x-hub-signature-256'] ||
+        '';
+
+    if (!signature || !rawBuffer || !rawBuffer.length) return false;
+
+    const expectedHex = crypto
+        .createHmac('sha256', VERTEX_WEBHOOK_SECRET)
+        .update(rawBuffer)
+        .digest('hex');
+
+    const cleanSig = String(signature).replace(/^sha256=/i, '').trim();
+    const sigBuf = Buffer.from(cleanSig, 'utf8');
+    const expBuf = Buffer.from(expectedHex, 'utf8');
+
+    if (sigBuf.length !== expBuf.length) return false;
+    return crypto.timingSafeEqual(sigBuf, expBuf);
+}
+
 const server = http.createServer(async (req, res) => {
-    const urlPath = (req.url || '/').split('?')[0];
+    const parsedUrl = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
+    const urlPath = parsedUrl.pathname;
 
     if (req.method === 'OPTIONS') {
         setCorsHeaders(res);
@@ -309,12 +384,117 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (req.method === 'GET' && urlPath === '/') {
-        return sendJson(res, 200, { status: 'ok', service: 'RG Digital Store Email Server' });
+        return sendJson(res, 200, {
+            status: 'ok',
+            service: 'RG Digital Store Server (Email + VertexBazaar)'
+        });
     }
 
+    // 1. VertexBazaar Categories
+    if (req.method === 'GET' && urlPath === '/api/vertex/categories') {
+        try {
+            const result = await vertexRequest('/api/v1/reseller/categories');
+            return sendJson(res, 200, result);
+        } catch (err) {
+            return sendJson(res, err.status || 500, {
+                ok: false,
+                error: { code: err.code || 'VERTEX_ERROR', message: err.message }
+            });
+        }
+    }
+
+    // 2. VertexBazaar Products & Package IDs हेर्न
+    // (Page 2-5 मा endpoint नाम फरक भए यहाँको path मिलाउनुपर्छ)
+    if (req.method === 'GET' && urlPath === '/api/vertex/products') {
+        try {
+            const queryString = parsedUrl.search || '';
+            const result = await vertexRequest(`/api/v1/reseller/products${queryString}`);
+            return sendJson(res, 200, result);
+        } catch (err) {
+            return sendJson(res, err.status || 500, {
+                ok: false,
+                error: { code: err.code || 'VERTEX_ERROR', message: err.message }
+            });
+        }
+    }
+
+    // 3. VertexBazaar Wallet Balance हेर्न
+    if (req.method === 'GET' && urlPath === '/api/vertex/wallet') {
+        try {
+            const result = await vertexRequest('/api/v1/reseller/wallet');
+            return sendJson(res, 200, result);
+        } catch (err) {
+            return sendJson(res, err.status || 500, {
+                ok: false,
+                error: { code: err.code || 'VERTEX_ERROR', message: err.message }
+            });
+        }
+    }
+
+    // 4. VertexBazaar बाट Order पठाउने
+    // (Page 2-5 अनुसार endpoint र body fields मिलाउनुपर्ने हुन सक्छ)
+    if (req.method === 'POST' && urlPath === '/api/vertex/order') {
+        try {
+            const { data: body } = await parseBodyWithRaw(req);
+            const result = await vertexRequest('/api/v1/reseller/orders', {
+                method: 'POST',
+                body
+            });
+            return sendJson(res, 200, result);
+        } catch (err) {
+            return sendJson(res, err.status || 500, {
+                ok: false,
+                error: { code: err.code || 'ORDER_FAILED', message: err.message }
+            });
+        }
+    }
+
+    // 5. VertexBazaar Webhook Listener
+    if (req.method === 'POST' && urlPath === '/api/auto-topup/webhook') {
+        try {
+            const { rawBuffer, data: payload } = await parseBodyWithRaw(req);
+
+            if (!isValidVertexSignature(req, rawBuffer)) {
+                return sendJson(res, 401, { ok: false, error: 'Invalid webhook signature' });
+            }
+
+            console.log('VertexBazaar Webhook Payload:', JSON.stringify(payload, null, 2));
+
+            const orderId =
+                payload.order_id ||
+                payload.id ||
+                payload.data?.order_id ||
+                payload.data?.id ||
+                null;
+
+            const status = String(
+                payload.status ||
+                payload.order_status ||
+                payload.data?.status ||
+                ''
+            ).toLowerCase();
+
+            if (orderId) {
+                if (['completed', 'complete', 'success', 'delivered'].includes(status)) {
+                    // TODO: यहाँ आफ्नो Firebase / Database मा order लाई completed बनाउनुहोस्
+                    console.log(`Vertex order ${orderId} COMPLETED`);
+                } else if (['failed', 'fail', 'cancelled', 'canceled', 'refunded'].includes(status)) {
+                    // TODO: यहाँ आफ्नो Firebase / Database मा order लाई failed बनाउनुहोस्
+                    console.log(`Vertex order ${orderId} FAILED (${status})`);
+                }
+            }
+
+            return sendJson(res, 200, { ok: true, received: true });
+        } catch (err) {
+            console.error('Webhook handling error:', err);
+            return sendJson(res, 500, { ok: false, error: err.message || 'Webhook error' });
+        }
+    }
+
+    // 6. Order Completion Email
     if (req.method === 'POST' && urlPath === '/api/send-order-email') {
         try {
-            const body = await parseJsonBody(req);
+            const { data: body } = await parseBodyWithRaw(req);
 
             const recipientEmail = String(body.toEmail || body.email || '').trim();
             const customerName = String(body.customerName || body.customer_name || 'Customer').trim();
@@ -366,9 +546,10 @@ const server = http.createServer(async (req, res) => {
         }
     }
 
+    // 7. Deposit Approval Email
     if (req.method === 'POST' && urlPath === '/api/send-deposit-email') {
         try {
-            const body = await parseJsonBody(req);
+            const { data: body } = await parseBodyWithRaw(req);
 
             const recipientEmail = String(body.toEmail || body.email || '').trim();
             const customerName = String(body.customerName || body.customer_name || body.name || 'Customer').trim();
