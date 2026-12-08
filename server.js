@@ -8,6 +8,9 @@ const VERTEX_BASE_URL = (process.env.VERTEX_BASE_URL || 'https://vertexbazaar.co
 const VERTEX_API_KEY = process.env.VERTEX_API_KEY || '';
 const VERTEX_WEBHOOK_SECRET = process.env.VERTEX_WEBHOOK_SECRET || '';
 
+const FIREBASE_DB_URL = (process.env.FIREBASE_DB_URL || 'https://rg-digital-store-default-rtdb.firebaseio.com').replace(/\/+$/, '');
+const FIREBASE_DB_SECRET = process.env.FIREBASE_DB_SECRET || '';
+
 const smtpTransporter = nodemailer.createTransport({
     host: 'smtp.gmail.com',
     port: 587,
@@ -313,6 +316,116 @@ async function deliverEmail({ to, subject, html }) {
     });
 }
 
+// --- Firebase Realtime Database REST Helper ---
+function firebaseDbUrl(dbPath, queryParams = {}) {
+    const cleanPath = String(dbPath || '').replace(/^\/+/, '');
+    const url = new URL(`${FIREBASE_DB_URL}/${cleanPath}.json`);
+    if (FIREBASE_DB_SECRET) {
+        url.searchParams.set('auth', FIREBASE_DB_SECRET);
+    }
+    for (const [k, v] of Object.entries(queryParams)) {
+        url.searchParams.set(k, v);
+    }
+    return url.toString();
+}
+
+async function updateFirebaseOrderStatus({ clientRef, apiOrderId, finalStatus, voucherCode }) {
+    if (!FIREBASE_DB_SECRET) {
+        console.warn('FIREBASE_DB_SECRET is not set; skipping automatic Firebase status update.');
+        return;
+    }
+
+    let matchedKey = null;
+    let matchedOrder = null;
+
+    if (clientRef) {
+        const qUrl = firebaseDbUrl('orders', {
+            orderBy: '"clientOrderId"',
+            equalTo: JSON.stringify(String(clientRef))
+        });
+        const resp = await fetch(qUrl);
+        if (resp.ok) {
+            const data = await resp.json();
+            if (data && typeof data === 'object') {
+                const entries = Object.entries(data);
+                if (entries.length > 0) {
+                    [matchedKey, matchedOrder] = entries[0];
+                }
+            }
+        }
+    }
+
+    if (!matchedKey && apiOrderId) {
+        const qUrl = firebaseDbUrl('orders', {
+            orderBy: '"apiOrderId"',
+            equalTo: JSON.stringify(String(apiOrderId))
+        });
+        const resp = await fetch(qUrl);
+        if (resp.ok) {
+            const data = await resp.json();
+            if (data && typeof data === 'object') {
+                const entries = Object.entries(data);
+                if (entries.length > 0) {
+                    [matchedKey, matchedOrder] = entries[0];
+                }
+            }
+        }
+    }
+
+    if (!matchedKey) {
+        console.warn('No matching Firebase order found for webhook:', { clientRef, apiOrderId });
+        return;
+    }
+
+    const patchPayload = {
+        status: finalStatus,
+        updatedAt: Date.now()
+    };
+    if (voucherCode) {
+        patchPayload.voucherCode = String(voucherCode);
+    }
+
+    const patchResp = await fetch(firebaseDbUrl(`orders/${matchedKey}`), {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(patchPayload)
+    });
+
+    if (!patchResp.ok) {
+        const errText = await patchResp.text().catch(() => '');
+        throw new Error(`Firebase PATCH failed (${patchResp.status}): ${errText}`);
+    }
+
+    console.log(`Firebase order ${matchedKey} updated to status: ${finalStatus}`);
+
+    // Refund wallet balance once if order failed
+    if (
+        finalStatus === 'failed' &&
+        matchedOrder &&
+        !matchedOrder.refunded &&
+        matchedOrder.userId &&
+        Number(matchedOrder.amountDue) > 0
+    ) {
+        const balUrl = firebaseDbUrl(`users/${matchedOrder.userId}/balance`);
+        const balResp = await fetch(balUrl);
+        if (balResp.ok) {
+            const currentBal = Number(await balResp.json()) || 0;
+            const refundedBal = currentBal + Number(matchedOrder.amountDue);
+            await fetch(balUrl, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(refundedBal)
+            });
+            await fetch(firebaseDbUrl(`orders/${matchedKey}`), {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ refunded: true })
+            });
+            console.log(`Refunded Rs. ${matchedOrder.amountDue} to user ${matchedOrder.userId}`);
+        }
+    }
+}
+
 // --- VertexBazaar Reseller API Helper ---
 async function vertexRequest(endpointPath, { method = 'GET', body = null } = {}) {
     if (!VERTEX_API_KEY) {
@@ -543,7 +656,6 @@ const server = http.createServer(async (req, res) => {
     }
 
     // 6. Create Order: POST /api/vertex/order
-    // Body: { product_id, variation_id, quantity, client_ref, fields: { player_id: "..." } }
     if (req.method === 'POST' && urlPath === '/api/vertex/order') {
         try {
             const { data: body } = await parseBodyWithRaw(req);
@@ -569,22 +681,40 @@ const server = http.createServer(async (req, res) => {
                 return sendJson(res, 401, { ok: false, error: 'Invalid webhook signature' });
             }
 
-            const eventName = payload.event || '';
+            const eventName = String(payload.event || '').toLowerCase();
             const orderObj = payload.order || payload.data?.order || payload.data || {};
-            const orderId = orderObj.id || payload.order_id || null;
-            const status = String(orderObj.status || payload.status || '').toLowerCase();
-            const codes = payload.codes || orderObj.codes || null;
+            const orderId = orderObj.id || orderObj.order_id || payload.order_id || null;
+            const clientRef = orderObj.client_ref || payload.client_ref || '';
+            const rawStatus = String(orderObj.status || payload.status || '').toLowerCase();
+            const codes = payload.codes || orderObj.codes || orderObj.voucher || orderObj.pin || null;
+            const voucherCode = Array.isArray(codes) ? codes.join('\n') : (codes || '');
 
-            console.log('VertexBazaar Webhook:', JSON.stringify({ eventName, orderId, status, codes }, null, 2));
+            console.log('VertexBazaar Webhook:', JSON.stringify({ eventName, orderId, clientRef, rawStatus, voucherCode }, null, 2));
 
-            if (orderId) {
-                if (['completed', 'complete', 'success', 'delivered'].includes(status)) {
-                    // TODO: यहाँ आफ्नो Firebase / Database मा order लाई completed बनाउनुहोस् (र codes भए सेभ गर्नुहोस्)
-                    console.log(`Order ${orderId} COMPLETED`);
-                } else if (['failed', 'fail', 'cancelled', 'canceled', 'refunded'].includes(status)) {
-                    // TODO: यहाँ आफ्नो Firebase / Database मा order लाई failed बनाउनुहोस्
-                    console.log(`Order ${orderId} FAILED (${status})`);
-                }
+            let finalStatus = null;
+            if (
+                ['completed', 'complete', 'success', 'delivered'].includes(rawStatus) ||
+                eventName.includes('completed') ||
+                eventName.includes('success') ||
+                eventName.includes('delivered')
+            ) {
+                finalStatus = 'complete';
+            } else if (
+                ['failed', 'fail', 'cancelled', 'canceled', 'refunded'].includes(rawStatus) ||
+                eventName.includes('failed') ||
+                eventName.includes('cancelled') ||
+                eventName.includes('refunded')
+            ) {
+                finalStatus = 'failed';
+            }
+
+            if (finalStatus && (clientRef || orderId)) {
+                await updateFirebaseOrderStatus({
+                    clientRef,
+                    apiOrderId: orderId,
+                    finalStatus,
+                    voucherCode
+                });
             }
 
             return sendJson(res, 200, { ok: true, received: true });
