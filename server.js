@@ -34,7 +34,6 @@ function sendJson(res, statusCode, payload) {
     res.end(JSON.stringify(payload));
 }
 
-// Raw buffer र parsed JSON दुवै फर्काउँछ (HMAC signature जाँच्न सजिलो होस् भनेर)
 function parseBodyWithRaw(req) {
     return new Promise((resolve, reject) => {
         const chunks = [];
@@ -351,12 +350,7 @@ async function vertexRequest(endpointPath, { method = 'GET', body = null } = {})
 function isValidVertexSignature(req, rawBuffer) {
     if (!VERTEX_WEBHOOK_SECRET) return true;
 
-    const signature =
-        req.headers['x-webhook-signature'] ||
-        req.headers['x-signature'] ||
-        req.headers['x-hub-signature-256'] ||
-        '';
-
+    const signature = req.headers['x-webhook-signature'] || '';
     if (!signature || !rawBuffer || !rawBuffer.length) return false;
 
     const expectedHex = crypto
@@ -390,7 +384,7 @@ const server = http.createServer(async (req, res) => {
         });
     }
 
-    // 1. VertexBazaar Categories
+    // 1. Categories: GET /api/vertex/categories
     if (req.method === 'GET' && urlPath === '/api/vertex/categories') {
         try {
             const result = await vertexRequest('/api/v1/reseller/categories');
@@ -403,8 +397,7 @@ const server = http.createServer(async (req, res) => {
         }
     }
 
-    // 2. VertexBazaar Products & Package IDs हेर्न
-    // (Page 2-5 मा endpoint नाम फरक भए यहाँको path मिलाउनुपर्छ)
+    // 2. Products List: GET /api/vertex/products?group=top_up&page=1&per_page=20
     if (req.method === 'GET' && urlPath === '/api/vertex/products') {
         try {
             const queryString = parsedUrl.search || '';
@@ -418,10 +411,67 @@ const server = http.createServer(async (req, res) => {
         }
     }
 
-    // 3. VertexBazaar Wallet Balance हेर्न
+    // 3. Single Product & Package IDs: GET /api/vertex/product?id=12
+    if (req.method === 'GET' && urlPath === '/api/vertex/product') {
+        try {
+            const productId = parsedUrl.searchParams.get('id');
+            if (!productId) {
+                return sendJson(res, 400, {
+                    ok: false,
+                    error: { code: 'VALIDATION_FAILED', message: 'Missing query parameter: id' }
+                });
+            }
+            const result = await vertexRequest(`/api/v1/reseller/products/${encodeURIComponent(productId)}`);
+            const product = result?.data?.product || {};
+            const packages = Array.isArray(product.variations)
+                ? product.variations.map(v => ({
+                    package_id: v.id,
+                    label: v.label,
+                    price_usdt: v.price_usdt ?? v.price,
+                    reseller_price_usdt: v.reseller_price_usdt ?? v.reseller_price,
+                    in_stock: v.in_stock
+                }))
+                : [];
+
+            return sendJson(res, 200, {
+                ok: true,
+                product_id: product.id,
+                product_name: product.name,
+                usdt_rate: product.usdt_rate,
+                packages,
+                checkout_fields: product.checkout_fields || [],
+                player_id_check: product.player_id_check || null
+            });
+        } catch (err) {
+            return sendJson(res, err.status || 500, {
+                ok: false,
+                error: { code: err.code || 'VERTEX_ERROR', message: err.message }
+            });
+        }
+    }
+
+    // 4. Player ID Check: POST /api/vertex/player-check
+    if (req.method === 'POST' && urlPath === '/api/vertex/player-check') {
+        try {
+            const { data: body } = await parseBodyWithRaw(req);
+            const result = await vertexRequest('/api/v1/reseller/player-id-check', {
+                method: 'POST',
+                body
+            });
+            return sendJson(res, 200, result);
+        } catch (err) {
+            return sendJson(res, err.status || 500, {
+                ok: false,
+                error: { code: err.code || 'PLAYER_CHECK_FAILED', message: err.message }
+            });
+        }
+    }
+
+    // 5. Wallet Balance: GET /api/vertex/wallet?transactions=1&per_page=5
     if (req.method === 'GET' && urlPath === '/api/vertex/wallet') {
         try {
-            const result = await vertexRequest('/api/v1/reseller/wallet');
+            const queryString = parsedUrl.search || '';
+            const result = await vertexRequest(`/api/v1/reseller/wallet${queryString}`);
             return sendJson(res, 200, result);
         } catch (err) {
             return sendJson(res, err.status || 500, {
@@ -431,8 +481,8 @@ const server = http.createServer(async (req, res) => {
         }
     }
 
-    // 4. VertexBazaar बाट Order पठाउने
-    // (Page 2-5 अनुसार endpoint र body fields मिलाउनुपर्ने हुन सक्छ)
+    // 6. Create Order: POST /api/vertex/order
+    // Body: { product_id, variation_id, quantity, client_ref, fields: { player_id: "..." } }
     if (req.method === 'POST' && urlPath === '/api/vertex/order') {
         try {
             const { data: body } = await parseBodyWithRaw(req);
@@ -449,7 +499,7 @@ const server = http.createServer(async (req, res) => {
         }
     }
 
-    // 5. VertexBazaar Webhook Listener
+    // 7. Webhook: POST /api/auto-topup/webhook
     if (req.method === 'POST' && urlPath === '/api/auto-topup/webhook') {
         try {
             const { rawBuffer, data: payload } = await parseBodyWithRaw(req);
@@ -458,29 +508,21 @@ const server = http.createServer(async (req, res) => {
                 return sendJson(res, 401, { ok: false, error: 'Invalid webhook signature' });
             }
 
-            console.log('VertexBazaar Webhook Payload:', JSON.stringify(payload, null, 2));
+            const eventName = payload.event || '';
+            const orderObj = payload.order || payload.data?.order || payload.data || {};
+            const orderId = orderObj.id || payload.order_id || null;
+            const status = String(orderObj.status || payload.status || '').toLowerCase();
+            const codes = payload.codes || orderObj.codes || null;
 
-            const orderId =
-                payload.order_id ||
-                payload.id ||
-                payload.data?.order_id ||
-                payload.data?.id ||
-                null;
-
-            const status = String(
-                payload.status ||
-                payload.order_status ||
-                payload.data?.status ||
-                ''
-            ).toLowerCase();
+            console.log('VertexBazaar Webhook:', JSON.stringify({ eventName, orderId, status, codes }, null, 2));
 
             if (orderId) {
                 if (['completed', 'complete', 'success', 'delivered'].includes(status)) {
-                    // TODO: यहाँ आफ्नो Firebase / Database मा order लाई completed बनाउनुहोस्
-                    console.log(`Vertex order ${orderId} COMPLETED`);
+                    // TODO: यहाँ आफ्नो Firebase / Database मा order लाई completed बनाउनुहोस् (र codes भए सेभ गर्नुहोस्)
+                    console.log(`Order ${orderId} COMPLETED`);
                 } else if (['failed', 'fail', 'cancelled', 'canceled', 'refunded'].includes(status)) {
                     // TODO: यहाँ आफ्नो Firebase / Database मा order लाई failed बनाउनुहोस्
-                    console.log(`Vertex order ${orderId} FAILED (${status})`);
+                    console.log(`Order ${orderId} FAILED (${status})`);
                 }
             }
 
@@ -491,7 +533,7 @@ const server = http.createServer(async (req, res) => {
         }
     }
 
-    // 6. Order Completion Email
+    // 8. Order Completion Email
     if (req.method === 'POST' && urlPath === '/api/send-order-email') {
         try {
             const { data: body } = await parseBodyWithRaw(req);
@@ -546,7 +588,7 @@ const server = http.createServer(async (req, res) => {
         }
     }
 
-    // 7. Deposit Approval Email
+    // 9. Deposit Approval Email
     if (req.method === 'POST' && urlPath === '/api/send-deposit-email') {
         try {
             const { data: body } = await parseBodyWithRaw(req);
