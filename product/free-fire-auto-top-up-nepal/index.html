@@ -660,9 +660,9 @@
         <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
         <span>Home</span>
     </a>
-    <a href="https://roshantamang2.com.np" class="nav-item">
-        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
-        <span>Shop</span>
+   <a href="https://roshantamang2.com.np/deposit-history" class="nav-item">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1-2-1Z"></path><path d="M8 7h8"></path><path d="M8 11h8"></path><path d="M8 15h5"></path></svg>
+        <span>Deposit History</span>
     </a>
     <a href="https://roshantamang2.com.np/load-wallet" class="nav-item">
         <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -941,8 +941,6 @@
         confirmPayBtn.disabled = true;
         confirmPayBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Saving Order...`;
 
-        const randomString = Math.random().toString(36).substring(2, 8).toUpperCase();
-        const userOrderId = 'RG-' + randomString + Date.now().toString().slice(-4);
         const orderRef = push(ref(db, 'orders'));
         const orderKey = orderRef.key;
 
@@ -962,9 +960,16 @@
                 return;
             }
 
+            const counterRef = ref(db, 'orderCounter');
+            const counterTx = await runTransaction(counterRef, (currentCounter) => {
+                return (Number(currentCounter) || 0) + 1;
+            });
+            const serialNumber = counterTx.snapshot.val();
+
             const now = new Date();
             await set(orderRef, {
                 orderKey: orderKey,
+                serialNumber: serialNumber,
                 date: now.toLocaleDateString(),
                 time: now.toLocaleTimeString(),
                 timestamp: Date.now(),
@@ -975,14 +980,14 @@
                 amountDue: itemPriceNum,
                 uid: uidValue,
                 player_name: verifiedPlayerName || "Unknown",
-                clientOrderId: userOrderId,
+                clientOrderId: serialNumber,
                 status: "pending"
             });
 
             closeCheckoutModal();
             document.getElementById('receipt-uid').innerText = uidValue;
             document.getElementById('receipt-item').innerText = selectedItemName;
-            document.getElementById('receipt-orderid').innerText = userOrderId;
+            document.getElementById('receipt-orderid').innerText = '#' + serialNumber;
             document.getElementById('receipt-status').innerText = "pending";
             document.getElementById('successModal').classList.add('show');
         } catch (err) {
