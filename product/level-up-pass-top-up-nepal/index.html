@@ -343,7 +343,7 @@
             <h1 class="product-main-title">Level Up Pass Top Up Nepal</h1>
             <div class="badges-row">
                 <div class="time-badge">
-                    <i class="fa-regular fa-clock"></i>2-10 min Delivery
+                    <i class="fa-regular fa-clock"></i>Instant Delivery
                 </div>
                 <div class="region-badge">
                     <i class="fa-solid fa-globe"></i> Nepal / Bangladesh
@@ -395,7 +395,7 @@
     </div>
 
     <div class="cards-grid" id="diamonds-wrapper">
-        <div class="pack-card" onclick="selectPack(this, '6 Level Package', 65)">
+        <div class="pack-card" onclick="selectPack(this, '6 Level Package', '978', 65)">
             <div class="pack-title">6 Level Package</div>
             <div class="pack-meta-row">
                 <div class="pack-price">Rs65</div>
@@ -416,7 +416,7 @@
             </div>
         </div>
 
-        <div class="pack-card" onclick="selectPack(this, '10 Level Package', 95)">
+        <div class="pack-card" onclick="selectPack(this, '10 Level Package', '979', 95)">
             <div class="pack-title">10 Level Package</div>
             <div class="pack-meta-row">
                 <div class="pack-price">Rs95</div>
@@ -437,7 +437,7 @@
             </div>
         </div>
     
-        <div class="pack-card" onclick="selectPack(this, '15 Level Package', 95)">
+        <div class="pack-card" onclick="selectPack(this, '15 Level Package', '980', 95)">
             <div class="pack-title">15 Level Package</div>
             <div class="pack-meta-row">
                 <div class="pack-price">Rs95</div>
@@ -458,7 +458,7 @@
             </div>
         </div>
 
-        <div class="pack-card" onclick="selectPack(this, '20 Level Package', 95)">
+        <div class="pack-card" onclick="selectPack(this, '20 Level Package', '981', 95)">
             <div class="pack-title">20 Level Package</div>
             <div class="pack-meta-row">
                 <div class="pack-price">Rs95</div>
@@ -479,7 +479,7 @@
             </div>
         </div>
 
-        <div class="pack-card" onclick="selectPack(this, '25 Level Package', 95)">
+        <div class="pack-card" onclick="selectPack(this, '25 Level Package', '976', 95)">
             <div class="pack-title">25 Level Package</div>
             <div class="pack-meta-row">
                 <div class="pack-price">Rs95</div>
@@ -500,7 +500,7 @@
             </div>
         </div>
 
-        <div class="pack-card" onclick="selectPack(this, '30 Level Package', 125)">
+        <div class="pack-card" onclick="selectPack(this, '30 Level Package', '977', 125)">
             <div class="pack-title">30 Level Package</div>
             <div class="pack-meta-row">
                 <div class="pack-price">Rs125</div>
@@ -521,7 +521,7 @@
             </div>
         </div>
 
-        <div class="pack-card" onclick="selectPack(this, 'All Package 6-30.Lv', 530)">
+        <div class="pack-card" onclick="selectPack(this, 'All Package 6-30.Lv', '7508', 530)">
             <div class="pack-title">All Package 6-30.Lv</div>
             <div class="pack-meta-row">
                 <div class="pack-price">Rs530</div>
@@ -689,7 +689,7 @@
             <i class="fa-solid fa-check"></i>
         </div>
         <div class="success-title" id="success-title-text">Order Placed!</div>
-        <p class="success-msg" id="success-msg-text">Your order has been saved successfully.</p>
+        <p class="success-msg" id="success-msg-text">Your order has been sent for automated processing.</p>
         
         <div class="success-receipt-info">
             <div class="receipt-row">
@@ -740,14 +740,15 @@
     </div>
 </div>
 
+<!-- Bottom Navigation Bar -->
 <div class="bottom-nav">
     <a href="https://roshantamang2.com.np" class="nav-item">
         <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
         <span>Home</span>
     </a>
-    <a href="https://roshantamang2.com.np" class="nav-item">
-        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
-        <span>Shop</span>
+    <a href="https://roshantamang2.com.np/deposit-history" class="nav-item">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1-2-1Z"></path><path d="M8 7h8"></path><path d="M8 11h8"></path><path d="M8 15h5"></path></svg>
+        <span>Deposit History</span>
     </a>
     <a href="https://roshantamang2.com.np/load-wallet" class="nav-item">
         <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -768,8 +769,6 @@
 </div>
 
 <script>
-    const FF_INFO_API_URL = "https://ff-info-api-3c91.onrender.com/info?uid=";
-
     function goToLogin() {
         window.location.href = "https://roshantamang2.com.np/login";
     }
@@ -813,8 +812,12 @@
     const auth = getAuth(app);
     const db = getDatabase(app);
 
+    const BACKEND_URL = "https://gaule-store.onrender.com";
+    const VERTEX_PRODUCT_ID = 129; // Free Fire Level Up Pass
+
     let currentUser = null;
     let selectedItemName = "";
+    let selectedPackageId = null;
     let selectedItemPrice = 0;
     let currentWalletBalance = 689;
     let verifiedPlayerName = "";
@@ -891,7 +894,7 @@
                 return obj[key].trim();
             }
         }
-        const nestedKeys = ['BasicInformation', 'basicInfo', 'AccountInfo', 'accountInfo', 'data', 'result', 'user', 'player', 'info'];
+        const nestedKeys = ['data', 'result', 'BasicInformation', 'basicInfo', 'AccountInfo', 'accountInfo', 'user', 'player', 'info'];
         for (const nKey of nestedKeys) {
             if (obj[nKey] && typeof obj[nKey] === 'object') {
                 const found = extractPlayerName(obj[nKey]);
@@ -904,7 +907,7 @@
     function triggerUidError(errorText) {
         gameUidInput.classList.add('error-border', 'shake');
         uidError.style.display = "flex";
-        if(errorText) {
+        if (errorText) {
             uidError.querySelector("span").innerText = errorText;
         }
         setTimeout(() => {
@@ -916,6 +919,7 @@
         return uidValue.length >= 8;
     }
 
+    // VertexBazaar UID to Player Name Check
     window.checkPlayerUID = async function() {
         const uidValue = gameUidInput.value.trim();
         if (!isValidUidLength(uidValue)) {
@@ -927,12 +931,20 @@
         checkTriggerBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Checking...`;
 
         try {
-            const response = await fetch(`${FF_INFO_API_URL}${encodeURIComponent(uidValue)}`, {
-                method: 'GET'
+            const response = await fetch(`${BACKEND_URL}/api/vertex/player-check`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    product_id: VERTEX_PRODUCT_ID,
+                    player_id: uidValue
+                })
             });
 
-            const data = await response.json();
-            const playerName = (response.ok && data && data.success !== false) ? extractPlayerName(data) : null;
+            const res = await response.json();
+            const payload = res.data || res;
+            const playerName = (response.ok && res.ok !== false && payload.ok !== false)
+                ? extractPlayerName(payload)
+                : null;
 
             if (response.ok && playerName) {
                 verifiedPlayerName = playerName;
@@ -943,7 +955,8 @@
                 gameUidInput.classList.remove('error-border');
                 uidError.style.display = "none";
             } else {
-                triggerUidError(data?.error || "Invalid UID or server error. Please try again.");
+                const errMsg = payload?.message || res?.error?.message || res?.message || "Invalid UID or player not found.";
+                triggerUidError(errMsg);
                 playerInfoBox.style.display = 'none';
                 checkTriggerBtn.style.display = 'flex';
                 verifiedPlayerName = "";
@@ -967,7 +980,7 @@
 
         let isFormValid = true;
 
-        if (!selectedItemName) {
+        if (!selectedItemName || !selectedPackageId) {
             diamondsWrapper.classList.add('error-border');
             packError.style.display = "flex";
             diamondsWrapper.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -977,11 +990,11 @@
         let uidValue = gameUidInput.value.trim();
         if (!isValidUidLength(uidValue)) {
             triggerUidError("Please enter your Game UID!");
-            if(isFormValid) gameUidInput.focus();
+            if (isFormValid) gameUidInput.focus();
             isFormValid = false;
         }
 
-        if(!isFormValid) return;
+        if (!isFormValid) return;
 
         const itemPriceNum = Number(selectedItemPrice);
         if (currentWalletBalance < itemPriceNum) {
@@ -1002,7 +1015,7 @@
         const uidValue = gameUidInput.value.trim();
         const itemPriceNum = Number(selectedItemPrice);
 
-        if (!selectedItemName || Number.isNaN(itemPriceNum) || itemPriceNum <= 0) {
+        if (!selectedItemName || !selectedPackageId || Number.isNaN(itemPriceNum) || itemPriceNum <= 0) {
             alert("Invalid package or price selected. Please re-select a pack.");
             return;
         }
@@ -1014,15 +1027,15 @@
         }
 
         confirmPayBtn.disabled = true;
-        confirmPayBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Saving Order...`;
+        confirmPayBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Processing Order...`;
 
         const randomString = Math.random().toString(36).substring(2, 8).toUpperCase();
         const userOrderId = 'RG-' + randomString + Date.now().toString().slice(-4);
         const orderRef = push(ref(db, 'orders'));
         const orderKey = orderRef.key;
+        const balanceRef = ref(db, `users/${currentUser.uid}/balance`);
 
         try {
-            const balanceRef = ref(db, `users/${currentUser.uid}/balance`);
             const txResult = await runTransaction(balanceRef, (currentBal) => {
                 const numericBal = Number(currentBal);
                 if (Number.isNaN(numericBal) || numericBal < itemPriceNum) {
@@ -1037,6 +1050,39 @@
                 return;
             }
 
+            const response = await fetch(`${BACKEND_URL}/api/vertex/order`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    product_id: VERTEX_PRODUCT_ID,
+                    variation_id: parseInt(selectedPackageId, 10),
+                    quantity: 1,
+                    client_ref: userOrderId,
+                    fields: {
+                        uid: uidValue
+                    }
+                })
+            });
+
+            const result = await response.json();
+            const orderData = result?.data?.order || result?.data || result?.order || result;
+            const apiOrderId = orderData.id || orderData.order_id || orderData.orderid || "";
+            const orderSuccess = response.ok && (
+                result.ok === true ||
+                result?.data?.ok === true ||
+                ['processing', 'success', 'completed', 'pending'].includes(String(orderData.status || '').toLowerCase()) ||
+                Boolean(apiOrderId)
+            );
+
+            if (!orderSuccess) {
+                await runTransaction(balanceRef, (currentBal) => {
+                    return (Number(currentBal) || 0) + itemPriceNum;
+                });
+                const errMessage = orderData?.error_message || orderData?.message || result?.error?.message || result?.message || JSON.stringify(result);
+                alert("Order Failed: " + errMessage);
+                return;
+            }
+
             const now = new Date();
             await set(orderRef, {
                 orderKey: orderKey,
@@ -1046,21 +1092,27 @@
                 email: currentUser.email || "",
                 name: currentUser.displayName || "User",
                 userId: currentUser.uid,
-                product: selectedItemName,
+                product: `Level Up Pass - ${selectedItemName}`,
                 amountDue: itemPriceNum,
                 uid: uidValue,
                 player_name: verifiedPlayerName || "Unknown",
                 clientOrderId: userOrderId,
-                status: "pending"
+                apiOrderId: String(apiOrderId),
+                status: orderData.status || "pending"
             });
 
             closeCheckoutModal();
             document.getElementById('receipt-uid').innerText = uidValue;
-            document.getElementById('receipt-item').innerText = selectedItemName;
+            document.getElementById('receipt-item').innerText = `Level Up Pass - ${selectedItemName}`;
             document.getElementById('receipt-orderid').innerText = userOrderId;
-            document.getElementById('receipt-status').innerText = "pending";
+            document.getElementById('receipt-status').innerText = orderData.status || "pending";
             document.getElementById('successModal').classList.add('show');
         } catch (err) {
+            try {
+                await runTransaction(balanceRef, (currentBal) => {
+                    return (Number(currentBal) || 0) + itemPriceNum;
+                });
+            } catch (_) {}
             alert("Error placing order: " + err.message);
         } finally {
             confirmPayBtn.disabled = false;
@@ -1068,7 +1120,7 @@
         }
     };
 
-    window.selectPack = function(element, name, price) {
+    window.selectPack = function(element, name, packageId, price) {
         diamondsWrapper.classList.remove('error-border');
         packError.style.display = "none";
 
@@ -1076,6 +1128,7 @@
         element.classList.add('selected');
         
         selectedItemName = name;
+        selectedPackageId = packageId;
         selectedItemPrice = price;
 
         document.getElementById('summary-item').innerText = name;
