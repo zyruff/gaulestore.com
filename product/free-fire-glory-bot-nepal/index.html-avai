@@ -133,6 +133,7 @@
         .total-row { margin-top: 12px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; }
         .total-price { font-size: 20px; font-weight: 700; color: #ffb300; }
         .action-btn { display: flex; justify-content: center; align-items: center; gap: 8px; border: none; cursor: pointer; font-weight: 700; color: #ffffff; background-color: #ffb300; transition: background 0.2s; width: 100%; height: 48px; font-size: 15px; border-radius: 25px; margin: 0 auto; text-decoration: none; }
+        .action-btn:disabled { opacity: 0.7; cursor: not-allowed; }
         .action-btn.login-needed { background-color: #dc2626; }
         
         /* Modals - Match Requested Style */
@@ -170,19 +171,11 @@
         .payment-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
         .payment-card { background-color: #fafbfc; border: 1px solid #cbd5e0; border-radius: 10px; padding: 10px; display: flex; align-items: center; gap: 10px; cursor: pointer; transition: all 0.2s; }
         .payment-card.selected { border: 2px solid #ffb300; background-color: #fffdf5; }
+        .payment-card.disabled { opacity: 0.55; background-color: #edf2f7; cursor: not-allowed; border: 1px dashed #a0aec0; pointer-events: none; }
         .payment-info { display: flex; flex-direction: column; }
         .payment-name { font-size: 12px; font-weight: 700; color: #2d3748; }
         .payment-sub { font-size: 10px; font-weight: 500; color: #4a5568; }
         .esewa-logo { width: 24px; height: 24px; object-fit: contain; border-radius: 50%; flex-shrink: 0; }
-
-        /* QR and Notice Box styling */
-        .account-details-box { background: #fffdf5; border: 1px solid #ffb300; padding: 8px 10px; border-radius: 8px; margin-bottom: 10px; font-size: 11px; text-align: left; line-height: 1.35; color: #713f12; }
-        .modal-qr-box { background: #ffffff; border: 1px dashed #f97316; border-radius: 10px; padding: 10px; text-align: center; margin-bottom: 12px; }
-        .qr-image-wrapper { background-color: #f7fafc; padding: 6px; border-radius: 8px; display: inline-block; margin: 4px 0; border: 1px solid #e2e8f0; }
-        .qr-image { width: 130px; height: 130px; object-fit: contain; display: block; margin: 0 auto; }
-
-        /* Full Width Transaction Input Fix */
-        #txIdInput { width: 100% !important; display: block; }
 
         .checkout-details-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; font-size: 13px; margin-bottom: 16px; }
         .checkout-row { display: flex; justify-content: space-between; margin-bottom: 6px; }
@@ -294,7 +287,7 @@
             <svg class="login-svg" viewBox="0 0 24 24" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
         </a>
         
-        <img id="profile-pic" onclick="toggleProfile()">
+        <img id="profile-pic" onclick="toggleProfile()" alt="User Profile">
         <div id="profile-dropdown">
             <div id="display-name" class="user-name"></div>
             <div id="display-email" class="user-email"></div>
@@ -413,7 +406,7 @@
         <ul style="padding-left: 18px; margin: 0;">
             <li><strong>Correct Guild ID:</strong> Please input the correct Guild ID (UID). Refunds or exchanges will not be provided for wrong IDs.</li>
             <li><strong>Delivery Time:</strong> Glory will be added to your guild within 1 to 5 minutes after order confirmation.</li>
-            <li><strong>Secure Payment:</strong> You can safely and quickly purchase items using your store wallet balance or eSewa.</li>
+            <li><strong>Secure Payment:</strong> You can safely and quickly purchase items using your store wallet balance.</li>
             <li><strong>Support:</strong> If you face any issues with your order, please contact us via WhatsApp or Messenger below.</li>
         </ul>
     </div>
@@ -448,7 +441,7 @@
         <div class="checkout-title" id="checkoutModalTitle">Confirm Checkout</div>
         <div class="checkout-subtitle" id="checkoutModalSubtitle">Pay securely using your account balance</div>
         
-        <!-- Payment Methods Grid (Wallet & eSewa) -->
+        <!-- Payment Methods Grid (Wallet & Disabled eSewa) -->
         <div class="payment-grid">
             <div class="payment-card selected" id="pay-method-wallet" onclick="selectPaymentMethod('Wallet')">
                 <i class="fa-solid fa-wallet" style="font-size: 16px; color: #ffb300;"></i>
@@ -458,16 +451,16 @@
                 </div>
             </div>
             
-            <div class="payment-card" id="pay-method-esewa" onclick="selectPaymentMethod('eSewa')">
+            <div class="payment-card disabled" id="pay-method-esewa" aria-disabled="true">
                 <img src="https://esewa.com.np/common/images/esewa_logo.png" alt="eSewa" class="esewa-logo">
                 <div class="payment-info">
-                    <div class="payment-name" style="color: #60bb46;">eSewa</div>
-                    <div class="payment-sub">QR Scan</div>
+                    <div class="payment-name" style="color: #718096;">eSewa</div>
+                    <div class="payment-sub">Disabled</div>
                 </div>
             </div>
         </div>
 
-        <!-- Wallet Balance & Required Amount Box (Shown when Wallet is selected) -->
+        <!-- Wallet Balance & Required Amount Box -->
         <div id="walletPayContainer" class="wallet-box-banner">
             <div class="wallet-box-row">
                 <span>Your account balance</span>
@@ -476,29 +469,6 @@
             <div class="wallet-box-row">
                 <span>Required to buy product</span>
                 <span class="wallet-box-req-wrap">Rs. <span class="wallet-box-req" id="modal-required-amount">0</span></span>
-            </div>
-        </div>
-
-        <!-- QR Box Container (Shown when eSewa is selected) -->
-        <div id="qrPayContainer" class="modal-qr-box" style="display: none;">
-            <div class="account-details-box">
-                <strong>Notice:</strong> RG Digital Store <br>
-                <strong>Remark:</strong> Please write your real name in the remarks. Do not write Free Fire.
-            </div>
-
-            <div class="qr-image-wrapper">
-                <img class="qr-image" src="https://roshantamang2.com.np/image/esewa.png" alt="eSewa QR Code">
-            </div>
-        </div>
-
-        <!-- Transaction ID / Ref ID Input (Shown when eSewa is selected) -->
-        <div class="form-group" id="txGroup" style="display: none; margin-bottom: 12px;">
-            <label class="form-label" style="font-size: 11px; font-weight: 600; color: #0f172a; margin-bottom: 3px; display: block;">
-                Transaction ID / Ref ID <span style="color: #ea580c;">*</span>
-            </label>
-            <input type="text" id="txIdInput" class="uid-input" placeholder="Enter transaction ID after payment" oninput="validateTxIdLive()" />
-            <div id="txError" class="error-message" style="display: none; margin-top: 3px;">
-                <i class="fa-solid fa-circle-exclamation"></i> <span>Please enter the Transaction ID.</span>
             </div>
         </div>
 
@@ -549,10 +519,6 @@
                 <span>Payment:</span>
                 <span id="receipt-payment" style="color: #3182ce; font-weight: 600;">Wallet Balance</span>
             </div>
-            <div class="receipt-row" id="receiptTxRow" style="display: none;">
-                <span>TxID:</span>
-                <span id="receipt-txid" style="color: #3182ce; font-weight: 600;">-</span>
-            </div>
             <div class="receipt-row">
                 <span>Status:</span>
                 <span id="receipt-status" style="color: #f6ad55; font-weight: 700;">Pending</span>
@@ -570,7 +536,7 @@
             <i class="fa-solid fa-wallet" style="color: #dc2626; font-size: 28px;"></i>
         </div>
         <div class="success-title">Insufficient Balance</div>
-        <p class="success-msg">Your wallet balance is insufficient to purchase this package. Please add money or select eSewa QR to pay directly.</p>
+        <p class="success-msg">Your wallet balance is insufficient to purchase this package. Please add money to continue.</p>
 
         <div class="insufficient-summary-box">
             <div class="insufficient-row">
@@ -596,9 +562,9 @@
         <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
         <span>Home</span>
     </a>
-    <a href="https://roshantamang2.com.np" class="nav-item">
-        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
-        <span>Shop</span>
+   <a href="https://roshantamang2.com.np/deposit-history" class="nav-item">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1-2-1Z"></path><path d="M8 7h8"></path><path d="M8 11h8"></path><path d="M8 15h5"></path></svg>
+        <span>Deposit History</span>
     </a>
     <a href="https://roshantamang2.com.np/load-wallet" class="nav-item">
         <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -678,7 +644,6 @@
     let selectedItemName = "";
     let selectedItemPrice = 0;
     let currentWalletBalance = 0;
-    let selectedPaymentMethod = "Wallet"; // 'Wallet' or 'eSewa'
 
     const mainActionBtn = document.getElementById('main-action-btn');
     const confirmPayBtn = document.getElementById('confirm-pay-btn');
@@ -686,8 +651,6 @@
     const uidError = document.getElementById('uid-error');
     const packError = document.getElementById('pack-error');
     const diamondsWrapper = document.getElementById('diamonds-wrapper');
-    const txIdInput = document.getElementById('txIdInput');
-    const txError = document.getElementById('txError');
 
     function formatNum(amount) {
         const num = Number(amount) || 0;
@@ -717,8 +680,8 @@
             db.ref(`users/${user.uid}/balance`).on('value', (snapshot) => {
                 const balance = snapshot.val();
                 currentWalletBalance = balance !== null ? Number(balance) : 0;
-                document.getElementById('header-user-balance').innerText = currentWalletBalance;
-                document.getElementById('modal-user-balance').innerText = currentWalletBalance;
+                document.getElementById('header-user-balance').innerText = formatNum(currentWalletBalance);
+                document.getElementById('modal-user-balance').innerText = formatNum(currentWalletBalance);
             });
         } else {
             currentUser = null;
@@ -742,45 +705,13 @@
     };
 
     window.selectPaymentMethod = function(method) {
-        selectedPaymentMethod = method;
-        const walletCard = document.getElementById('pay-method-wallet');
-        const esewaCard = document.getElementById('pay-method-esewa');
-        const walletBox = document.getElementById('walletPayContainer');
-        const qrBox = document.getElementById('qrPayContainer');
-        const txGroup = document.getElementById('txGroup');
-        const titleEl = document.getElementById('checkoutModalTitle');
-        const subtitleEl = document.getElementById('checkoutModalSubtitle');
-
-        walletCard.classList.remove('selected');
-        esewaCard.classList.remove('selected');
-
-        if (method === 'Wallet') {
-            walletCard.classList.add('selected');
-            walletBox.style.display = 'block';
-            qrBox.style.display = 'none';
-            txGroup.style.display = 'none';
-            titleEl.innerText = 'Confirm Checkout';
-            subtitleEl.innerText = 'Pay securely using your account balance';
-            confirmPayBtn.innerText = 'Pay from Balance';
-        } else {
-            esewaCard.classList.add('selected');
-            walletBox.style.display = 'none';
-            qrBox.style.display = 'block';
-            txGroup.style.display = 'block';
-            titleEl.innerText = 'Scan to Pay';
-            subtitleEl.innerText = 'Please scan the QR code via eSewa';
-            confirmPayBtn.innerText = 'Submit Payment';
-            txIdInput.value = '';
-            txIdInput.classList.remove('error-border');
-            txError.style.display = 'none';
-        }
-    };
-
-    window.validateTxIdLive = function() {
-        if (txIdInput.value.trim() !== "") {
-            txIdInput.classList.remove('error-border');
-            txError.style.display = 'none';
-        }
+        if (method !== 'Wallet') return;
+        document.getElementById('pay-method-wallet').classList.add('selected');
+        document.getElementById('pay-method-esewa').classList.remove('selected');
+        document.getElementById('walletPayContainer').style.display = 'block';
+        document.getElementById('checkoutModalTitle').innerText = 'Confirm Checkout';
+        document.getElementById('checkoutModalSubtitle').innerText = 'Pay securely using your account balance';
+        confirmPayBtn.innerText = 'Pay from Balance';
     };
 
     mainActionBtn.onclick = function() {
@@ -810,93 +741,107 @@
         if(!isFormValid) return;
 
         const itemPriceNum = Number(selectedItemPrice);
-        document.getElementById('modal-user-balance').innerText = currentWalletBalance;
+        if (currentWalletBalance < itemPriceNum) {
+            openInsufficientModal(currentWalletBalance, itemPriceNum);
+            return;
+        }
+
+        document.getElementById('modal-user-balance').innerText = formatNum(currentWalletBalance);
         document.getElementById('modal-required-amount').innerText = formatNum(itemPriceNum);
         document.getElementById('modal-checkout-uid').innerText = uidValue;
         document.getElementById('modal-checkout-item').innerText = selectedItemName;
-        document.getElementById('modal-checkout-total').innerText = 'Rs ' + selectedItemPrice;
+        document.getElementById('modal-checkout-total').innerText = 'Rs ' + formatNum(itemPriceNum);
         
         selectPaymentMethod('Wallet');
         document.getElementById('checkoutModal').classList.add('show');
     };
 
     confirmPayBtn.onclick = async function() {
-        let uidValue = gameUidInput.value.trim();
-        const itemPriceNum = parseFloat(selectedItemPrice);
-        let txId = "";
+        if (!currentUser) return;
 
-        if (selectedPaymentMethod === 'Wallet') {
-            if (currentWalletBalance < itemPriceNum) {
-                closeCheckoutModal();
-                openInsufficientModal(currentWalletBalance, itemPriceNum);
-                return;
-            }
-            txId = "Wallet Paid";
-        } else {
-            txId = txIdInput.value.trim();
-            if (!txId) {
-                txIdInput.classList.add('error-border');
-                txError.style.display = 'block';
-                return;
-            }
-            txError.style.display = 'none';
+        const uidValue = gameUidInput.value.trim();
+        const itemPriceNum = Number(selectedItemPrice);
+
+        if (!selectedItemName || Number.isNaN(itemPriceNum) || itemPriceNum <= 0 || !uidValue) {
+            alert("Invalid package or Guild ID selected. Please check your inputs.");
+            return;
+        }
+
+        if (currentWalletBalance < itemPriceNum) {
+            closeCheckoutModal();
+            openInsufficientModal(currentWalletBalance, itemPriceNum);
+            return;
         }
 
         confirmPayBtn.disabled = true;
         confirmPayBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Processing Order...`;
 
+        const balanceRef = db.ref(`users/${currentUser.uid}/balance`);
+        let balanceDeducted = false;
+
         try {
-            const randomString = Math.random().toString(36).substring(2, 8).toUpperCase();
-            const userOrderId = 'RG-' + randomString + Date.now().toString().slice(-4);
-            
-            if (selectedPaymentMethod === 'Wallet') {
-                const newBalance = currentWalletBalance - itemPriceNum;
-                await db.ref(`users/${currentUser.uid}`).update({
-                    balance: newBalance
-                });
+            const txResult = await balanceRef.transaction((currentBal) => {
+                const numericBal = Number(currentBal || 0);
+                if (Number.isNaN(numericBal) || numericBal < itemPriceNum) {
+                    return;
+                }
+                return numericBal - itemPriceNum;
+            });
+
+            if (!txResult.committed) {
+                closeCheckoutModal();
+                openInsufficientModal(currentWalletBalance, itemPriceNum);
+                return;
             }
+            balanceDeducted = true;
+
+            const counterRef = db.ref('orderCounter');
+            const counterTx = await counterRef.transaction((currentCounter) => {
+                return (Number(currentCounter) || 0) + 1;
+            });
+            const serialNumber = counterTx.snapshot.val();
 
             const now = new Date();
             const orderRef = db.ref('orders').push();
 
             await orderRef.set({
+                orderKey: orderRef.key,
+                serialNumber: serialNumber,
                 date: now.toLocaleDateString(),
                 time: now.toLocaleTimeString(),
                 timestamp: Date.now(),
-                email: currentUser.email,
+                email: currentUser.email || "",
                 name: currentUser.displayName || "User",
                 userId: currentUser.uid,
                 product: selectedItemName,
-                amountDue: selectedItemPrice,
+                amountDue: itemPriceNum,
                 uid: uidValue,
-                clientOrderId: userOrderId,
-                method: selectedPaymentMethod === 'Wallet' ? 'Wallet Pay' : 'eSewa',
-                transactionId: txId,
+                clientOrderId: serialNumber,
+                method: 'Wallet Pay',
+                transactionId: 'Wallet Paid',
                 status: "Pending"
             });
 
             closeCheckoutModal();
             document.getElementById('receipt-uid').innerText = uidValue;
             document.getElementById('receipt-item').innerText = selectedItemName;
-            document.getElementById('receipt-orderid').innerText = userOrderId;
-            document.getElementById('receipt-payment').innerText = selectedPaymentMethod === 'Wallet' ? 'Wallet Balance' : 'eSewa QR';
-            
-            if (selectedPaymentMethod === 'eSewa') {
-                document.getElementById('receiptTxRow').style.display = 'flex';
-                document.getElementById('receipt-txid').innerText = txId;
-            } else {
-                document.getElementById('receiptTxRow').style.display = 'none';
-            }
-
+            document.getElementById('receipt-orderid').innerText = '#' + serialNumber;
+            document.getElementById('receipt-payment').innerText = 'Wallet Balance';
             document.getElementById('receipt-status').innerText = "Pending";
             document.getElementById('successModal').classList.add('show');
-            txIdInput.value = '';
 
         } catch (err) {
+            if (balanceDeducted) {
+                try {
+                    await balanceRef.transaction((currentBal) => {
+                        return (Number(currentBal) || 0) + itemPriceNum;
+                    });
+                } catch (_) {}
+            }
             alert("Error: " + err.message);
         } finally {
             confirmPayBtn.disabled = false;
-            confirmPayBtn.innerHTML = selectedPaymentMethod === 'Wallet' ? 'Pay from Balance' : 'Submit Payment';
+            confirmPayBtn.innerHTML = 'Pay from Balance';
         }
     };
 
@@ -908,10 +853,10 @@
         element.classList.add('selected');
         
         selectedItemName = name;
-        selectedItemPrice = price;
+        selectedItemPrice = Number(price);
 
         document.getElementById('summary-item').innerText = name;
-        document.getElementById('summary-total').innerText = 'Rs ' + price;
+        document.getElementById('summary-total').innerText = 'Rs ' + formatNum(selectedItemPrice);
     };
 
     window.validateUIDLive = function() {
