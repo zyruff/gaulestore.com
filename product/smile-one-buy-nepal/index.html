@@ -688,7 +688,7 @@
       font-weight: 700;
     }
 
-    /* Confirm Checkout Modal (Free Fire Style with eSewa Disabled) */
+    /* Confirm Checkout Modal */
     .qr-modal {
       position: fixed;
       top: 0;
@@ -890,11 +890,17 @@
       font-size: 15px;
       border-radius: 8px;
       cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
     }
 
+    .done-btn.processing,
     .done-btn:disabled {
-      background-color: #cbd5e0;
-      cursor: not-allowed;
+      background-color: #111827 !important;
+      color: #ffffff !important;
+      cursor: not-allowed !important;
+      pointer-events: none !important;
+      opacity: 0.96;
     }
 
     /* Other Modals */
@@ -1308,7 +1314,7 @@
   <!-- CONFIRM CHECKOUT MODAL -->
   <div class="qr-modal" id="paymentModal">
     <div class="qr-card">
-      <i class="fa-solid fa-xmark close-modal" onclick="closePaymentModal()"></i>
+      <i class="fa-solid fa-xmark close-modal" id="paymentModalCloseBtn" onclick="closePaymentModal()"></i>
       <div class="qr-title">Confirm Checkout</div>
       <div class="qr-subtitle">Pay securely using your account balance</div>
 
@@ -1356,7 +1362,7 @@
         </div>
       </div>
 
-      <button class="done-btn" id="confirmPayBtn" onclick="submitPayment()">Pay from Balance</button>
+      <button type="button" class="done-btn" id="confirmPayBtn" onclick="submitPayment()">Pay from Balance</button>
     </div>
   </div>
 
@@ -1372,7 +1378,7 @@
       <div class="summary-box" style="text-align: left; margin-bottom: 16px;">
         <div class="summary-row">
           <span>Order ID:</span>
-          <span class="summary-val" id="successOrderId">#GL-94821</span>
+          <span class="summary-val" id="successOrderId">#1</span>
         </div>
         <div class="summary-row">
           <span>Email ID:</span>
@@ -1422,9 +1428,9 @@
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
       <span>Home</span>
     </a>
-    <a href="https://roshantamang2.com.np" class="nav-item">
-      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
-      <span>Shop</span>
+      <a href="https://roshantamang2.com.np/deposit-history" class="nav-item">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1-2-1Z"></path><path d="M8 7h8"></path><path d="M8 11h8"></path><path d="M8 15h5"></path></svg>
+        <span>Deposit History</span>
     </a>
     <a href="https://roshantamang2.com.np/load-wallet" class="nav-item">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1477,6 +1483,36 @@
     let currentUserName = "Guest";
     let currentUserBalance = 0;
     let isUserLoggedIn = false;
+    let isSubmitting = false;
+
+    function toCleanNumber(val) {
+      if (typeof val === "number") {
+        return Number.isFinite(val) ? val : 0;
+      }
+      const cleaned = String(val ?? "").replace(/,/g, "").trim();
+      const num = Number(cleaned);
+      return Number.isFinite(num) ? num : 0;
+    }
+
+    function setConfirmBtnProcessing(processing) {
+      const btn = document.getElementById('confirmPayBtn');
+      const closeBtn = document.getElementById('paymentModalCloseBtn');
+      isSubmitting = processing;
+
+      if (processing) {
+        btn.disabled = true;
+        btn.classList.add('processing');
+        btn.setAttribute('aria-disabled', 'true');
+        btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> PROCESSING...`;
+        if (closeBtn) closeBtn.style.pointerEvents = 'none';
+      } else {
+        btn.disabled = false;
+        btn.classList.remove('processing');
+        btn.removeAttribute('aria-disabled');
+        btn.innerHTML = `Pay from Balance`;
+        if (closeBtn) closeBtn.style.pointerEvents = 'auto';
+      }
+    }
 
     function toggleMenu() {
       const m = document.getElementById("nav-menu");
@@ -1526,6 +1562,11 @@
         document.getElementById("display-name").innerText = user.displayName || "User";
         document.getElementById("display-email").innerText = user.email || "";
 
+        const emailInputEl = document.getElementById('userEmailInput');
+        if (emailInputEl && !emailInputEl.value.trim() && user.email) {
+          emailInputEl.value = user.email;
+        }
+
         mainBtn.classList.remove('login-btn');
         btnText.innerText = "BUY NOW";
         mainBtn.querySelector('svg').innerHTML = `
@@ -1535,7 +1576,7 @@
         `;
 
         db.ref(`users/${currentUserUid}/balance`).on('value', (snapshot) => {
-          currentUserBalance = snapshot.exists() ? (Number(snapshot.val()) || 0) : 0;
+          currentUserBalance = snapshot.exists() ? toCleanNumber(snapshot.val()) : 0;
           document.getElementById('header-user-balance').innerText = currentUserBalance.toLocaleString();
           document.getElementById('modal-wallet-bal').innerText = currentUserBalance.toLocaleString();
         });
@@ -1577,6 +1618,8 @@
     });
 
     function handleMainAction() {
+      if (isSubmitting) return;
+
       if (!isUserLoggedIn) {
         const provider = new firebase.auth.GoogleAuthProvider();
         provider.setCustomParameters({ prompt: 'select_account' });
@@ -1666,79 +1709,120 @@
       document.getElementById('modal-wallet-bal').innerText = Number(currentUserBalance || 0).toLocaleString();
       document.getElementById('modal-required-amount').innerText = Number(selectedPackage.priceVal || 0).toLocaleString();
 
-      document.getElementById('confirmPayBtn').innerText = "Pay from Balance";
+      setConfirmBtnProcessing(false);
       document.getElementById('paymentModal').classList.add('show');
     }
 
     function closePaymentModal() {
+      if (isSubmitting) return;
       document.getElementById('paymentModal').classList.remove('show');
     }
 
-    function submitPayment() {
+    async function submitPayment() {
+      if (isSubmitting) return;
+      setConfirmBtnProcessing(true);
+
       const emailInput = document.getElementById('userEmailInput').value.trim();
-      const packagePrice = Number(selectedPackage.priceVal);
+      const packagePrice = toCleanNumber(selectedPackage.priceVal);
 
       if (!currentUserUid) {
+        setConfirmBtnProcessing(false);
         showCustomAlert("Error", "Please log in with Google first!", "error");
         return;
       }
+
       if (currentUserBalance < packagePrice) {
+        setConfirmBtnProcessing(false);
         showCustomAlert("Insufficient Balance", "Your wallet balance is insufficient! Please top up your balance.", "error");
         return;
       }
 
-      const txId = "Wallet Paid";
-      const btn = document.getElementById('confirmPayBtn');
-      const originalBtnText = btn.innerText;
-      btn.innerText = "PROCESSING...";
-      btn.disabled = true;
+      const balanceRef = db.ref(`users/${currentUserUid}/balance`);
+      let deducted = false;
 
-      const randomOrderNum = Math.floor(10000 + Math.random() * 90000);
-      const randomOrderCode = `#GL-${randomOrderNum}`;
+      try {
+        // 1. Atomically deduct wallet balance
+        const balTx = await balanceRef.transaction((currentBal) => {
+          const numericBal = (currentBal === null || currentBal === undefined)
+            ? currentUserBalance
+            : toCleanNumber(currentBal);
+          if (numericBal < packagePrice) {
+            return;
+          }
+          const nextBal = numericBal - packagePrice;
+          return nextBal < 0 ? 0 : nextBal;
+        });
 
-      const now = new Date();
-      const formattedDate = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
-      const formattedTime = now.toTimeString().split(' ')[0];
+        if (!balTx.committed) {
+          setConfirmBtnProcessing(false);
+          showCustomAlert("Insufficient Balance", "Your wallet balance is insufficient! Please top up your balance.", "error");
+          return;
+        }
 
-      const orderData = {
-        orderId: randomOrderCode,
-        name: currentUserName,
-        email: emailInput,
-        authEmail: auth.currentUser?.email || emailInput,
-        voucherCode: "",
-        product: `Smile One - ${selectedPackage.coins} (${selectedPackage.brl})`,
-        amountDue: packagePrice,
-        paymentMethod: "Wallet Paid",
-        transactionId: txId,
-        userId: currentUserUid,
-        status: "Pending",
-        date: formattedDate,
-        time: formattedTime,
-        timestamp: Date.now()
-      };
+        deducted = true;
+        currentUserBalance = toCleanNumber(balTx.snapshot.val());
+        document.getElementById('header-user-balance').innerText = currentUserBalance.toLocaleString();
+        document.getElementById('modal-wallet-bal').innerText = currentUserBalance.toLocaleString();
 
-      const newBalance = currentUserBalance - packagePrice;
-      db.ref(`users/${currentUserUid}`).update({ balance: newBalance }).then(() => {
-        return db.ref("orders").push(orderData);
-      }).then(() => {
-        btn.innerText = originalBtnText;
-        btn.disabled = false;
+        // 2. Increment global serial counter (orderCounter)
+        const counterTx = await db.ref('orderCounter').transaction((currentCounter) => {
+          return toCleanNumber(currentCounter) + 1;
+        });
+
+        const serialNumber = toCleanNumber(counterTx.snapshot.val()) || 1;
+        const formattedOrderId = `#${serialNumber}`;
+        const txId = "Wallet Paid";
+
+        const now = new Date();
+        const formattedDate = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
+        const formattedTime = now.toTimeString().split(' ')[0];
+
+        const orderRef = db.ref("orders").push();
+        const orderData = {
+          orderKey: orderRef.key,
+          serialNumber: serialNumber,
+          clientOrderId: serialNumber,
+          orderId: formattedOrderId,
+          name: currentUserName,
+          email: emailInput,
+          authEmail: auth.currentUser?.email || emailInput,
+          voucherCode: "",
+          product: `Smile One - ${selectedPackage.coins} (${selectedPackage.brl})`,
+          amountDue: packagePrice,
+          paymentMethod: "Wallet Paid",
+          transactionId: txId,
+          userId: currentUserUid,
+          status: "Pending",
+          date: formattedDate,
+          time: formattedTime,
+          timestamp: Date.now()
+        };
+
+        await orderRef.set(orderData);
 
         document.getElementById('successIdText').innerText = emailInput;
-        document.getElementById('successOrderId').innerText = randomOrderCode;
+        document.getElementById('successOrderId').innerText = formattedOrderId;
         document.getElementById('successCoins').innerText = selectedPackage.coins + " (" + selectedPackage.brl + ")";
         document.getElementById('successPrice').innerText = selectedPackage.npr;
         document.getElementById('successMethod').innerText = "Wallet";
         document.getElementById('successTxId').innerText = txId;
 
-        closePaymentModal();
+        isSubmitting = false;
+        document.getElementById('paymentModal').classList.remove('show');
+        setConfirmBtnProcessing(false);
         document.getElementById('successModal').classList.add('active');
-      }).catch((err) => {
+      } catch (err) {
         console.error("Wallet deduction / order error:", err);
+        if (deducted) {
+          try {
+            await balanceRef.transaction((currentBal) => toCleanNumber(currentBal) + packagePrice);
+          } catch (refundErr) {
+            console.error("Balance refund failed:", refundErr);
+          }
+        }
+        setConfirmBtnProcessing(false);
         showCustomAlert("Error", "Could not complete payment. Please try again.", "error");
-        btn.innerText = originalBtnText;
-        btn.disabled = false;
-      });
+      }
     }
 
     function closeModal(modalId) {
