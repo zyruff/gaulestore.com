@@ -112,6 +112,7 @@
         .total-row { margin-top: 12px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; }
         .total-price { font-size: 20px; font-weight: 700; color: #ffb300; }
         .action-btn { display: flex; justify-content: center; align-items: center; gap: 8px; border: none; cursor: pointer; font-weight: 700; color: #ffffff; background-color: #ffb300; transition: background 0.2s; width: 100%; height: 48px; font-size: 15px; border-radius: 25px; margin: 0 auto; }
+        .action-btn:disabled { opacity: 0.7; cursor: not-allowed; }
         .action-btn.login-needed { background-color: #dc2626; }
 
         /* Description, Rules, Support Center & Copyright Styling */
@@ -181,7 +182,7 @@
         .payment-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 16px; }
         .payment-card { background-color: #fafbfc; border: 1px solid #cbd5e0; border-radius: 10px; padding: 10px; display: flex; align-items: center; gap: 10px; cursor: pointer; }
         .payment-card.selected { border: 2px solid #ffb300; background-color: #fffdf5; }
-        .payment-card.disabled { opacity: 0.55; background-color: #edf2f7; cursor: not-allowed; border: 1px dashed #a0aec0; }
+        .payment-card.disabled { opacity: 0.55; background-color: #edf2f7; cursor: not-allowed; border: 1px dashed #a0aec0; pointer-events: none; }
         .payment-info { display: flex; flex-direction: column; }
         .payment-name { font-size: 12px; font-weight: 700; color: #ffb300; }
         .payment-sub { font-size: 10px; font-weight: 500; color: #4a5568; }
@@ -236,6 +237,7 @@
         .success-msg { font-size: 14px; color: #4a5568; line-height: 1.5; margin-bottom: 18px; }
         .success-receipt-info { background-color: #f7fafc; border: 1px dashed #cbd5e0; border-radius: 8px; padding: 12px; text-align: left; font-size: 13px; margin-bottom: 20px; }
         .receipt-row { display: flex; justify-content: space-between; margin-bottom: 6px; }
+        .receipt-row:last-child { margin-bottom: 0; }
         .receipt-row span:first-child { color: #718096; }
         .receipt-row span:last-child { color: #2d3748; font-weight: 600; }
         .success-close-btn { background-color: #1a202c; color: #ffffff; border: none; width: 100%; padding: 12px; font-weight: 600; border-radius: 8px; cursor: pointer; }
@@ -289,7 +291,7 @@
         <div id="login-container" onclick="goToLogin()">
             <svg class="login-svg" viewBox="0 0 24 24" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
         </div>
-        <img id="profile-pic" onclick="toggleProfile()">
+        <img id="profile-pic" onclick="toggleProfile()" alt="User Profile">
         <div id="profile-dropdown">
             <div id="display-name" class="user-name"></div>
             <div id="display-email" class="user-email"></div>
@@ -935,15 +937,12 @@
         confirmPayBtn.disabled = true;
         confirmPayBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Saving Order...`;
 
-        const randomString = Math.random().toString(36).substring(2, 8).toUpperCase();
-        const userOrderId = 'RG-' + randomString + Date.now().toString().slice(-4);
-        const orderRef = push(ref(db, 'orders'));
-        const orderKey = orderRef.key;
+        const balanceRef = ref(db, `users/${currentUser.uid}/balance`);
+        let balanceDeducted = false;
 
         try {
-            const balanceRef = ref(db, `users/${currentUser.uid}/balance`);
             const txResult = await runTransaction(balanceRef, (currentBal) => {
-                const numericBal = Number(currentBal);
+                const numericBal = Number(currentBal || 0);
                 if (Number.isNaN(numericBal) || numericBal < itemPriceNum) {
                     return;
                 }
@@ -955,10 +954,21 @@
                 openInsufficientModal(currentWalletBalance, itemPriceNum);
                 return;
             }
+            balanceDeducted = true;
+
+            const counterRef = ref(db, 'orderCounter');
+            const counterTx = await runTransaction(counterRef, (currentCounter) => {
+                return (Number(currentCounter) || 0) + 1;
+            });
+            const serialNumber = counterTx.snapshot.val();
 
             const now = new Date();
+            const orderRef = push(ref(db, 'orders'));
+            const orderKey = orderRef.key;
+
             await set(orderRef, {
                 orderKey: orderKey,
+                serialNumber: serialNumber,
                 date: now.toLocaleDateString(),
                 time: now.toLocaleTimeString(),
                 timestamp: Date.now(),
@@ -969,17 +979,24 @@
                 amountDue: itemPriceNum,
                 uid: uidValue,
                 zoneid: zoneidValue,
-                clientOrderId: userOrderId,
+                clientOrderId: serialNumber,
                 status: "pending"
             });
 
             closeCheckoutModal();
             document.getElementById('receipt-uid').innerText = `${uidValue} (${zoneidValue})`;
             document.getElementById('receipt-item').innerText = selectedItemName;
-            document.getElementById('receipt-orderid').innerText = userOrderId;
+            document.getElementById('receipt-orderid').innerText = '#' + serialNumber;
             document.getElementById('receipt-status').innerText = "pending";
             document.getElementById('successModal').classList.add('show');
         } catch (err) {
+            if (balanceDeducted) {
+                try {
+                    await runTransaction(balanceRef, (currentBal) => {
+                        return (Number(currentBal) || 0) + itemPriceNum;
+                    });
+                } catch (_) {}
+            }
             alert("Error placing order: " + err.message);
         } finally {
             confirmPayBtn.disabled = false;
@@ -995,10 +1012,10 @@
         element.classList.add('selected');
         
         selectedItemName = name;
-        selectedItemPrice = price;
+        selectedItemPrice = Number(price);
 
         document.getElementById('summary-item').innerText = name;
-        document.getElementById('summary-total').innerText = 'Rs ' + formatNum(price);
+        document.getElementById('summary-total').innerText = 'Rs ' + formatNum(selectedItemPrice);
     };
 
     window.validateUIDLive = function() {
