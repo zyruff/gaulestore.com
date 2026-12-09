@@ -1029,8 +1029,6 @@
         confirmPayBtn.disabled = true;
         confirmPayBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Processing Order...`;
 
-        const randomString = Math.random().toString(36).substring(2, 8).toUpperCase();
-        const userOrderId = 'RG-' + randomString + Date.now().toString().slice(-4);
         const orderRef = push(ref(db, 'orders'));
         const orderKey = orderRef.key;
         const balanceRef = ref(db, `users/${currentUser.uid}/balance`);
@@ -1050,6 +1048,13 @@
                 return;
             }
 
+            const counterRef = ref(db, 'orderCounter');
+            const counterTx = await runTransaction(counterRef, (currentCounter) => {
+                return (Number(currentCounter) || 0) + 1;
+            });
+            const serialNumber = counterTx.snapshot.val();
+            const vertexClientRef = String(serialNumber);
+
             const response = await fetch(`${BACKEND_URL}/api/vertex/order`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -1057,7 +1062,7 @@
                     product_id: VERTEX_PRODUCT_ID,
                     variation_id: parseInt(selectedPackageId, 10),
                     quantity: 1,
-                    client_ref: userOrderId,
+                    client_ref: vertexClientRef,
                     fields: {
                         uid: uidValue
                     }
@@ -1086,6 +1091,7 @@
             const now = new Date();
             await set(orderRef, {
                 orderKey: orderKey,
+                serialNumber: serialNumber,
                 date: now.toLocaleDateString(),
                 time: now.toLocaleTimeString(),
                 timestamp: Date.now(),
@@ -1096,7 +1102,7 @@
                 amountDue: itemPriceNum,
                 uid: uidValue,
                 player_name: verifiedPlayerName || "Unknown",
-                clientOrderId: userOrderId,
+                clientOrderId: serialNumber,
                 apiOrderId: String(apiOrderId),
                 status: orderData.status || "pending"
             });
@@ -1104,7 +1110,7 @@
             closeCheckoutModal();
             document.getElementById('receipt-uid').innerText = uidValue;
             document.getElementById('receipt-item').innerText = `Level Up Pass - ${selectedItemName}`;
-            document.getElementById('receipt-orderid').innerText = userOrderId;
+            document.getElementById('receipt-orderid').innerText = '#' + serialNumber;
             document.getElementById('receipt-status').innerText = orderData.status || "pending";
             document.getElementById('successModal').classList.add('show');
         } catch (err) {
