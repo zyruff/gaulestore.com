@@ -54,7 +54,6 @@
         #nav-menu a { display: block; padding: 12px 0; color: black; text-decoration: none; border-bottom: 1px solid #eee; }
         .login-svg { width: 32px; height: 32px; cursor: pointer; stroke: black; fill: none; display: block; flex-shrink: 0; }
 
-        /* Smile One Style Header Banner */
         .banner-container { padding: 16px; background: #ffffff; border-bottom: 1px solid #e2e8f0; margin-bottom: 10px; }
         .banner-flex { display: flex; gap: 14px; align-items: center; }
         .avatar-img { width: 75px; height: 75px; border-radius: 16px; border: 1px solid #e2e8f0; object-fit: cover; flex-shrink: 0; }
@@ -143,7 +142,6 @@
         .wallet-box-req-wrap { color: #1a202c; font-weight: 600; }
         .wallet-box-req { color: #dc2626; font-weight: 700; }
 
-        /* Modal Checkout Payment Method Selection Style */
         .modal-payment-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
         .modal-pay-option { display: flex; align-items: center; gap: 10px; padding: 10px; border: 1px solid #cbd5e0; border-radius: 10px; background: #fafbfc; cursor: pointer; text-align: left; }
         .modal-pay-option.selected { border: 2px solid #ffb300 !important; background-color: #fffdf5; }
@@ -221,6 +219,7 @@
 
         .success-receipt-info { background-color: #ffffff; border: 1px dashed #cbd5e0; border-radius: 8px; padding: 12px; text-align: left; font-size: 13px; margin-bottom: 20px; }
         .receipt-row { display: flex; justify-content: space-between; margin-bottom: 6px; }
+        .receipt-row:last-child { margin-bottom: 0; }
         .success-close-btn { background-color: #1a202c; color: #ffffff; border: none; width: 100%; padding: 12px; font-weight: 600; border-radius: 8px; cursor: pointer; }
 
         .bottom-nav {
@@ -284,7 +283,7 @@
         <div id="login-container" onclick="googleLogin()">
             <svg class="login-svg" viewBox="0 0 24 24" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
         </div>
-        <img id="profile-pic" onclick="toggleProfile()">
+        <img id="profile-pic" onclick="toggleProfile()" alt="User Profile">
         <div id="profile-dropdown">
             <div id="display-name" class="user-name"></div>
             <div id="display-email" class="user-email"></div>
@@ -309,7 +308,6 @@
     <a href="https://wa.me/9779761081110" target="_blank">Contact Us</a>
 </div>
 
-<!-- Smile One Style Header Banner -->
 <div class="banner-container">
     <div class="banner-flex">
         <img class="avatar-img" src="https://roshantamang2.com.np/image/Unipin.png" alt="Unipin BD">
@@ -437,7 +435,6 @@
     </div>
 </div>
 
-<!-- Inline Buy Box -->
 <div class="inline-buy-box">
     <div class="drawer-inner">
         <div class="row-detail">
@@ -454,7 +451,6 @@
     </div>
 </div>
 
-<!-- 1. How to Redeem Section -->
 <div class="desc-card">
     <h3 class="desc-title">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff9800" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
@@ -473,7 +469,6 @@
     </div>
 </div>
 
-<!-- 2. Important Notes Section -->
 <div class="desc-card">
     <h3 class="desc-title" style="color: #ff5722;">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff5722" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 3-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
@@ -487,7 +482,6 @@
     </ul>
 </div>
 
-<!-- 3. Supported Payment Methods -->
 <div class="desc-card">
     <h3 class="desc-title">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff9800" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
@@ -499,7 +493,6 @@
     </div>
 </div>
 
-<!-- 4. Frequently Asked Questions (FAQ) -->
 <div class="desc-card">
     <h3 class="desc-title">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff9800" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
@@ -517,7 +510,6 @@
     </div>
 </div>
 
-<!-- 5. Connect With Us (Social Media Links) -->
 <div class="desc-card">
     <h3 class="desc-title">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff9800" stroke-width="2"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></svg>
@@ -531,7 +523,6 @@
     </div>
 </div>
 
-<!-- 6. Terms of Service & All Rights Reserved -->
 <div class="desc-card" style="margin-bottom: 30px;">
     <h3 class="desc-title">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff9800" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
@@ -562,7 +553,6 @@
             </div>
         </div>
 
-        <!-- Payment Method Options Inside Modal (eSewa Disabled) -->
         <div class="modal-payment-grid">
             <div class="modal-pay-option selected">
                 <img src="https://img.icons8.com/color/48/wallet--v1.png" alt="Wallet" class="modal-pay-icon">
@@ -640,6 +630,10 @@
 
         <div class="success-receipt-info">
             <div class="receipt-row">
+                <span>Order ID:</span>
+                <span id="receipt-orderid" style="font-weight: bold; color: #3182ce;">-</span>
+            </div>
+            <div class="receipt-row">
                 <span>Payment Method:</span>
                 <span style="font-weight: bold; color: #2563eb;">Wallet Paid</span>
             </div>
@@ -690,7 +684,7 @@
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getDatabase, ref, push, set, get, remove, onValue, update } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import { getDatabase, ref, push, set, get, onValue, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCFUQu06EvmJCtplZ8dRqVhHnB7I1yQuKw",
@@ -703,6 +697,8 @@
       measurementId: "G-S09Q860R4V"
     };
 
+    const BACKEND_URL = "https://gaule-store.onrender.com";
+
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getDatabase(app);
@@ -714,9 +710,55 @@
     let selectedStockKey = "";
     let userCurrentBalance = 0;
 
+    function toCleanNumber(val) {
+        if (typeof val === "number") {
+            return Number.isFinite(val) ? val : 0;
+        }
+        const cleaned = String(val ?? "").replace(/,/g, "").trim();
+        const num = Number(cleaned);
+        return Number.isFinite(num) ? num : 0;
+    }
+
     function formatNum(amount) {
-        const num = Number(amount) || 0;
+        const num = toCleanNumber(amount);
         return num.toLocaleString('en-US');
+    }
+
+    async function sendOrderCompletionEmail({
+        toEmail,
+        customerName,
+        orderId,
+        productName,
+        amount,
+        voucherCode
+    }) {
+        const cleanEmail = String(toEmail || "").trim();
+        if (!cleanEmail) return;
+
+        try {
+            const response = await fetch(`${BACKEND_URL}/api/send-order-email`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    toEmail: cleanEmail,
+                    email: cleanEmail,
+                    customerName: customerName || "Customer",
+                    orderId: String(orderId),
+                    gameName: "UniPin Voucher",
+                    productName: productName,
+                    amount: toCleanNumber(amount),
+                    paymentMethod: "Wallet Instant Pay",
+                    voucherCode: String(voucherCode || "")
+                })
+            });
+
+            if (!response.ok) {
+                const errText = await response.text().catch(() => "");
+                console.warn("Order email response error:", response.status, errText);
+            }
+        } catch (emailErr) {
+            console.warn("Order email send failed:", emailErr);
+        }
     }
 
     window.toggleMenu = () => { const m = document.getElementById("nav-menu"); m.style.display = (m.style.display === "block") ? "none" : "block"; };
@@ -797,16 +839,10 @@
         try {
             const userRef = ref(db, `users/${uid}/balance`);
             const snapshot = await get(userRef);
-            if (snapshot.exists()) {
-                userCurrentBalance = parseFloat(snapshot.val()) || 0;
-                document.getElementById("header-user-balance").innerText = userCurrentBalance;
-            } else {
-                userCurrentBalance = 0;
-                document.getElementById("header-user-balance").innerText = 0;
-            }
+            userCurrentBalance = snapshot.exists() ? toCleanNumber(snapshot.val()) : 0;
+            document.getElementById("header-user-balance").innerText = formatNum(userCurrentBalance);
         } catch (err) {
             console.error("Balance fetch error:", err);
-            userCurrentBalance = 0;
         }
     }
 
@@ -890,7 +926,7 @@
     };
 
     function openPaymentModal(email) {
-        const requiredAmt = Number(selectedItemPrice) || 0;
+        const requiredAmt = toCleanNumber(selectedItemPrice);
         document.getElementById('modal-uid').innerText = email;
         document.getElementById('modal-item').innerText = selectedItemName;
         document.getElementById('modal-total').innerText = 'Rs ' + selectedItemPrice;
@@ -909,8 +945,20 @@
     };
 
     window.submitPayment = async function() {
-        let emailValue = gameUidInput.value.trim();
-        let price = parseFloat(selectedItemPrice);
+        const emailValue = gameUidInput.value.trim();
+        const price = toCleanNumber(selectedItemPrice);
+
+        if (!currentUser) {
+            showCustomAlert("Login Required", "Please login first to complete your purchase.");
+            return;
+        }
+
+        if (price <= 0 || !selectedStockKey) {
+            showCustomAlert("Invalid Selection", "Please select a valid UniPin voucher pack.");
+            return;
+        }
+
+        await fetchUserBalance(currentUser.uid);
 
         if (userCurrentBalance < price) {
             closePaymentModal();
@@ -926,11 +974,49 @@
         submitBtn.disabled = true;
         submitBtn.innerText = "Processing Voucher...";
 
-        try {
-            const voucherRef = ref(db, `unipin-voucher/${selectedStockKey}`);
-            const snapshot = await get(voucherRef);
+        const voucherCategoryRef = ref(db, `unipin-voucher/${selectedStockKey}`);
+        const balanceRef = ref(db, `users/${currentUser.uid}/balance`);
 
-            if (!snapshot.exists() || !snapshot.val() || Object.keys(snapshot.val()).length === 0) {
+        let claimedPinKey = null;
+        let claimedPinValue = null;
+        let finalVoucherCode = null;
+        let voucherClaimed = false;
+        const startingBalanceSnapshot = userCurrentBalance;
+
+        async function restoreVoucherIfNeeded() {
+            if (voucherClaimed && claimedPinKey !== null) {
+                try {
+                    await set(
+                        ref(db, `unipin-voucher/${selectedStockKey}/${claimedPinKey}`),
+                        claimedPinValue
+                    );
+                    voucherClaimed = false;
+                } catch (restoreErr) {
+                    console.error("Voucher restore failed:", restoreErr);
+                }
+            }
+        }
+
+        try {
+            // 1. Atomically claim and remove one voucher from stock
+            const voucherTx = await runTransaction(voucherCategoryRef, (currentVouchers) => {
+                if (!currentVouchers || typeof currentVouchers !== "object") {
+                    return;
+                }
+                const keys = Object.keys(currentVouchers);
+                if (keys.length === 0) {
+                    return;
+                }
+                const firstKey = keys[0];
+                claimedPinKey = firstKey;
+                claimedPinValue = currentVouchers[firstKey];
+
+                const updated = { ...currentVouchers };
+                delete updated[firstKey];
+                return updated;
+            });
+
+            if (!voucherTx.committed || claimedPinKey === null) {
                 closePaymentModal();
                 showCustomAlert("Out of Stock", "Sorry! Selected UniPin vouchers just ran out of stock.");
                 submitBtn.disabled = false;
@@ -938,50 +1024,116 @@
                 return;
             }
 
-            const vouchers = snapshot.val();
-            const voucherKeys = Object.keys(vouchers);
-            const pinKeyToUse = voucherKeys[0];
-            const pinCodeValue = vouchers[pinKeyToUse];
+            voucherClaimed = true;
+            finalVoucherCode = (claimedPinValue !== null && claimedPinValue !== undefined && String(claimedPinValue) !== "")
+                ? String(claimedPinValue)
+                : String(claimedPinKey);
 
-            const finalVoucherCode = (pinCodeValue && pinCodeValue !== "") ? pinCodeValue : pinKeyToUse;
-
-            const now = new Date();
-            let newBalance = userCurrentBalance - price;
-            const orderRef = push(ref(db, 'orders'));
-            
-            const transactionId = "Wallet Paid";
-
-            await update(ref(db), {
-                [`users/${currentUser.uid}/balance`]: newBalance,
-                [`orders/${orderRef.key}`]: {
-                    date: now.toLocaleDateString(),
-                    time: now.toLocaleTimeString(),
-                    timestamp: Date.now(),
-                    authEmail: currentUser.email,
-                    name: currentUser.displayName || "User",
-                    userId: currentUser.uid,
-                    product: selectedItemName,
-                    amountDue: selectedItemPrice,
-                    email: emailValue,
-                    voucherCode: finalVoucherCode,
-                    transactionId: transactionId,
-                    paymentMethod: "Wallet Paid",
-                    status: "Complete"
+            // 2. Atomically deduct wallet balance before saving order
+            let observedBal = null;
+            const balanceTx = await runTransaction(balanceRef, (currentBal) => {
+                const numericBal = (currentBal === null || currentBal === undefined)
+                    ? startingBalanceSnapshot
+                    : toCleanNumber(currentBal);
+                observedBal = numericBal;
+                if (numericBal < price) {
+                    return;
                 }
+                const nextBal = numericBal - price;
+                return nextBal < 0 ? 0 : nextBal;
             });
 
-            await remove(ref(db, `unipin-voucher/${selectedStockKey}/${pinKeyToUse}`));
+            if (!balanceTx.committed) {
+                console.warn("Balance transaction not committed:", {
+                    observedBal,
+                    startingBalanceSnapshot,
+                    price,
+                    snapshotVal: balanceTx.snapshot ? balanceTx.snapshot.val() : null
+                });
+                await restoreVoucherIfNeeded();
+                await fetchUserBalance(currentUser.uid);
+                closePaymentModal();
 
+                const snapVal = balanceTx.snapshot ? balanceTx.snapshot.val() : null;
+                const checkBal = snapVal !== null && snapVal !== undefined
+                    ? toCleanNumber(snapVal)
+                    : (observedBal !== null ? observedBal : userCurrentBalance);
+
+                if (checkBal < price && userCurrentBalance < price) {
+                    showCustomAlert(
+                        "Insufficient Balance",
+                        "Your wallet balance is insufficient to purchase this package. Please add money to continue.",
+                        { available: userCurrentBalance, required: price }
+                    );
+                } else {
+                    showCustomAlert(
+                        "Wallet Deduction Failed",
+                        "Could not deduct balance from wallet. Please try again in a moment."
+                    );
+                }
+                submitBtn.disabled = false;
+                submitBtn.innerText = "Pay from Balance";
+                return;
+            }
+
+            userCurrentBalance = toCleanNumber(balanceTx.snapshot.val());
+            document.getElementById("header-user-balance").innerText = formatNum(userCurrentBalance);
+
+            // 3. Increment orderCounter and save complete order record
+            const counterRef = ref(db, 'orderCounter');
+            const counterTx = await runTransaction(counterRef, (currentCounter) => {
+                return toCleanNumber(currentCounter) + 1;
+            });
+            const serialNumber = toCleanNumber(counterTx.snapshot.val()) || 1;
+
+            const now = new Date();
+            const orderRef = push(ref(db, 'orders'));
+
+            await set(orderRef, {
+                orderKey: orderRef.key,
+                serialNumber: serialNumber,
+                clientOrderId: serialNumber,
+                date: now.toLocaleDateString(),
+                time: now.toLocaleTimeString(),
+                timestamp: Date.now(),
+                authEmail: currentUser.email || "",
+                name: currentUser.displayName || "User",
+                userId: currentUser.uid,
+                product: selectedItemName,
+                amountDue: price,
+                email: emailValue,
+                voucherCode: finalVoucherCode,
+                transactionId: "Wallet Paid",
+                paymentMethod: "Wallet Paid",
+                status: "Complete"
+            });
+
+            // 4. Order complete bhayepachi success modal turuntai dekhaune, ani email background ma pathaune
             closePaymentModal();
-
             document.getElementById('delivered-voucher-pin').innerText = finalVoucherCode;
+            document.getElementById('receipt-orderid').innerText = '#' + serialNumber;
             document.getElementById('receipt-item').innerText = selectedItemName;
             document.getElementById('receipt-price').innerText = 'Rs ' + selectedItemPrice;
             document.getElementById('successModal').classList.add('show');
 
+            const recipientEmail = emailValue.includes("@") ? emailValue : (currentUser.email || "");
+            void sendOrderCompletionEmail({
+                toEmail: recipientEmail,
+                customerName: currentUser.displayName || "Customer",
+                orderId: serialNumber,
+                productName: selectedItemName,
+                amount: price,
+                voucherCode: finalVoucherCode
+            }).catch((err) => console.warn("Background email error:", err));
+
         } catch (error) {
             console.error("Purchase error:", error);
-            showCustomAlert("Transaction Failed", error.message);
+            await restoreVoucherIfNeeded();
+
+            showCustomAlert(
+                "Transaction Failed",
+                "An error occurred while completing your order. Your voucher stock has been restored."
+            );
             submitBtn.disabled = false;
             submitBtn.innerText = "Pay from Balance";
         }
