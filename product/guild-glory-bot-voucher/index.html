@@ -238,7 +238,7 @@
         .pay-row span:last-child { color: #1a202c; font-weight: 600; }
         .pay-row .highlight-total { color: #ffb300 !important; font-weight: 700; }
         .done-btn { background-color: #ffb300; color: #ffffff; border: none; width: 100%; padding: 12px; font-weight: 700; font-size: 15px; border-radius: 8px; cursor: pointer; }
-        .done-btn:disabled { background-color: #cbd5e0; cursor: not-allowed; }
+        .done-btn:disabled { background-color: #111827 !important; color: #ffffff !important; cursor: not-allowed !important; opacity: 0.96; }
 
         .alert-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(26, 32, 44, 0.6); backdrop-filter: blur(4px); display: flex; justify-content: center; align-items: center; z-index: 2000; opacity: 0; pointer-events: none; transition: all 0.3s ease-in-out; }
         .alert-modal.show { opacity: 1; pointer-events: auto; }
@@ -571,7 +571,7 @@
 
 <div class="qr-modal" id="qrModal">
     <div class="qr-card">
-        <i class="fa-solid fa-xmark close-modal" onclick="closePaymentModal()"></i>
+        <i class="fa-solid fa-xmark close-modal" id="qrModalCloseBtn" onclick="closePaymentModal()"></i>
         <div class="qr-title">Confirm Checkout</div>
         <div class="qr-subtitle">Pay securely using your account balance</div>
         
@@ -623,7 +623,7 @@
             </div>
         </div>
 
-        <button id="submit-btn" class="done-btn" onclick="submitPayment()">Pay from Balance</button>
+        <button type="button" id="submit-btn" class="done-btn" onclick="submitPayment()">Pay from Balance</button>
     </div>
 </div>
 
@@ -667,6 +667,10 @@
         </div>
 
         <div class="success-receipt-info">
+            <div class="receipt-row">
+                <span>Order ID:</span>
+                <span id="receipt-order-id" style="font-weight: bold; color: #1a202c;">#1</span>
+            </div>
             <div class="receipt-row">
                 <span>Payment Method:</span>
                 <span style="font-weight: bold; color: #2563eb;">Wallet Paid</span>
@@ -722,7 +726,7 @@
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getDatabase, ref, push, set, get, remove, onValue, update } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import { getDatabase, ref, push, get, onValue, update, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCFUQu06EvmJCtplZ8dRqVhHnB7I1yQuKw",
@@ -749,14 +753,39 @@
     let selectedQuantity = 1;
     let availableStockMap = {};
     let userCurrentBalance = 0;
+    let isSubmitting = false;
+
+    function toCleanNumber(val) {
+        if (typeof val === "number") return Number.isFinite(val) ? val : 0;
+        const cleaned = String(val ?? "").replace(/,/g, "").trim();
+        const num = Number(cleaned);
+        return Number.isFinite(num) ? num : 0;
+    }
 
     function formatNum(amount) {
-        const num = Number(amount) || 0;
+        const num = toCleanNumber(amount);
         return num.toLocaleString('en-US');
+    }
+
+    function setSubmitBtnProcessing(processing) {
+        const submitBtn = document.getElementById('submit-btn');
+        const closeBtn = document.getElementById('qrModalCloseBtn');
+        isSubmitting = processing;
+
+        if (processing) {
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> Processing Coupon...`;
+            if (closeBtn) closeBtn.style.pointerEvents = 'none';
+        } else {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = `Pay from Balance`;
+            if (closeBtn) closeBtn.style.pointerEvents = 'auto';
+        }
     }
 
     async function sendVoucherOrderEmail({
         orderKey,
+        orderId,
         toEmail,
         customerName,
         productName,
@@ -773,8 +802,9 @@
             email: cleanEmail,
             customerName: customerName || "Customer",
             customer_name: customerName || "Customer",
-            orderId: orderKey,
-            order_id: orderKey,
+            orderKey: orderKey,
+            orderId: orderId || orderKey,
+            order_id: orderId || orderKey,
             gameName: "Guild Glory",
             game_name: "Guild Glory",
             productName: productName,
@@ -951,6 +981,10 @@
             document.getElementById("display-name").innerText = user.displayName;
             document.getElementById("display-email").innerText = user.email;
 
+            if (gameUidInput && !gameUidInput.value.trim() && user.email) {
+                gameUidInput.value = user.email;
+            }
+
             mainActionBtn.innerHTML = `<i class="fa-solid fa-basket-shopping"></i> Buy Now`;
             mainActionBtn.classList.remove('login-needed');
             
@@ -969,8 +1003,8 @@
             const userRef = ref(db, `users/${uid}/balance`);
             const snapshot = await get(userRef);
             if (snapshot.exists()) {
-                userCurrentBalance = parseFloat(snapshot.val()) || 0;
-                document.getElementById("header-user-balance").innerText = userCurrentBalance;
+                userCurrentBalance = toCleanNumber(snapshot.val());
+                document.getElementById("header-user-balance").innerText = formatNum(userCurrentBalance);
             } else {
                 userCurrentBalance = 0;
                 document.getElementById("header-user-balance").innerText = 0;
@@ -991,7 +1025,7 @@
         element.classList.add('selected');
         
         selectedItemName = name;
-        selectedItemPrice = parseFloat(price) || 0;
+        selectedItemPrice = toCleanNumber(price);
         selectedStockKey = element.getAttribute('data-stock-key');
 
         const maxStock = availableStockMap[selectedStockKey] || 1;
@@ -1034,6 +1068,8 @@
     };
 
     mainActionBtn.onclick = async function() {
+        if (isSubmitting) return;
+
         if (!currentUser) {
             signInWithPopup(auth, provider).catch((error) => {
                 showCustomAlert("Login Failed", error.message);
@@ -1065,7 +1101,7 @@
     };
 
     function openPaymentModal(email) {
-        const requiredAmt = (Number(selectedItemPrice) || 0) * selectedQuantity;
+        const requiredAmt = toCleanNumber(selectedItemPrice) * selectedQuantity;
         document.getElementById('modal-uid').innerText = email;
         document.getElementById('modal-item').innerText = selectedItemName;
         document.getElementById('modal-qty').innerText = selectedQuantity;
@@ -1073,24 +1109,33 @@
         document.getElementById('modal-wallet-bal').innerText = formatNum(userCurrentBalance);
         document.getElementById('modal-required-amount').innerText = formatNum(requiredAmt);
 
-        const submitBtn = document.getElementById('submit-btn');
-        submitBtn.disabled = false;
-        submitBtn.innerText = "Pay from Balance";
-
+        setSubmitBtnProcessing(false);
         document.getElementById('qrModal').classList.add('show');
     }
 
     window.closePaymentModal = function() {
+        if (isSubmitting) return;
         document.getElementById('qrModal').classList.remove('show');
     };
 
     window.submitPayment = async function() {
-        let emailValue = gameUidInput.value.trim();
-        let unitPrice = parseFloat(selectedItemPrice) || 0;
-        let totalPrice = unitPrice * selectedQuantity;
+        if (isSubmitting) return;
+        setSubmitBtnProcessing(true);
+
+        const emailValue = gameUidInput.value.trim();
+        const unitPrice = toCleanNumber(selectedItemPrice);
+        const totalPrice = unitPrice * selectedQuantity;
+
+        if (!currentUser) {
+            setSubmitBtnProcessing(false);
+            showCustomAlert("Error", "Please log in with Google first!");
+            return;
+        }
 
         if (userCurrentBalance < totalPrice) {
-            closePaymentModal();
+            isSubmitting = false;
+            document.getElementById('qrModal').classList.remove('show');
+            setSubmitBtnProcessing(false);
             showCustomAlert(
                 "Insufficient Balance",
                 "Your wallet balance is insufficient to purchase this package. Please add money to continue.",
@@ -1099,66 +1144,133 @@
             return;
         }
 
-        const submitBtn = document.getElementById('submit-btn');
-        submitBtn.disabled = true;
-        submitBtn.innerText = "Processing Coupon...";
+        const balanceRef = ref(db, `users/${currentUser.uid}/balance`);
+        const couponRef = ref(db, `Glory-coupon/${selectedStockKey}`);
+        let deducted = false;
+        let reservedEntries = [];
 
         try {
-            const couponRef = ref(db, `Glory-coupon/${selectedStockKey}`);
-            const snapshot = await get(couponRef);
+            // 1. Atomically reserve coupon stock first
+            const stockTx = await runTransaction(couponRef, (currentNode) => {
+                const entries = getValidEntries(currentNode);
+                if (entries.length < selectedQuantity) {
+                    return; // Abort transaction if stock is insufficient
+                }
+                reservedEntries = entries.slice(0, selectedQuantity);
 
-            const validEntries = getValidEntries(snapshot.val());
+                if (Array.isArray(currentNode)) {
+                    const nextArr = [...currentNode];
+                    reservedEntries.forEach((item) => {
+                        const idx = Number(item.key);
+                        if (Number.isInteger(idx)) {
+                            nextArr[idx] = null;
+                        }
+                    });
+                    return nextArr;
+                }
 
-            if (!snapshot.exists() || validEntries.length < selectedQuantity) {
-                closePaymentModal();
+                const nextObj = (currentNode && typeof currentNode === "object") ? { ...currentNode } : {};
+                reservedEntries.forEach((item) => {
+                    nextObj[item.key] = null;
+                });
+                return nextObj;
+            });
+
+            if (!stockTx.committed || reservedEntries.length < selectedQuantity) {
+                const latestSnap = await get(couponRef);
+                const latestCount = getValidEntries(latestSnap.val()).length;
+                isSubmitting = false;
+                document.getElementById('qrModal').classList.remove('show');
+                setSubmitBtnProcessing(false);
                 showCustomAlert(
                     "Insufficient Stock",
-                    `Sorry! Only ${validEntries.length} coupon(s) left in stock.`
+                    `Sorry! Only ${latestCount} coupon(s) left in stock.`
                 );
-                submitBtn.disabled = false;
-                submitBtn.innerText = "Pay from Balance";
                 return;
             }
 
-            const entriesToUse = validEntries.slice(0, selectedQuantity);
-            const deliveredCodesList = entriesToUse.map(item => String(item.value));
+            // 2. Atomically deduct wallet balance
+            const balTx = await runTransaction(balanceRef, (currentBal) => {
+                const numericBal = (currentBal === null || currentBal === undefined)
+                    ? userCurrentBalance
+                    : toCleanNumber(currentBal);
+                if (numericBal < totalPrice) {
+                    return;
+                }
+                const nextBal = numericBal - totalPrice;
+                return nextBal < 0 ? 0 : nextBal;
+            });
+
+            if (!balTx.committed) {
+                // Restore reserved stock if balance transaction fails
+                const restoreMap = {};
+                reservedEntries.forEach((item) => {
+                    restoreMap[`Glory-coupon/${selectedStockKey}/${item.key}`] = item.value;
+                });
+                await update(ref(db), restoreMap).catch(() => {});
+
+                isSubmitting = false;
+                document.getElementById('qrModal').classList.remove('show');
+                setSubmitBtnProcessing(false);
+                showCustomAlert(
+                    "Insufficient Balance",
+                    "Your wallet balance is insufficient to purchase this package. Please add money to continue.",
+                    { available: userCurrentBalance, required: totalPrice }
+                );
+                return;
+            }
+
+            deducted = true;
+            const newBalance = toCleanNumber(balTx.snapshot.val());
+            userCurrentBalance = newBalance;
+            document.getElementById("header-user-balance").innerText = formatNum(newBalance);
+            document.getElementById("modal-wallet-bal").innerText = formatNum(newBalance);
+
+            // 3. Increment global serial counter (orderCounter)
+            const counterTx = await runTransaction(ref(db, 'orderCounter'), (currentCounter) => {
+                return toCleanNumber(currentCounter) + 1;
+            });
+
+            const serialNumber = toCleanNumber(counterTx.snapshot.val()) || 1;
+            const formattedOrderId = `#${serialNumber}`;
+
+            const deliveredCodesList = reservedEntries.map(item => String(item.value));
             const finalVoucherCodeText = deliveredCodesList.join('\n');
 
             const now = new Date();
-            let newBalance = userCurrentBalance - totalPrice;
             const orderRef = push(ref(db, 'orders'));
             const transactionId = "Wallet Paid";
             const finalProductTitle = selectedQuantity > 1 ? `${selectedItemName} (x${selectedQuantity})` : selectedItemName;
 
-            const updates = {
-                [`users/${currentUser.uid}/balance`]: newBalance,
-                [`orders/${orderRef.key}`]: {
-                    date: now.toLocaleDateString(),
-                    time: now.toLocaleTimeString(),
-                    timestamp: Date.now(),
-                    authEmail: currentUser.email,
-                    name: currentUser.displayName || "User",
-                    userId: currentUser.uid,
-                    product: finalProductTitle,
-                    quantity: selectedQuantity,
-                    amountDue: String(totalPrice),
-                    email: emailValue,
-                    voucherCode: finalVoucherCodeText,
-                    couponCode: finalVoucherCodeText,
-                    transactionId: transactionId,
-                    paymentMethod: "Wallet Paid",
-                    status: "Complete"
-                }
+            const orderData = {
+                orderKey: orderRef.key,
+                serialNumber: serialNumber,
+                clientOrderId: serialNumber,
+                orderId: formattedOrderId,
+                date: now.toLocaleDateString(),
+                time: now.toLocaleTimeString(),
+                timestamp: Date.now(),
+                authEmail: currentUser.email,
+                name: currentUser.displayName || "User",
+                userId: currentUser.uid,
+                product: finalProductTitle,
+                quantity: selectedQuantity,
+                amountDue: String(totalPrice),
+                email: emailValue,
+                voucherCode: finalVoucherCodeText,
+                couponCode: finalVoucherCodeText,
+                transactionId: transactionId,
+                paymentMethod: "Wallet Paid",
+                status: "Complete"
             };
 
-            entriesToUse.forEach(item => {
-                updates[`Glory-coupon/${selectedStockKey}/${item.key}`] = null;
+            await update(ref(db), {
+                [`orders/${orderRef.key}`]: orderData
             });
-
-            await update(ref(db), updates);
 
             await sendVoucherOrderEmail({
                 orderKey: orderRef.key,
+                orderId: formattedOrderId,
                 toEmail: emailValue,
                 customerName: currentUser.displayName || "User",
                 productName: finalProductTitle,
@@ -1168,8 +1280,11 @@
                 paymentMethod: "Wallet Paid"
             });
 
-            closePaymentModal();
+            isSubmitting = false;
+            document.getElementById('qrModal').classList.remove('show');
+            setSubmitBtnProcessing(false);
 
+            document.getElementById('receipt-order-id').innerText = formattedOrderId;
             document.getElementById('delivered-voucher-pin').innerText = finalVoucherCodeText;
             document.getElementById('receipt-item').innerText = selectedItemName;
             document.getElementById('receipt-qty').innerText = selectedQuantity;
@@ -1178,9 +1293,22 @@
 
         } catch (error) {
             console.error("Purchase error:", error);
+            if (reservedEntries.length > 0) {
+                const restoreMap = {};
+                reservedEntries.forEach((item) => {
+                    restoreMap[`Glory-coupon/${selectedStockKey}/${item.key}`] = item.value;
+                });
+                await update(ref(db), restoreMap).catch(() => {});
+            }
+            if (deducted) {
+                try {
+                    await runTransaction(balanceRef, (currentBal) => toCleanNumber(currentBal) + totalPrice);
+                } catch (refundErr) {
+                    console.error("Balance refund failed:", refundErr);
+                }
+            }
+            setSubmitBtnProcessing(false);
             showCustomAlert("Transaction Failed", error.message);
-            submitBtn.disabled = false;
-            submitBtn.innerText = "Pay from Balance";
         }
     };
 
