@@ -157,6 +157,7 @@
         .total-row { margin-top: 12px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; }
         .total-price { font-size: 20px; font-weight: 700; color: #ffb300; }
         .action-btn { display: flex; justify-content: center; align-items: center; gap: 8px; border: none; cursor: pointer; font-weight: 700; color: #ffffff; background-color: #ffb300; transition: background 0.2s; width: 100%; height: 48px; font-size: 15px; border-radius: 25px; margin: 0 auto; }
+        .action-btn:disabled { opacity: 0.7; cursor: not-allowed; }
         .action-btn.login-needed { background-color: #dc2626; }
 
         /* Description, Rules, Support Center & Copyright Styling */
@@ -338,7 +339,7 @@
         <div id="login-container" onclick="goToLogin()">
             <svg class="login-svg" viewBox="0 0 24 24" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
         </div>
-        <img id="profile-pic" onclick="toggleProfile()">
+        <img id="profile-pic" onclick="toggleProfile()" alt="User Profile">
         <div id="profile-dropdown">
             <div id="display-name" class="user-name"></div>
             <div id="display-email" class="user-email"></div>
@@ -695,7 +696,8 @@
 </script>
 
 <script>
-    const FF_INFO_API_URL = "https://ff-info-api-3c91.onrender.com/info?uid=";
+    const VERTEX_PLAYER_CHECK_URL = "https://gaule-store.onrender.com/api/vertex/player-check";
+    const PLAYER_CHECK_PRODUCT_ID = 130;
 
     function goToLogin() {
         window.location.href = "https://roshantamang2.com.np/login";
@@ -890,14 +892,10 @@
         }, 400);
     }
 
-    function isValidUidLength(uidValue) {
-        return uidValue.length >= 8;
-    }
-
     window.checkPlayerUID = async function() {
         const uidValue = gameUidInput.value.trim();
-        if (!isValidUidLength(uidValue)) {
-            triggerUidError("Please enter your Game UID!");
+        if (!uidValue) {
+            triggerUidError("Please enter your Game UID first!");
             return;
         }
 
@@ -905,12 +903,20 @@
         checkTriggerBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Checking...`;
 
         try {
-            const response = await fetch(`${FF_INFO_API_URL}${encodeURIComponent(uidValue)}`, {
-                method: 'GET'
+            const response = await fetch(VERTEX_PLAYER_CHECK_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    product_id: PLAYER_CHECK_PRODUCT_ID,
+                    player_id: uidValue
+                })
             });
 
-            const data = await response.json();
-            const playerName = (response.ok && data && data.success !== false) ? extractPlayerName(data) : null;
+            const res = await response.json();
+            const payload = res.data || res;
+            const playerName = (response.ok && res.ok !== false && payload.ok !== false)
+                ? extractPlayerName(payload)
+                : null;
 
             if (response.ok && playerName) {
                 verifiedPlayerName = playerName;
@@ -921,16 +927,19 @@
                 gameUidInput.classList.remove('error-border');
                 uidError.style.display = "none";
             } else {
-                triggerUidError(data?.error || "Invalid UID or server error. Please try again.");
+                const errMsg = payload?.message || res?.error?.message || res?.message || "Invalid UID or server error. Please try again.";
+                triggerUidError(errMsg);
                 playerInfoBox.style.display = 'none';
                 checkTriggerBtn.style.display = 'flex';
                 verifiedPlayerName = "";
+                currentCheckedUid = "";
             }
         } catch (err) {
             triggerUidError("Failed to verify UID! Please try again.");
             playerInfoBox.style.display = 'none';
             checkTriggerBtn.style.display = 'flex';
             verifiedPlayerName = "";
+            currentCheckedUid = "";
         } finally {
             checkTriggerBtn.disabled = false;
             checkTriggerBtn.innerHTML = `<i class="fa-solid fa-magnifying-glass"></i> Check`;
@@ -945,7 +954,7 @@
 
         let isFormValid = true;
 
-        if (!selectedItemName) {
+        if (!selectedItemName || !selectedItemPrice) {
             diamondsWrapper.classList.add('error-border');
             packError.style.display = "flex";
             diamondsWrapper.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -953,7 +962,7 @@
         }
 
         const uidValue = gameUidInput.value.trim();
-        if (!isValidUidLength(uidValue)) {
+        if (uidValue === "") {
             triggerUidError("Please enter your Game UID!");
             if (isFormValid) gameUidInput.focus();
             isFormValid = false;
@@ -980,8 +989,8 @@
         const uidValue = gameUidInput.value.trim();
         const itemPriceNum = Number(selectedItemPrice);
 
-        if (!selectedItemName || Number.isNaN(itemPriceNum) || itemPriceNum <= 0) {
-            alert("Invalid package or price selected. Please re-select a pack.");
+        if (!selectedItemName || Number.isNaN(itemPriceNum) || itemPriceNum <= 0 || !uidValue) {
+            alert("Invalid package or UID selected. Please check your inputs.");
             return;
         }
 
@@ -992,17 +1001,14 @@
         }
 
         confirmPayBtn.disabled = true;
-        confirmPayBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Saving Order...`;
+        confirmPayBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Processing Order...`;
 
-        const randomString = Math.random().toString(36).substring(2, 8).toUpperCase();
-        const userOrderId = 'RG-' + randomString + Date.now().toString().slice(-4);
-        const orderRef = push(ref(db, 'orders'));
-        const orderKey = orderRef.key;
+        const balanceRef = ref(db, `users/${currentUser.uid}/balance`);
+        let balanceDeducted = false;
 
         try {
-            const balanceRef = ref(db, `users/${currentUser.uid}/balance`);
             const txResult = await runTransaction(balanceRef, (currentBal) => {
-                const numericBal = Number(currentBal);
+                const numericBal = Number(currentBal || 0);
                 if (Number.isNaN(numericBal) || numericBal < itemPriceNum) {
                     return;
                 }
@@ -1014,10 +1020,23 @@
                 openInsufficientModal(currentWalletBalance, itemPriceNum);
                 return;
             }
+            balanceDeducted = true;
+
+            const counterRef = ref(db, 'orderCounter');
+            const counterTx = await runTransaction(counterRef, (currentCounter) => {
+                return (Number(currentCounter) || 0) + 1;
+            });
+            const serialNumber = counterTx.snapshot.val();
 
             const now = new Date();
+            const orderRef = push(ref(db, 'orders'));
+            const playerDisplay = (uidValue === currentCheckedUid && verifiedPlayerName)
+                ? verifiedPlayerName
+                : "Unverified";
+
             await set(orderRef, {
-                orderKey: orderKey,
+                orderKey: orderRef.key,
+                serialNumber: serialNumber,
                 date: now.toLocaleDateString(),
                 time: now.toLocaleTimeString(),
                 timestamp: Date.now(),
@@ -1027,18 +1046,25 @@
                 product: selectedItemName,
                 amountDue: itemPriceNum,
                 uid: uidValue,
-                player_name: verifiedPlayerName || "Unknown",
-                clientOrderId: userOrderId,
+                player_name: playerDisplay,
+                clientOrderId: serialNumber,
                 status: "pending"
             });
 
             closeCheckoutModal();
             document.getElementById('receipt-uid').innerText = uidValue;
             document.getElementById('receipt-item').innerText = selectedItemName;
-            document.getElementById('receipt-orderid').innerText = userOrderId;
+            document.getElementById('receipt-orderid').innerText = '#' + serialNumber;
             document.getElementById('receipt-status').innerText = "pending";
             document.getElementById('successModal').classList.add('show');
         } catch (err) {
+            if (balanceDeducted) {
+                try {
+                    await runTransaction(balanceRef, (currentBal) => {
+                        return (Number(currentBal) || 0) + itemPriceNum;
+                    });
+                } catch (_) {}
+            }
             alert("Error placing order: " + err.message);
         } finally {
             confirmPayBtn.disabled = false;
@@ -1055,20 +1081,21 @@
         element.classList.add('selected');
 
         selectedItemName = name;
-        selectedItemPrice = price;
+        selectedItemPrice = Number(price);
 
         document.getElementById('summary-item').innerText = name;
-        document.getElementById('summary-total').innerText = 'Rs ' + formatNum(price);
+        document.getElementById('summary-total').innerText = 'Rs ' + formatNum(selectedItemPrice);
     };
 
     window.validateUIDLive = function() {
-        const val = gameUidInput.value.trim();
-        if (isValidUidLength(val)) {
+        const currentInput = gameUidInput.value.trim();
+        if (currentInput !== "") {
             gameUidInput.classList.remove('error-border');
             uidError.style.display = "none";
         }
-        if (val !== currentCheckedUid) {
+        if (currentInput !== currentCheckedUid) {
             verifiedPlayerName = "";
+            currentCheckedUid = "";
             playerInfoBox.style.display = 'none';
             checkTriggerBtn.style.display = 'flex';
         }
