@@ -903,6 +903,8 @@
 
         const balanceRef = ref(db, `users/${currentUser.uid}/balance`);
         let balanceDeducted = false;
+        let beforeBalance = 0;
+        let afterBalance = 0;
 
         try {
             const txResult = await runTransaction(balanceRef, (currentBal) => {
@@ -910,7 +912,9 @@
                 if (numericBal < itemPriceNum) {
                     return; // Abort transaction if insufficient balance
                 }
-                return numericBal - itemPriceNum;
+                beforeBalance = numericBal;
+                afterBalance = numericBal - itemPriceNum;
+                return afterBalance;
             });
 
             if (!txResult.committed) {
@@ -943,6 +947,8 @@
                 userId: currentUser.uid,
                 product: selectedItemName,
                 amountDue: itemPriceNum,
+                beforeBalance: beforeBalance,
+                afterBalance: afterBalance,
                 uid: uidValue,
                 player_name: playerDisplay,
                 clientOrderId: serialNumber,
