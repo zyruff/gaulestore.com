@@ -165,7 +165,7 @@
         .alert-icon-wrap { width: 72px; height: 72px; background: #fef2f2; border: 1px solid #fca5a5; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px auto; }
         .alert-icon-wrap i { color: #dc2626; font-size: 28px; }
         .alert-title { font-size: 22px; font-weight: 700; color: #1a202c; margin-bottom: 8px; }
-        .alert-msg { font-size: 14px; color: #4a5568; line-height: 1.5; margin-bottom: 18px; }
+        .alert-msg { font-size: 14px; color: #4a5568; line-height: 1.5; margin-bottom: 18px; word-break: break-word; }
         .insufficient-summary-box {
             background-color: #f8fafc;
             border: 1px solid #e2e8f0;
@@ -635,15 +635,23 @@
             </div>
             <div class="receipt-row">
                 <span>Payment Method:</span>
-                <span style="font-weight: bold; color: #2563eb;">Wallet Paid</span>
+                <span style="font-weight: bold; color: #2563eb;">Wallet Debit</span>
             </div>
             <div class="receipt-row">
                 <span>Item:</span>
                 <span id="receipt-item">-</span>
             </div>
             <div class="receipt-row">
-                <span>Price:</span>
-                <span id="receipt-price" style="color: #2ed573;">-</span>
+                <span>Debited Amount:</span>
+                <span id="receipt-price" style="color: #dc2626; font-weight: 700;">-</span>
+            </div>
+            <div class="receipt-row">
+                <span>Balance Before:</span>
+                <span id="receipt-before-bal">-</span>
+            </div>
+            <div class="receipt-row">
+                <span>Remaining Balance:</span>
+                <span id="receipt-after-bal" style="color: #2563eb; font-weight: 700;">-</span>
             </div>
             <div class="receipt-row">
                 <span>Status:</span>
@@ -747,7 +755,7 @@
                     gameName: "UniPin Voucher",
                     productName: productName,
                     amount: toCleanNumber(amount),
-                    paymentMethod: "Wallet Instant Pay",
+                    paymentMethod: "Wallet Debit",
                     voucherCode: String(voucherCode || "")
                 })
             });
@@ -944,6 +952,37 @@
         document.getElementById('qrModal').classList.remove('show');
     };
 
+    async function recordWalletDebit({
+        uid,
+        email,
+        amount,
+        beforeBalance,
+        afterBalance,
+        reason,
+        orderId,
+        serialNumber
+    }) {
+        const txRef = push(ref(db, 'walletTransactions'));
+        const now = new Date();
+        await set(txRef, {
+            txKey: txRef.key,
+            userId: uid,
+            uid: uid,
+            email: email || "",
+            type: "debit",
+            amount: toCleanNumber(amount),
+            beforeBalance: toCleanNumber(beforeBalance),
+            afterBalance: toCleanNumber(afterBalance),
+            reason: reason,
+            orderId: orderId || "",
+            serialNumber: serialNumber || 0,
+            date: now.toLocaleDateString(),
+            time: now.toLocaleTimeString(),
+            timestamp: Date.now()
+        });
+        return txRef.key;
+    }
+
     window.submitPayment = async function() {
         const emailValue = gameUidInput.value.trim();
         const price = toCleanNumber(selectedItemPrice);
@@ -981,9 +1020,24 @@
         let claimedPinValue = null;
         let finalVoucherCode = null;
         let voucherClaimed = false;
+        let balanceDebited = false;
         const startingBalanceSnapshot = userCurrentBalance;
+        let beforeDebitBalance = startingBalanceSnapshot;
+        let afterDebitBalance = startingBalanceSnapshot;
 
-        async function restoreVoucherIfNeeded() {
+        async function restoreVoucherAndBalanceIfNeeded() {
+            if (balanceDebited) {
+                try {
+                    await runTransaction(balanceRef, (currentBal) => {
+                        return toCleanNumber(currentBal) + price;
+                    });
+                    balanceDebited = false;
+                    await fetchUserBalance(currentUser.uid);
+                } catch (balRestoreErr) {
+                    console.error("Balance restore failed:", balRestoreErr);
+                }
+            }
+
             if (voucherClaimed && claimedPinKey !== null) {
                 try {
                     await set(
@@ -998,25 +1052,11 @@
         }
 
         try {
-            // 1. Atomically claim and remove one voucher from stock
-            const voucherTx = await runTransaction(voucherCategoryRef, (currentVouchers) => {
-                if (!currentVouchers || typeof currentVouchers !== "object") {
-                    return;
-                }
-                const keys = Object.keys(currentVouchers);
-                if (keys.length === 0) {
-                    return;
-                }
-                const firstKey = keys[0];
-                claimedPinKey = firstKey;
-                claimedPinValue = currentVouchers[firstKey];
+            // 1. Read available voucher keys and atomically claim one at $voucherId level
+            const categorySnap = await get(voucherCategoryRef);
+            const allVouchers = categorySnap.val();
 
-                const updated = { ...currentVouchers };
-                delete updated[firstKey];
-                return updated;
-            });
-
-            if (!voucherTx.committed || claimedPinKey === null) {
+            if (!allVouchers || typeof allVouchers !== "object") {
                 closePaymentModal();
                 showCustomAlert("Out of Stock", "Sorry! Selected UniPin vouchers just ran out of stock.");
                 submitBtn.disabled = false;
@@ -1024,12 +1064,40 @@
                 return;
             }
 
-            voucherClaimed = true;
+            const voucherKeys = Object.keys(allVouchers);
+            for (const key of voucherKeys) {
+                const singleVoucherRef = ref(db, `unipin-voucher/${selectedStockKey}/${key}`);
+                let tempValue = null;
+
+                const singleTx = await runTransaction(singleVoucherRef, (currentVal) => {
+                    if (currentVal === null || currentVal === undefined) {
+                        return;
+                    }
+                    tempValue = currentVal;
+                    return null;
+                });
+
+                if (singleTx.committed && tempValue !== null) {
+                    claimedPinKey = key;
+                    claimedPinValue = tempValue;
+                    voucherClaimed = true;
+                    break;
+                }
+            }
+
+            if (!voucherClaimed || claimedPinKey === null) {
+                closePaymentModal();
+                showCustomAlert("Out of Stock", "Sorry! Selected UniPin vouchers just ran out of stock.");
+                submitBtn.disabled = false;
+                submitBtn.innerText = "Pay from Balance";
+                return;
+            }
+
             finalVoucherCode = (claimedPinValue !== null && claimedPinValue !== undefined && String(claimedPinValue) !== "")
                 ? String(claimedPinValue)
                 : String(claimedPinKey);
 
-            // 2. Atomically deduct wallet balance before saving order
+            // 2. Atomically debit wallet balance before saving order
             let observedBal = null;
             const balanceTx = await runTransaction(balanceRef, (currentBal) => {
                 const numericBal = (currentBal === null || currentBal === undefined)
@@ -1044,13 +1112,7 @@
             });
 
             if (!balanceTx.committed) {
-                console.warn("Balance transaction not committed:", {
-                    observedBal,
-                    startingBalanceSnapshot,
-                    price,
-                    snapshotVal: balanceTx.snapshot ? balanceTx.snapshot.val() : null
-                });
-                await restoreVoucherIfNeeded();
+                await restoreVoucherAndBalanceIfNeeded();
                 await fetchUserBalance(currentUser.uid);
                 closePaymentModal();
 
@@ -1067,8 +1129,8 @@
                     );
                 } else {
                     showCustomAlert(
-                        "Wallet Deduction Failed",
-                        "Could not deduct balance from wallet. Please try again in a moment."
+                        "Wallet Debit Failed",
+                        "Could not debit balance from wallet. Please try again in a moment."
                     );
                 }
                 submitBtn.disabled = false;
@@ -1076,7 +1138,10 @@
                 return;
             }
 
-            userCurrentBalance = toCleanNumber(balanceTx.snapshot.val());
+            balanceDebited = true;
+            afterDebitBalance = toCleanNumber(balanceTx.snapshot.val());
+            beforeDebitBalance = afterDebitBalance + price;
+            userCurrentBalance = afterDebitBalance;
             document.getElementById("header-user-balance").innerText = formatNum(userCurrentBalance);
 
             // 3. Increment orderCounter and save complete order record
@@ -1101,19 +1166,36 @@
                 userId: currentUser.uid,
                 product: selectedItemName,
                 amountDue: price,
+                debitedAmount: price,
+                beforeBalance: beforeDebitBalance,
+                afterBalance: afterDebitBalance,
                 email: emailValue,
                 voucherCode: finalVoucherCode,
-                transactionId: "Wallet Paid",
-                paymentMethod: "Wallet Paid",
+                transactionId: "Wallet Debit",
+                paymentMethod: "Wallet Debit",
                 status: "Complete"
             });
 
-            // 4. Order complete bhayepachi success modal turuntai dekhaune, ani email background ma pathaune
+            // 4. Record debit entry in walletTransactions ledger
+            await recordWalletDebit({
+                uid: currentUser.uid,
+                email: currentUser.email || "",
+                amount: price,
+                beforeBalance: beforeDebitBalance,
+                afterBalance: afterDebitBalance,
+                reason: `UniPin Voucher - ${selectedItemName}`,
+                orderId: orderRef.key,
+                serialNumber: serialNumber
+            });
+
+            // 5. Show success modal immediately and send email in background
             closePaymentModal();
             document.getElementById('delivered-voucher-pin').innerText = finalVoucherCode;
             document.getElementById('receipt-orderid').innerText = '#' + serialNumber;
             document.getElementById('receipt-item').innerText = selectedItemName;
-            document.getElementById('receipt-price').innerText = 'Rs ' + selectedItemPrice;
+            document.getElementById('receipt-price').innerText = '-Rs ' + formatNum(price);
+            document.getElementById('receipt-before-bal').innerText = 'Rs ' + formatNum(beforeDebitBalance);
+            document.getElementById('receipt-after-bal').innerText = 'Rs ' + formatNum(afterDebitBalance);
             document.getElementById('successModal').classList.add('show');
 
             const recipientEmail = emailValue.includes("@") ? emailValue : (currentUser.email || "");
@@ -1128,11 +1210,12 @@
 
         } catch (error) {
             console.error("Purchase error:", error);
-            await restoreVoucherIfNeeded();
+            await restoreVoucherAndBalanceIfNeeded();
+            closePaymentModal();
 
             showCustomAlert(
                 "Transaction Failed",
-                "An error occurred while completing your order. Your voucher stock has been restored."
+                `Error: ${error.code || "FAILED"} - ${error.message || "An error occurred while completing your order."}`
             );
             submitBtn.disabled = false;
             submitBtn.innerText = "Pay from Balance";
