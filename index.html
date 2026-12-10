@@ -1855,7 +1855,7 @@
                     badgeClass = 'status-pending';
                     badgeIcon = 'fa-clock';
                     badgeLabel = 'Processing';
-                } else if (stat === 'cancelled') {
+                } else if (stat === 'cancelled' || stat === 'failed') {
                     badgeClass = 'status-rejected';
                     badgeIcon = 'fa-ban';
                     badgeLabel = 'Cancelled';
@@ -2200,6 +2200,7 @@
 </script>
 </body>
 </html>
+
 
 
 
