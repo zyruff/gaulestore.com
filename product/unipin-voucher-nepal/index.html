@@ -642,16 +642,8 @@
                 <span id="receipt-item">-</span>
             </div>
             <div class="receipt-row">
-                <span>Debited Amount:</span>
-                <span id="receipt-price" style="color: #dc2626; font-weight: 700;">-</span>
-            </div>
-            <div class="receipt-row">
-                <span>Balance Before:</span>
-                <span id="receipt-before-bal">-</span>
-            </div>
-            <div class="receipt-row">
-                <span>Remaining Balance:</span>
-                <span id="receipt-after-bal" style="color: #2563eb; font-weight: 700;">-</span>
+                <span>Price:</span>
+                <span id="receipt-price" style="color: #2ed573;">-</span>
             </div>
             <div class="receipt-row">
                 <span>Status:</span>
@@ -1193,9 +1185,7 @@
             document.getElementById('delivered-voucher-pin').innerText = finalVoucherCode;
             document.getElementById('receipt-orderid').innerText = '#' + serialNumber;
             document.getElementById('receipt-item').innerText = selectedItemName;
-            document.getElementById('receipt-price').innerText = '-Rs ' + formatNum(price);
-            document.getElementById('receipt-before-bal').innerText = 'Rs ' + formatNum(beforeDebitBalance);
-            document.getElementById('receipt-after-bal').innerText = 'Rs ' + formatNum(afterDebitBalance);
+            document.getElementById('receipt-price').innerText = 'Rs ' + selectedItemPrice;
             document.getElementById('successModal').classList.add('show');
 
             const recipientEmail = emailValue.includes("@") ? emailValue : (currentUser.email || "");
