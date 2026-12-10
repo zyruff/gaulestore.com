@@ -832,8 +832,17 @@
     const checkTriggerBtn = document.getElementById('check-trigger-btn');
     const playerInfoBox = document.getElementById('player-info-box');
 
+    function toCleanNumber(val) {
+        if (typeof val === "number") {
+            return Number.isFinite(val) ? val : 0;
+        }
+        const cleaned = String(val ?? "").replace(/,/g, "").trim();
+        const num = Number(cleaned);
+        return Number.isFinite(num) ? num : 0;
+    }
+
     function formatNum(amount) {
-        const num = Number(amount) || 0;
+        const num = toCleanNumber(amount);
         return num.toLocaleString('en-US');
     }
 
@@ -841,6 +850,37 @@
         document.getElementById('insufficient-available-balance').innerText = 'Rs. ' + formatNum(availableBal);
         document.getElementById('insufficient-required-amount').innerText = formatNum(requiredAmt);
         document.getElementById('insufficientModal').classList.add('show');
+    }
+
+    async function recordWalletDebit({
+        uid,
+        email,
+        amount,
+        beforeBalance,
+        afterBalance,
+        reason,
+        orderId,
+        serialNumber
+    }) {
+        const txRef = push(ref(db, 'walletTransactions'));
+        const now = new Date();
+        await set(txRef, {
+            txKey: txRef.key,
+            userId: uid,
+            uid: uid,
+            email: email || "",
+            type: "debit",
+            amount: toCleanNumber(amount),
+            beforeBalance: toCleanNumber(beforeBalance),
+            afterBalance: toCleanNumber(afterBalance),
+            reason: reason,
+            orderId: orderId || "",
+            serialNumber: serialNumber || 0,
+            date: now.toLocaleDateString(),
+            time: now.toLocaleTimeString(),
+            timestamp: Date.now()
+        });
+        return txRef.key;
     }
 
     onAuthStateChanged(auth, (user) => {
@@ -860,7 +900,7 @@
             const userBalanceRef = ref(db, `users/${user.uid}/balance`);
             onValue(userBalanceRef, (snapshot) => {
                 const balance = snapshot.val();
-                currentWalletBalance = balance !== null ? Number(balance) : 0;
+                currentWalletBalance = balance !== null ? toCleanNumber(balance) : 0;
                 document.getElementById('header-user-balance').innerText = currentWalletBalance;
                 document.getElementById('modal-user-balance').innerText = currentWalletBalance;
             });
@@ -996,7 +1036,7 @@
 
         if (!isFormValid) return;
 
-        const itemPriceNum = Number(selectedItemPrice);
+        const itemPriceNum = toCleanNumber(selectedItemPrice);
         if (currentWalletBalance < itemPriceNum) {
             openInsufficientModal(currentWalletBalance, itemPriceNum);
             return;
@@ -1013,9 +1053,9 @@
         if (!currentUser) return;
 
         const uidValue = gameUidInput.value.trim();
-        const itemPriceNum = Number(selectedItemPrice);
+        const itemPriceNum = toCleanNumber(selectedItemPrice);
 
-        if (!selectedItemName || !selectedPackageId || Number.isNaN(itemPriceNum) || itemPriceNum <= 0) {
+        if (!selectedItemName || !selectedPackageId || itemPriceNum <= 0) {
             alert("Invalid package or price selected. Please re-select a pack.");
             return;
         }
@@ -1032,27 +1072,42 @@
         const orderRef = push(ref(db, 'orders'));
         const orderKey = orderRef.key;
         const balanceRef = ref(db, `users/${currentUser.uid}/balance`);
+        const startingBalanceSnapshot = currentWalletBalance;
+        let observedBal = null;
 
         try {
             const txResult = await runTransaction(balanceRef, (currentBal) => {
-                const numericBal = Number(currentBal);
-                if (Number.isNaN(numericBal) || numericBal < itemPriceNum) {
+                const numericBal = (currentBal === null || currentBal === undefined)
+                    ? startingBalanceSnapshot
+                    : toCleanNumber(currentBal);
+                observedBal = numericBal;
+                if (numericBal < itemPriceNum) {
                     return;
                 }
                 return numericBal - itemPriceNum;
             });
 
             if (!txResult.committed) {
+                const snapVal = txResult.snapshot ? txResult.snapshot.val() : null;
+                const latestBal = snapVal !== null && snapVal !== undefined
+                    ? toCleanNumber(snapVal)
+                    : (observedBal !== null ? observedBal : currentWalletBalance);
                 closeCheckoutModal();
-                openInsufficientModal(currentWalletBalance, itemPriceNum);
+                openInsufficientModal(latestBal, itemPriceNum);
                 return;
             }
 
+            const afterDebitBalance = toCleanNumber(txResult.snapshot.val());
+            const beforeDebitBalance = afterDebitBalance + itemPriceNum;
+            currentWalletBalance = afterDebitBalance;
+            document.getElementById('header-user-balance').innerText = afterDebitBalance;
+            document.getElementById('modal-user-balance').innerText = afterDebitBalance;
+
             const counterRef = ref(db, 'orderCounter');
             const counterTx = await runTransaction(counterRef, (currentCounter) => {
-                return (Number(currentCounter) || 0) + 1;
+                return toCleanNumber(currentCounter) + 1;
             });
-            const serialNumber = counterTx.snapshot.val();
+            const serialNumber = toCleanNumber(counterTx.snapshot.val()) || 1;
             const vertexClientRef = String(serialNumber);
 
             const response = await fetch(`${BACKEND_URL}/api/vertex/order`, {
@@ -1081,8 +1136,11 @@
 
             if (!orderSuccess) {
                 await runTransaction(balanceRef, (currentBal) => {
-                    return (Number(currentBal) || 0) + itemPriceNum;
+                    return toCleanNumber(currentBal) + itemPriceNum;
                 });
+                currentWalletBalance = beforeDebitBalance;
+                document.getElementById('header-user-balance').innerText = beforeDebitBalance;
+                document.getElementById('modal-user-balance').innerText = beforeDebitBalance;
                 const errMessage = orderData?.error_message || orderData?.message || result?.error?.message || result?.message || JSON.stringify(result);
                 alert("Order Failed: " + errMessage);
                 return;
@@ -1100,11 +1158,26 @@
                 userId: currentUser.uid,
                 product: `Level Up Pass - ${selectedItemName}`,
                 amountDue: itemPriceNum,
+                debitedAmount: itemPriceNum,
+                beforeBalance: beforeDebitBalance,
+                afterBalance: afterDebitBalance,
                 uid: uidValue,
                 player_name: verifiedPlayerName || "Unknown",
                 clientOrderId: serialNumber,
                 apiOrderId: String(apiOrderId),
+                paymentMethod: "Wallet Balance",
                 status: orderData.status || "pending"
+            });
+
+            await recordWalletDebit({
+                uid: currentUser.uid,
+                email: currentUser.email || "",
+                amount: itemPriceNum,
+                beforeBalance: beforeDebitBalance,
+                afterBalance: afterDebitBalance,
+                reason: `Level Up Pass (${uidValue}) - ${selectedItemName}`,
+                orderId: orderKey,
+                serialNumber: serialNumber
             });
 
             closeCheckoutModal();
@@ -1116,8 +1189,11 @@
         } catch (err) {
             try {
                 await runTransaction(balanceRef, (currentBal) => {
-                    return (Number(currentBal) || 0) + itemPriceNum;
+                    return toCleanNumber(currentBal) + itemPriceNum;
                 });
+                currentWalletBalance = beforeDebitBalance;
+                document.getElementById('header-user-balance').innerText = beforeDebitBalance;
+                document.getElementById('modal-user-balance').innerText = beforeDebitBalance;
             } catch (_) {}
             alert("Error placing order: " + err.message);
         } finally {
