@@ -223,6 +223,7 @@
 
         .checkout-details-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; font-size: 13px; margin-bottom: 20px; }
         .checkout-row { display: flex; justify-content: space-between; margin-bottom: 6px; }
+        .checkout-row:last-child { margin-bottom: 0; }
         .checkout-row span:first-child { color: #718096; }
         .checkout-row span:last-child { color: #1a202c; font-weight: 600; }
 
@@ -270,6 +271,7 @@
         .success-msg { font-size: 14px; color: #4a5568; line-height: 1.5; margin-bottom: 18px; }
         .success-receipt-info { background-color: #f7fafc; border: 1px dashed #cbd5e0; border-radius: 8px; padding: 12px; text-align: left; font-size: 13px; margin-bottom: 20px; }
         .receipt-row { display: flex; justify-content: space-between; margin-bottom: 6px; }
+        .receipt-row:last-child { margin-bottom: 0; }
         .receipt-row span:first-child { color: #718096; }
         .receipt-row span:last-child { color: #2d3748; font-weight: 600; }
         .success-close-btn { background-color: #1a202c; color: #ffffff; border: none; width: 100%; padding: 12px; font-weight: 600; border-radius: 8px; cursor: pointer; }
@@ -824,6 +826,8 @@
 
         const balanceRef = ref(db, `users/${currentUser.uid}/balance`);
         let balanceDeducted = false;
+        let beforeBalance = 0;
+        let afterBalance = 0;
 
         try {
             const txResult = await runTransaction(balanceRef, (currentBal) => {
@@ -831,7 +835,9 @@
                 if (Number.isNaN(numericBal) || numericBal < itemPriceNum) {
                     return;
                 }
-                return numericBal - itemPriceNum;
+                beforeBalance = numericBal;
+                afterBalance = numericBal - itemPriceNum;
+                return afterBalance;
             });
 
             if (!txResult.committed) {
@@ -860,8 +866,11 @@
                 email: currentUser.email || "",
                 name: currentUser.displayName || "User",
                 userId: currentUser.uid,
+                game: "Roblox",
                 product: selectedItemName,
                 amountDue: itemPriceNum,
+                beforeBalance: beforeBalance,
+                afterBalance: afterBalance,
                 username: uidValue,
                 clientOrderId: serialNumber,
                 status: "pending"
