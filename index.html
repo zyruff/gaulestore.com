@@ -497,9 +497,22 @@
             flex-shrink: 0;
         }
         .status-done { background: #dcfce7; color: #15803d; }
-        .status-pending { background: #fef3c7; color: #b45309; }
+        .status-pending { background: #dbeafe; color: #1d4ed8; }
         .status-rejected { background: #fee2e2; color: #b91c1c; }
         .status-refunded { background: #f1f5f9; color: #475569; }
+        .ro-spinner {
+            width: 11px;
+            height: 11px;
+            border: 2px solid rgba(29, 78, 216, 0.25);
+            border-top-color: #2563eb;
+            border-radius: 50%;
+            display: inline-block;
+            flex-shrink: 0;
+            animation: spinRing 0.75s linear infinite;
+        }
+        @keyframes spinRing {
+            to { transform: rotate(360deg); }
+        }
 
         /* Top Spend Leaderboard Styles */
         .leaderboard-wrapper {
@@ -1274,7 +1287,8 @@
 
     <div class="service-container">
         <div class="service-item">
-            <a href="https://roshantamang2.com.np/product/roblox-top-up-nepal" class="service-card">
+            <a href="https://roshantamang2.com.np/product/roblox-top-up-nepal" class="service-card" style="border: 2px solid #2563EB;">
+                <div class="badge-tag"><i class="fa-solid fa-bolt" style="font-size: 7px;"></i>INSTANT</div>
                 <img src="https://roshantamang2.com.np/product/roblox-top-up-nepal/roblox.png" alt="Roblox">
             </a>
             <div class="service-label">ROBLOX</div>
@@ -1844,28 +1858,28 @@
                 const stat = (o.status || '').toLowerCase();
 
                 let badgeClass = 'status-pending';
-                let badgeIcon = 'fa-clock';
+                let badgeIcon = '<span class="ro-spinner" aria-hidden="true"></span>';
                 let badgeLabel = 'Processing';
 
                 if (stat === 'complete') {
                     badgeClass = 'status-done';
-                    badgeIcon = 'fa-circle-check';
+                    badgeIcon = '<i class="fa-solid fa-circle-check"></i>';
                     badgeLabel = 'Success';
                 } else if (stat === 'pending' || stat === '') {
                     badgeClass = 'status-pending';
-                    badgeIcon = 'fa-clock';
+                    badgeIcon = '<span class="ro-spinner" aria-hidden="true"></span>';
                     badgeLabel = 'Processing';
                 } else if (stat === 'cancelled' || stat === 'failed') {
                     badgeClass = 'status-rejected';
-                    badgeIcon = 'fa-ban';
+                    badgeIcon = '<i class="fa-solid fa-ban"></i>';
                     badgeLabel = 'Cancelled';
                 } else if (stat === 'rejected') {
                     badgeClass = 'status-rejected';
-                    badgeIcon = 'fa-circle-xmark';
+                    badgeIcon = '<i class="fa-solid fa-circle-xmark"></i>';
                     badgeLabel = 'Rejected';
                 } else if (stat === 'refunded') {
                     badgeClass = 'status-refunded';
-                    badgeIcon = 'fa-rotate-left';
+                    badgeIcon = '<i class="fa-solid fa-rotate-left"></i>';
                     badgeLabel = 'Refunded';
                 }
 
@@ -1889,7 +1903,7 @@
                             </div>
                         </div>
                         <div class="ro-status-badge ${badgeClass}">
-                            <i class="fa-solid ${badgeIcon}"></i> ${badgeLabel}
+                            ${badgeIcon} ${badgeLabel}
                         </div>
                     </div>
                 `;
@@ -2200,6 +2214,8 @@
 </script>
 </body>
 </html>
+
+
 
 
 
