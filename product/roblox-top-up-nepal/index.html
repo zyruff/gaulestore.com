@@ -683,7 +683,7 @@
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getDatabase, ref, push, set, update, onValue, runTransaction, get } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import { getDatabase, ref, push, set, update, onValue, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCFUQu06EvmJCtplZ8dRqVhHnB7I1yQuKw",
@@ -709,6 +709,7 @@
     let selectedVariationId = null;
     let selectedProductId = VERTEX_PRODUCT_ID;
     let currentWalletBalance = 0;
+    let activeOrderUnsubscribe = null;
 
     const mainActionBtn = document.getElementById('main-action-btn');
     const confirmPayBtn = document.getElementById('confirm-pay-btn');
@@ -728,14 +729,46 @@
         document.getElementById('insufficientModal').classList.add('show');
     }
 
-    async function sendOrderEmailIfCompleted(orderRef, finalStatus, payload) {
-        if (finalStatus !== 'complete' || !payload.email) {
+    function updateReceiptStatusUI(status) {
+        const statusEl = document.getElementById('receipt-status');
+        statusEl.innerText = status;
+        if (status === 'complete') {
+            statusEl.style.color = '#16a34a';
+        } else if (status === 'failed') {
+            statusEl.style.color = '#dc2626';
+        } else {
+            statusEl.style.color = '#f6ad55';
+        }
+    }
+
+    async function sendOrderEmailIfCompleted(orderRef, orderData) {
+        const status = String(orderData?.status || '').toLowerCase();
+        const email = String(orderData?.email || '').trim();
+        if (status !== 'complete' || !email) {
             return;
         }
 
-        const snap = await get(orderRef);
-        const orderData = snap.val() || {};
+        // Atomic lock so two listeners/calls cannot send duplicate emails
+        const lockRef = ref(db, `${orderRef.toString().replace(db.ref().toString(), '')}/emailSending`);
+        let lockAcquired = false;
+
         if (orderData.emailSent === true) {
+            return;
+        }
+
+        try {
+            const tx = await runTransaction(ref(db, `orders/${orderData.orderKey}/emailSent`), (current) => {
+                if (current === true || current === 'sending') {
+                    return; // abort
+                }
+                return 'sending';
+            });
+            lockAcquired = tx.committed;
+        } catch (_) {
+            lockAcquired = false;
+        }
+
+        if (!lockAcquired) {
             return;
         }
 
@@ -744,15 +777,16 @@
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
-                    email: payload.email,
-                    customerName: payload.customerName,
-                    username: payload.username,
-                    orderId: payload.orderId,
-                    orderStatus: finalStatus,
-                    gameName: 'Roblox',
-                    productName: payload.productName,
-                    amount: payload.amount,
-                    paymentMethod: 'Wallet Instant Pay'
+                    email: email,
+                    customerName: orderData.name || 'Customer',
+                    username: orderData.username || '',
+                    orderId: orderData.serialNumber,
+                    orderStatus: 'complete',
+                    gameName: orderData.game || 'Roblox',
+                    productName: orderData.product,
+                    amount: orderData.amountDue,
+                    paymentMethod: 'Wallet Instant Pay',
+                    voucherCode: orderData.voucherCode || ''
                 })
             });
 
@@ -771,6 +805,25 @@
                 emailError: emailErr.message || 'Email send failed'
             }).catch(() => {});
         }
+    }
+
+    function watchOrderForAutoEmail(orderRef) {
+        if (typeof activeOrderUnsubscribe === 'function') {
+            activeOrderUnsubscribe();
+            activeOrderUnsubscribe = null;
+        }
+
+        activeOrderUnsubscribe = onValue(orderRef, async (snapshot) => {
+            const data = snapshot.val();
+            if (!data) return;
+
+            const normalizedStatus = String(data.status || 'processing').toLowerCase();
+            updateReceiptStatusUI(normalizedStatus);
+
+            if (normalizedStatus === 'complete' && data.emailSent !== true && data.emailSent !== 'sending') {
+                await sendOrderEmailIfCompleted(orderRef, { ...data, orderKey: snapshot.key });
+            }
+        });
     }
 
     onAuthStateChanged(auth, (user) => {
@@ -910,7 +963,7 @@
             orderRef = push(ref(db, 'orders'));
             const orderKey = orderRef.key;
 
-            await set(orderRef, {
+            const initialOrderData = {
                 orderKey: orderKey,
                 serialNumber: serialNumber,
                 date: now.toLocaleDateString(),
@@ -932,7 +985,10 @@
                 status: "processing",
                 emailSent: false,
                 refunded: false
-            });
+            };
+
+            await set(orderRef, initialOrderData);
+            watchOrderForAutoEmail(orderRef);
 
             const vertexRes = await fetch(`${API_BASE_URL}/api/vertex/order`, {
                 method: 'POST',
@@ -969,22 +1025,19 @@
                 updatedAt: Date.now()
             });
 
-            await sendOrderEmailIfCompleted(orderRef, finalStatus, {
-                email: currentUser.email || '',
-                customerName: currentUser.displayName || 'Customer',
-                username: uidValue,
-                orderId: serialNumber,
-                productName: selectedItemName,
-                amount: itemPriceNum
-            });
+            if (finalStatus === 'complete') {
+                await sendOrderEmailIfCompleted(orderRef, {
+                    ...initialOrderData,
+                    apiOrderId,
+                    status: finalStatus
+                });
+            }
 
             closeCheckoutModal();
             document.getElementById('receipt-uid').innerText = uidValue;
             document.getElementById('receipt-item').innerText = selectedItemName;
             document.getElementById('receipt-orderid').innerText = '#' + serialNumber;
-            const statusEl = document.getElementById('receipt-status');
-            statusEl.innerText = finalStatus;
-            statusEl.style.color = finalStatus === 'complete' ? '#16a34a' : '#f6ad55';
+            updateReceiptStatusUI(finalStatus);
             document.getElementById('successModal').classList.add('show');
         } catch (err) {
             if (orderRef) {
@@ -1035,6 +1088,10 @@
     };
 
     window.closeSuccessModal = function() {
+        if (typeof activeOrderUnsubscribe === 'function') {
+            activeOrderUnsubscribe();
+            activeOrderUnsubscribe = null;
+        }
         document.getElementById('successModal').classList.remove('show');
         location.reload();
     };
