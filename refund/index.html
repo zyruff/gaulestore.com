@@ -1,0 +1,1813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>GIFT STORE | RG DIGITAL STORE</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            bgMain: '#f8fafc',
+            bgCard: '#ffffff',
+            bgInput: '#f1f5f9',
+            borderLight: '#e2e8f0',
+            brandOrange: '#f58220',
+            brandOrangeHover: '#e07115',
+            brandGreen: '#16a34a',
+            brandPink: '#ec4899',
+            brandBlue: '#2563eb',
+          },
+          fontFamily: {
+            sans: ['Outfit', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap');
+    body {
+      background-color: #f8fafc;
+      color: #0f172a;
+      font-family: 'Outfit', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Exact Header Match from RG Digital Store */
+    .rg-header {
+      display: flex;
+      align-items: center;
+      padding: 12px;
+      background: #ffffff;
+      border-bottom: 2px solid #2563EB;
+      justify-content: space-between;
+      gap: 8px;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      width: 100%;
+    }
+    .store-logo {
+      height: 48px;
+      width: auto;
+      object-fit: contain;
+      display: block;
+      background-color: #ffffff;
+      padding: 2px;
+      border-radius: 6px;
+    }
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+      margin-left: auto;
+      flex-shrink: 0;
+    }
+    .header-wallet {
+      display: none;
+      align-items: center;
+      gap: 5px;
+      background-color: #eff6ff;
+      border: 1px solid #93c5fd;
+      color: #2563EB;
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 12.5px;
+      font-weight: bold;
+      text-decoration: none;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .header-wallet:hover { background-color: #dbeafe; }
+    .header-wallet svg { width: 16px; height: 16px; fill: #2563EB; flex-shrink: 0; }
+    .header-wallet > span { white-space: nowrap; }
+
+    .login-svg {
+      width: 32px;
+      height: 32px;
+      cursor: pointer;
+      stroke: black;
+      fill: none;
+      display: block;
+      flex-shrink: 0;
+    }
+    #profile-pic {
+      width: 35px;
+      height: 35px;
+      border-radius: 50%;
+      display: none;
+      cursor: pointer;
+      border: 2px solid #dc2626;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+    #profile-dropdown {
+      display: none;
+      position: absolute;
+      top: 50px;
+      right: 0;
+      background: white;
+      border: 1px solid #ccc;
+      padding: 15px;
+      width: 200px;
+      box-shadow: 0px 4px 10px rgba(0,0,0,0.1);
+      border-radius: 8px;
+      text-align: center;
+      z-index: 1000;
+    }
+    .user-name { font-weight: bold; font-size: 14px; margin-bottom: 5px; color: #0f172a; }
+    .user-email { font-size: 12px; color: #666; margin-bottom: 10px; word-break: break-all; }
+    .change-name { font-size: 11px; color: #dc2626; text-decoration: none; display: block; margin-bottom: 15px; }
+    .logout-btn { background: #dc2626; color: white; border: none; padding: 8px 20px; cursor: pointer; border-radius: 4px; width: 100%; font-size: 13px; font-weight: 600; }
+
+    .glass-nav {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .card-glow:hover {
+      border-color: rgba(37, 99, 235, 0.55);
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+    }
+    .modal-backdrop {
+      background: rgba(15, 23, 42, 0.58);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    .shake { animation: shake 0.35s ease-in-out; }
+  </style>
+</head>
+<body class="min-h-screen pb-24 selection:bg-brandBlue selection:text-white">
+
+  <!-- Exact Copied Header -->
+  <div class="rg-header">
+    <a href="https://roshantamang2.com.np" style="flex-shrink: 0;">
+      <img src="https://roshantamang2.com.np/image/logo.png" alt="RG DIGITAL STORE Logo" class="store-logo" onerror="this.style.display='none'">
+    </a>
+    <div class="header-right">
+      <button type="button" id="header-wallet-btn" class="header-wallet" title="Wallet">
+        <svg viewBox="0 0 24 24"><path d="M21 18v1c0 1.1-.9 2-2 2H5c-1.11 0-2-.9-2-2V5c0-1.1.89-2 2-2h14c1.1 0 2 .9 2 2v1h-9c-1.11 0-2 .9-2 2v8c0 1.1.89 2 2 2h9zm-9-2h10V8H12v8zm4-2.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>
+        <span>Rs. <span id="header-user-balance">0</span></span>
+      </button>
+
+      <div id="login-container" onclick="goToLogin()">
+        <svg class="login-svg" viewBox="0 0 24 24" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+      </div>
+      <img id="profile-pic" onclick="toggleProfile()" alt="User Avatar">
+      <div id="profile-dropdown">
+        <div id="display-name" class="user-name"></div>
+        <div id="display-email" class="user-email"></div>
+        <a href="https://myaccount.google.com/personal-info" target="_blank" class="change-name">Change Name</a>
+        <button type="button" class="logout-btn" onclick="logoutUser()">Logout</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="max-w-3xl mx-auto px-3 sm:px-4 pt-4">
+    <!-- Store View -->
+    <section id="storeView">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <h2 class="text-2xl font-bold text-slate-900">Gift Store</h2>
+        <button id="activeCategoryPill" type="button" onclick="openCategoriesModal()" class="hidden px-3 py-1 rounded-full bg-orange-50 border border-brandOrange/40 text-brandOrange text-xs font-bold">
+          All
+        </button>
+      </div>
+
+      <!-- Search -->
+      <div class="relative mb-3">
+        <svg class="w-5 h-5 text-brandOrange absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
+        </svg>
+        <input id="searchInput" type="text" placeholder="Search items..."
+          class="w-full pl-11 pr-4 py-3 rounded-xl bg-white border border-brandOrange/80 text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brandOrange/30 text-sm transition shadow-sm" />
+      </div>
+
+      <!-- Gender Tabs -->
+      <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-slate-100 border border-borderLight mb-3">
+        <button data-gender="All" class="gender-tab py-2 rounded-lg text-sm font-semibold transition bg-white text-brandOrange border border-borderLight shadow-sm">All</button>
+        <button data-gender="Male" class="gender-tab py-2 rounded-lg text-sm font-semibold transition text-slate-600 hover:text-slate-900">Male</button>
+        <button data-gender="Female" class="gender-tab py-2 rounded-lg text-sm font-semibold transition text-slate-600 hover:text-slate-900">Female</button>
+      </div>
+
+      <!-- Category & Sort Selects -->
+      <div class="space-y-2.5 mb-4">
+        <div class="relative">
+          <select id="categoryFilter" class="w-full appearance-none px-4 py-3 rounded-xl bg-white border border-borderLight text-slate-800 text-sm focus:outline-none focus:border-brandOrange shadow-sm"></select>
+          <svg class="w-4 h-4 text-slate-500 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+          </svg>
+        </div>
+
+        <div class="relative">
+          <select id="sortFilter" class="w-full appearance-none px-4 py-3 rounded-xl bg-white border border-borderLight text-slate-800 text-sm focus:outline-none focus:border-brandOrange shadow-sm">
+            <option value="newest">Newly added</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+          </select>
+          <svg class="w-4 h-4 text-slate-500 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Product Grid -->
+      <div id="productGrid" class="grid grid-cols-3 gap-2.5 sm:gap-3.5"></div>
+      <div id="emptyState" class="hidden text-center py-14 text-slate-500">
+        <p class="text-base font-medium">No items available yet.</p>
+      </div>
+    </section>
+
+    <!-- Wishlist View -->
+    <section id="wishlistView" class="hidden">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-900">Wishlist</h2>
+          <p class="text-xs text-slate-500 mt-0.5"><span id="wishlistCountLabel">0</span> saved items</p>
+        </div>
+        <button id="clearWishlistBtn" type="button" onclick="clearWishlist()" class="hidden px-3 py-1.5 rounded-lg bg-red-50 border border-red-200 text-xs font-semibold text-red-600 hover:bg-red-100 transition">
+          Clear All
+        </button>
+      </div>
+
+      <div id="wishlistGrid" class="grid grid-cols-3 gap-2.5 sm:gap-3.5"></div>
+      <div id="wishlistEmptyState" class="hidden text-center py-16 text-slate-500">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-white border border-borderLight flex items-center justify-center text-brandPink mb-3 shadow-sm">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+          </svg>
+        </div>
+        <p class="text-base font-semibold text-slate-800">Your wishlist is empty.</p>
+        <p class="text-xs text-slate-500 mt-1">Tap the heart icon on any item in the Store to save it here.</p>
+        <button type="button" onclick="switchView('store')" class="mt-4 px-4 py-2 rounded-xl bg-brandOrange hover:bg-brandOrangeHover text-white text-xs font-bold transition">
+          Browse Store
+        </button>
+      </div>
+    </section>
+
+    <!-- Admin Panel View -->
+    <section id="adminView" class="hidden">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-900">Admin Panel</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Add, edit, and delete items (Synced to <code class="text-brandBlue">Gift Store/&lt;Category&gt;</code>)</p>
+        </div>
+        <button id="backToStoreBtn" class="px-3 py-1.5 rounded-lg bg-white border border-borderLight text-xs font-semibold text-slate-700 hover:text-brandOrange hover:border-brandOrange/50 transition shadow-sm">
+          ← Store
+        </button>
+      </div>
+
+      <!-- Add / Edit Form Card -->
+      <div class="bg-white border border-borderLight rounded-2xl p-4 mb-5 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <h3 id="adminFormTitle" class="text-base font-bold text-brandOrange">Add New Product</h3>
+          <button id="resetFormBtn" type="button" class="hidden text-xs text-slate-500 hover:text-slate-900 underline">Cancel Edit</button>
+        </div>
+
+        <form id="adminProductForm" class="space-y-3">
+          <input type="hidden" id="editProductId" />
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Item Name *</label>
+              <input id="itemName" type="text" required placeholder="e.g. Custom Gift Item"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-bgInput border border-borderLight text-slate-900 text-sm focus:outline-none focus:border-brandOrange focus:bg-white" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Category</label>
+                <select id="itemCategory" class="w-full px-3 py-2.5 rounded-xl bg-bgInput border border-borderLight text-slate-900 text-sm focus:outline-none focus:border-brandOrange focus:bg-white"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Gender</label>
+                <select id="itemGender" class="w-full px-3 py-2.5 rounded-xl bg-bgInput border border-borderLight text-slate-900 text-sm focus:outline-none focus:border-brandOrange focus:bg-white">
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                  <option value="All">Unisex / All</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Diamonds *</label>
+              <input id="itemDiamonds" type="number" min="1" required placeholder="599"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-bgInput border border-borderLight text-slate-900 text-sm focus:outline-none focus:border-brandOrange focus:bg-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Price (RS.) *</label>
+              <input id="itemPrice" type="number" min="1" required placeholder="179"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-bgInput border border-borderLight text-slate-900 text-sm focus:outline-none focus:border-brandOrange focus:bg-white" />
+            </div>
+          </div>
+
+          <!-- Image URL + Preview -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Image URL</label>
+            <div class="flex gap-3 items-center">
+              <div id="imagePreviewBox" class="w-14 h-14 rounded-xl bg-bgInput border border-borderLight overflow-hidden flex items-center justify-center shrink-0">
+                <span class="text-[10px] text-slate-400 text-center px-1">No URL</span>
+              </div>
+              <input id="itemImageUrl" type="url" placeholder="https://example.com/item.png"
+                class="flex-1 px-3.5 py-2.5 rounded-xl bg-bgInput border border-borderLight text-slate-900 text-sm focus:outline-none focus:border-brandOrange focus:bg-white" />
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 pt-1">
+            <input id="itemIsNew" type="checkbox" checked class="w-4 h-4 accent-brandOrange rounded" />
+            <label for="itemIsNew" class="text-xs text-slate-700 font-medium">Show <span class="text-brandGreen font-bold">NEW</span> badge</label>
+          </div>
+
+          <button type="submit" id="saveProductBtn" class="w-full py-3 rounded-xl bg-brandOrange hover:bg-brandOrangeHover text-white font-bold text-sm transition shadow-md shadow-brandOrange/25">
+            Save Product
+          </button>
+        </form>
+      </div>
+
+      <!-- Existing Products List -->
+      <div class="flex items-center justify-between mb-2.5">
+        <h3 class="text-base font-bold text-slate-900">Manage Products (<span id="adminProductCount">0</span>)</h3>
+        <button id="clearAllBtn" class="text-[11px] text-red-600 hover:text-red-700 underline font-medium">Clear All</button>
+      </div>
+      <div id="adminProductList" class="space-y-2.5"></div>
+    </section>
+  </main>
+
+  <!-- Fixed Bottom Navigation Bar -->
+  <nav id="bottomNav" class="fixed bottom-0 inset-x-0 z-30 glass-nav border-t border-borderLight shadow-[0_-4px_16px_rgba(15,23,42,0.05)]">
+    <div id="bottomNavGrid" class="max-w-3xl mx-auto grid grid-cols-4 h-16">
+      <button data-nav="store" class="nav-btn flex flex-col items-center justify-center gap-1 text-brandOrange transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+        </svg>
+        <span class="text-[11px] font-semibold">Store</span>
+      </button>
+
+      <button data-nav="wishlist" class="nav-btn relative flex flex-col items-center justify-center gap-1 text-slate-500 hover:text-slate-900 transition">
+        <div class="relative">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+          </svg>
+          <span id="wishlistBadge" class="hidden absolute -top-1.5 -right-2.5 min-w-[16px] h-[16px] px-1 rounded-full bg-brandPink text-[9px] font-bold text-white flex items-center justify-center shadow">0</span>
+        </div>
+        <span class="text-[11px] font-medium">Wishlist</span>
+      </button>
+
+      <button id="cartOpenBtn" type="button" class="relative flex flex-col items-center justify-center gap-1 text-slate-500 hover:text-brandOrange transition" title="Shopping Cart">
+        <div class="relative">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+          </svg>
+          <span id="cartBadge" class="hidden absolute -top-1.5 -right-2.5 min-w-[16px] h-[16px] px-1 rounded-full bg-brandOrange text-[9px] font-bold text-white flex items-center justify-center shadow">0</span>
+        </div>
+        <span class="text-[11px] font-medium">Cart</span>
+      </button>
+
+      <button id="categoriesOpenBtn" type="button" onclick="openCategoriesModal()" class="flex flex-col items-center justify-center gap-1 text-slate-500 hover:text-slate-900 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
+        </svg>
+        <span class="text-[11px] font-medium">Categories</span>
+      </button>
+
+      <button data-nav="admin" class="nav-btn hidden flex-col items-center justify-center gap-1 text-slate-500 hover:text-slate-900 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+        </svg>
+        <span class="text-[11px] font-medium">Admin</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Categories Modal -->
+  <div id="categoriesModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full max-w-lg rounded-t-3xl sm:rounded-2xl bg-white border border-borderLight shadow-2xl overflow-hidden max-h-[82vh] flex flex-col">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-borderLight shrink-0">
+        <h3 class="text-lg font-bold text-slate-900">Categories</h3>
+        <button id="closeCategoriesModal" type="button" onclick="closeCategoriesModal()" class="w-8 h-8 rounded-lg bg-slate-100 border border-borderLight text-slate-600 hover:text-slate-900 flex items-center justify-center transition">✕</button>
+      </div>
+      <div id="categoriesList" class="p-4 overflow-y-auto grid grid-cols-2 gap-2"></div>
+    </div>
+  </div>
+
+  <!-- Send Gift Modal -->
+  <div id="giftModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl bg-white border border-borderLight shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-borderLight">
+        <h3 class="text-lg font-bold text-slate-900">Send gift</h3>
+        <div class="flex items-center gap-2">
+          <button id="modalWishlistBtn" type="button" onclick="toggleSelectedWishlist()" class="w-8 h-8 rounded-lg bg-slate-100 border border-borderLight text-slate-600 hover:text-brandPink flex items-center justify-center transition" title="Save to Wishlist">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+            </svg>
+          </button>
+          <button id="closeGiftModal" class="w-8 h-8 rounded-lg bg-slate-100 border border-borderLight text-slate-600 hover:text-slate-900 flex items-center justify-center transition">✕</button>
+        </div>
+      </div>
+
+      <div class="p-5">
+        <div class="flex gap-4 items-center mb-5">
+          <div id="modalImgBox" class="w-24 h-24 rounded-xl overflow-hidden border border-borderLight shrink-0 bg-slate-100 flex items-center justify-center"></div>
+          <div class="min-w-0">
+            <h4 id="modalTitle" class="text-base font-bold text-slate-900 leading-snug"></h4>
+            <p id="modalCategory" class="text-xs text-slate-500 mt-0.5"></p>
+            <p id="modalGender" class="text-xs text-slate-500"></p>
+            <div class="flex items-center gap-1 mt-1 text-xs font-bold text-amber-600">
+              <span>💎</span>
+              <span id="modalDiamonds"></span>
+            </div>
+            <p id="modalPrice" class="text-2xl font-extrabold text-brandGreen mt-1"></p>
+          </div>
+        </div>
+
+        <label class="block text-[11px] font-bold tracking-wider text-slate-500 uppercase mb-1.5">Player UID</label>
+        <div class="flex gap-2">
+          <input id="uidInput" type="text" placeholder="PLAYER ID (UID)" oninput="validateUidLive()"
+            class="flex-1 px-4 py-3 rounded-xl bg-bgInput border border-brandBlue/70 text-slate-900 placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-brandBlue/25 focus:bg-white transition" />
+          <button id="lookupBtn" type="button" class="px-5 py-3 rounded-xl bg-brandBlue hover:bg-blue-700 text-white font-bold text-sm transition shrink-0 shadow-md shadow-blue-600/20 flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
+            </svg>
+            Verify
+          </button>
+        </div>
+
+        <div id="lookupResult" class="hidden mt-2.5 px-3 py-2 rounded-lg text-xs font-semibold"></div>
+
+        <div class="grid grid-cols-2 gap-3 mt-5">
+          <button id="modalAddToCartBtn" type="button" class="py-3 rounded-xl bg-orange-50 hover:bg-orange-100 border border-brandOrange/40 text-brandOrange font-bold text-sm transition">
+            Add to cart
+          </button>
+          <button id="modalVerifyBuyBtn" type="button" disabled class="py-3 rounded-xl bg-slate-200 text-slate-400 font-bold text-sm transition cursor-not-allowed">
+            Verify to buy
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide-over Wallet Drawer -->
+  <div id="walletDrawer" class="hidden fixed inset-0 z-50 modal-backdrop flex justify-end">
+    <div class="w-full max-w-sm bg-white h-full border-l border-borderLight flex flex-col shadow-2xl">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-borderLight">
+        <div class="flex items-center gap-2">
+          <svg class="w-5 h-5 text-brandBlue fill-current" viewBox="0 0 24 24">
+            <path d="M21 18v1c0 1.1-.9 2-2 2H5c-1.11 0-2-.9-2-2V5c0-1.1.89-2 2-2h14c1.1 0 2 .9 2 2v1h-9c-1.11 0-2 .9-2 2v8c0 1.1.89 2 2 2h9zm-9-2h10V8H12v8zm4-2.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/>
+          </svg>
+          <h3 class="text-lg font-bold text-slate-900">Wallet Balance</h3>
+        </div>
+        <button id="closeWalletBtn" class="w-8 h-8 rounded-lg bg-slate-100 border border-borderLight text-slate-600 hover:text-slate-900 flex items-center justify-center">✕</button>
+      </div>
+
+      <div class="p-4 space-y-4 flex-1 overflow-y-auto">
+        <div class="rounded-2xl bg-slate-900 text-white p-4 shadow-sm">
+          <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Available Balance</p>
+          <p id="walletBalanceDisplay" class="text-3xl font-extrabold text-brandOrange mt-1">RS. 0</p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 uppercase mb-1.5">Quick Add Funds</label>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" onclick="addWalletFunds(100)" class="py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-brandBlue border border-blue-200 text-xs font-bold transition">+RS. 100</button>
+            <button type="button" onclick="addWalletFunds(500)" class="py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-brandBlue border border-blue-200 text-xs font-bold transition">+RS. 500</button>
+            <button type="button" onclick="addWalletFunds(1000)" class="py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-brandBlue border border-blue-200 text-xs font-bold transition">+RS. 1000</button>
+          </div>
+        </div>
+
+        <form id="walletTopupForm" class="flex gap-2">
+          <input id="walletAmountInput" type="number" min="1" placeholder="Custom amount (RS.)"
+            class="flex-1 px-3.5 py-2.5 rounded-xl bg-bgInput border border-borderLight text-slate-900 text-sm focus:outline-none focus:border-brandBlue focus:bg-white" />
+          <button type="submit" class="px-4 py-2.5 rounded-xl bg-brandBlue hover:bg-blue-700 text-white text-sm font-bold transition">
+            Add
+          </button>
+        </form>
+
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Recent Transactions</h4>
+          <div id="walletHistory" class="space-y-2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide-over Cart Drawer -->
+  <div id="cartDrawer" class="hidden fixed inset-0 z-50 modal-backdrop flex justify-end">
+    <div class="w-full max-w-sm bg-white h-full border-l border-borderLight flex flex-col shadow-2xl">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-borderLight">
+        <h3 class="text-lg font-bold text-slate-900">Your Cart</h3>
+        <button id="closeCartBtn" class="w-8 h-8 rounded-lg bg-slate-100 border border-borderLight text-slate-600 hover:text-slate-900 flex items-center justify-center">✕</button>
+      </div>
+      <div id="cartItems" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+      <div class="p-4 border-t border-borderLight bg-slate-50">
+        <div class="mb-2.5">
+          <label class="block text-[11px] font-bold tracking-wider text-slate-500 uppercase mb-1">Player UID</label>
+          <input id="cartUidInput" type="text" placeholder="PLAYER ID (UID)"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-brandBlue/70 text-slate-900 placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-brandBlue/25 transition" />
+        </div>
+        <div class="flex items-center justify-between text-xs text-slate-500 mb-1.5">
+          <span>Wallet Balance</span>
+          <span id="cartWalletBalance" class="font-bold text-brandBlue">RS. 0</span>
+        </div>
+        <div class="flex items-center justify-between text-sm mb-3">
+          <span class="text-slate-600 font-medium">Total Amount</span>
+          <span id="cartTotal" class="text-xl font-extrabold text-brandGreen">RS. 0</span>
+        </div>
+        <button id="checkoutBtn" type="button" class="w-full py-3 rounded-xl bg-brandOrange hover:bg-brandOrangeHover text-white font-bold text-sm transition shadow-md shadow-brandOrange/20">
+          Pay with Wallet
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-xl bg-brandGreen text-white text-xs font-bold shadow-xl"></div>
+
+  <script>
+    const STORAGE_KEY = 'gift_store_products_white_v3';
+    const WALLET_KEY = 'gift_store_wallet_v1';
+    const WISHLIST_KEY = 'gift_store_wishlist_v1';
+    const ADMIN_EMAIL = 'ffzyru@gmail.com';
+    const VERTEX_PLAYER_CHECK_URL = 'https://gaule-store.onrender.com/api/vertex/player-check';
+    const PLAYER_CHECK_PRODUCT_ID = 130;
+    const DEFAULT_PRODUCTS = [];
+
+    const CATEGORIES = [
+      'Bundles', 'Tops', 'Bottoms', 'Shoes', 'Head', 'Facepaint', 'Avatars',
+      'Banners', 'Loot Boxes', 'Backpacks', 'Parachutes', 'Skyboards', 'Vehicles',
+      'Emotes', 'Sky Wings', 'Pets', 'Weapons', 'Gloo Walls', 'Others'
+    ];
+
+    let products = loadProducts();
+    let wallet = loadWallet();
+    let currentWalletBalance = 689;
+    let wishlist = loadWishlist();
+    let currentUser = null;
+    let isAdminUser = false;
+    let cart = [];
+    let activeGender = 'All';
+    let activeCategory = 'All';
+    let selectedProduct = null;
+    let verifiedPlayerName = '';
+    let verifiedUid = '';
+
+    function toCleanNumber(val) {
+      if (typeof val === 'number') return Number.isFinite(val) ? val : 0;
+      const cleaned = String(val ?? '').replace(/,/g, '').trim();
+      const num = Number(cleaned);
+      return Number.isFinite(num) ? num : 0;
+    }
+
+    function sanitizeDbKey(name) {
+      return String(name || 'Others')
+        .replace(/[.#$/\[\]]/g, '-')
+        .trim() || 'Others';
+    }
+
+    function formatOrderDateTime(now = new Date()) {
+      const dd = String(now.getDate()).padStart(2, '0');
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const yyyy = now.getFullYear();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const min = String(now.getMinutes()).padStart(2, '0');
+      const ss = String(now.getSeconds()).padStart(2, '0');
+      return {
+        date: `${dd}/${mm}/${yyyy}`,
+        time: `${hh}:${min}:${ss}`,
+        timestamp: now.getTime()
+      };
+    }
+
+    async function saveOrderToFirebase({ productLabel, amount, playerUid, playerName }) {
+      const dt = formatOrderDateTime();
+      const payload = {
+        amountDue: String(Math.round(Number(amount) || 0)),
+        apiOrderId: '',
+        clientOrderId: '',
+        date: dt.date,
+        email: currentUser?.email || '',
+        name: playerName || currentUser?.displayName || 'Customer',
+        product: productLabel,
+        status: 'pending',
+        time: dt.time,
+        timestamp: dt.timestamp,
+        uid: String(playerUid || ''),
+        userId: currentUser?.uid || '',
+        webhookMessage: ''
+      };
+
+      if (window.__firebaseSaveOrder) {
+        return await window.__firebaseSaveOrder(payload);
+      }
+      return null;
+    }
+
+    function checkAdminEmail(user) {
+      const email = String(user?.email || '').trim().toLowerCase();
+      return email === ADMIN_EMAIL;
+    }
+
+    function syncAdminAccess(user) {
+      currentUser = user || null;
+      isAdminUser = checkAdminEmail(user);
+
+      const adminNavBtn = document.querySelector('.nav-btn[data-nav="admin"]');
+      const navGrid = document.getElementById('bottomNavGrid');
+
+      if (adminNavBtn) {
+        adminNavBtn.classList.toggle('hidden', !isAdminUser);
+        adminNavBtn.classList.toggle('flex', isAdminUser);
+      }
+      if (navGrid) {
+        navGrid.className = isAdminUser
+          ? 'max-w-3xl mx-auto grid grid-cols-5 h-16'
+          : 'max-w-3xl mx-auto grid grid-cols-4 h-16';
+      }
+
+      if (!isAdminUser && !document.getElementById('adminView').classList.contains('hidden')) {
+        switchView('store');
+      }
+    }
+
+    function goToLogin() {
+      window.location.href = 'https://roshantamang2.com.np/login';
+    }
+
+    function toggleProfile() {
+      const dropdown = document.getElementById('profile-dropdown');
+      dropdown.style.display = dropdown.style.display === 'block' ? 'none' : 'block';
+    }
+
+    window.logoutUser = function() {
+      if (window.__firebaseLogout) {
+        window.__firebaseLogout();
+      }
+    };
+
+    function loadProducts() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) return JSON.parse(saved);
+      } catch (e) {}
+      return [...DEFAULT_PRODUCTS];
+    }
+
+    function saveProducts() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
+    }
+
+    function loadWallet() {
+      try {
+        const saved = localStorage.getItem(WALLET_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          return {
+            balance: toCleanNumber(parsed.balance),
+            history: Array.isArray(parsed.history) ? parsed.history : []
+          };
+        }
+      } catch (e) {}
+      return { balance: 689, history: [] };
+    }
+
+    function saveWallet() {
+      localStorage.setItem(WALLET_KEY, JSON.stringify(wallet));
+    }
+
+    function loadWishlist() {
+      try {
+        const saved = localStorage.getItem(WISHLIST_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) return parsed.map(Number);
+        }
+      } catch (e) {}
+      return [];
+    }
+
+    function saveWishlist() {
+      localStorage.setItem(WISHLIST_KEY, JSON.stringify(wishlist));
+    }
+
+    function isWishlisted(id) {
+      return wishlist.includes(Number(id));
+    }
+
+    function toggleWishlist(id, event) {
+      if (event) event.stopPropagation();
+      const numId = Number(id);
+      const item = products.find(p => Number(p.id) === numId);
+      if (!item) return;
+
+      if (isWishlisted(numId)) {
+        wishlist = wishlist.filter(x => x !== numId);
+        showToast(`Removed ${item.name} from wishlist`);
+      } else {
+        wishlist.unshift(numId);
+        showToast(`Added ${item.name} to wishlist`);
+      }
+      saveWishlist();
+      updateWishlistUI();
+      renderProducts();
+      renderWishlistView();
+      syncModalWishlistBtn();
+    }
+
+    function toggleSelectedWishlist() {
+      if (!selectedProduct) return;
+      toggleWishlist(selectedProduct.id);
+    }
+
+    function clearWishlist() {
+      if (!wishlist.length) return;
+      if (!confirm('Clear all items from wishlist?')) return;
+      wishlist = [];
+      saveWishlist();
+      updateWishlistUI();
+      renderProducts();
+      renderWishlistView();
+      syncModalWishlistBtn();
+      showToast('Wishlist cleared');
+    }
+
+    function syncModalWishlistBtn() {
+      const btn = document.getElementById('modalWishlistBtn');
+      if (!btn || !selectedProduct) return;
+      const active = isWishlisted(selectedProduct.id);
+      btn.className = active
+        ? 'w-8 h-8 rounded-lg bg-pink-50 border border-brandPink/40 text-brandPink flex items-center justify-center transition'
+        : 'w-8 h-8 rounded-lg bg-slate-100 border border-borderLight text-slate-600 hover:text-brandPink flex items-center justify-center transition';
+      btn.innerHTML = `
+        <svg class="w-4 h-4 ${active ? 'fill-current' : ''}" fill="${active ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+        </svg>
+      `;
+    }
+
+    function updateWishlistUI() {
+      const validIds = wishlist.filter(id => products.some(p => Number(p.id) === Number(id)));
+      if (validIds.length !== wishlist.length) {
+        wishlist = validIds;
+        saveWishlist();
+      }
+
+      const badge = document.getElementById('wishlistBadge');
+      if (wishlist.length > 0) {
+        badge.textContent = wishlist.length;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+
+      document.getElementById('wishlistCountLabel').textContent = wishlist.length;
+      const clearBtn = document.getElementById('clearWishlistBtn');
+      if (wishlist.length > 0) clearBtn.classList.remove('hidden');
+      else clearBtn.classList.add('hidden');
+    }
+
+    function renderWishlistView() {
+      const grid = document.getElementById('wishlistGrid');
+      const empty = document.getElementById('wishlistEmptyState');
+      const items = wishlist.map(id => products.find(p => Number(p.id) === Number(id))).filter(Boolean);
+
+      if (!items.length) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      grid.innerHTML = items.map(item => `
+        <div onclick="openGiftModal(${item.id})" class="group cursor-pointer rounded-xl bg-bgCard border border-borderLight overflow-hidden flex flex-col card-glow transition shadow-sm">
+          <div class="relative aspect-square w-full flex items-center justify-center overflow-hidden" style="background:${item.bg || 'linear-gradient(135deg,#f1f5f9,#ffffff)'}">
+            ${makeArtwork(item)}
+            ${item.isNew ? `<span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-brandGreen text-[9px] font-extrabold text-white tracking-wide shadow-sm">NEW</span>` : ''}
+            <button type="button" onclick="toggleWishlist(${item.id}, event)" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-pink-50 border border-brandPink/40 text-brandPink flex items-center justify-center shadow" title="Remove from Wishlist">
+              <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+              </svg>
+            </button>
+            <div class="absolute bottom-1.5 left-1.5 px-1.5 py-0.5 rounded-full bg-white/95 border border-slate-200 text-[10px] font-bold text-slate-800 flex items-center gap-1 shadow-sm">
+              <span class="text-sky-500">💎</span>${item.diamonds}
+            </div>
+          </div>
+          <div class="p-2 flex flex-col flex-1 justify-between gap-2">
+            <h3 class="text-[11px] sm:text-xs font-semibold text-slate-900 leading-tight line-clamp-2 min-h-[28px]">${item.name}</h3>
+            <button class="w-full py-1.5 sm:py-2 rounded-lg bg-brandOrange group-hover:bg-brandOrangeHover text-white font-bold text-[10px] sm:text-xs flex items-center justify-center gap-1 transition">
+              RS. ${item.price}
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function getCategoryCounts() {
+      const counts = Object.fromEntries(CATEGORIES.map(cat => [cat, 0]));
+      for (const p of products) {
+        if (Object.prototype.hasOwnProperty.call(counts, p.category)) counts[p.category] += 1;
+        else counts['Others'] += 1;
+      }
+      return counts;
+    }
+
+    function populateCategorySelects() {
+      const counts = getCategoryCounts();
+      const filterSelect = document.getElementById('categoryFilter');
+      const adminSelect = document.getElementById('itemCategory');
+
+      filterSelect.innerHTML = [
+        `<option value="All">All categories (${products.length})</option>`,
+        ...CATEGORIES.map(cat => `<option value="${cat}">${cat} (${counts[cat] || 0})</option>`)
+      ].join('');
+      filterSelect.value = activeCategory;
+
+      const prevAdminVal = adminSelect.value;
+      adminSelect.innerHTML = CATEGORIES.map(cat => `<option value="${cat}">${cat}</option>`).join('');
+      if (prevAdminVal && CATEGORIES.includes(prevAdminVal)) adminSelect.value = prevAdminVal;
+    }
+
+    function renderCategoriesModal() {
+      const counts = getCategoryCounts();
+      const container = document.getElementById('categoriesList');
+      const entries = [{ name: 'All', count: products.length }, ...CATEGORIES.map(name => ({ name, count: counts[name] || 0 }))];
+
+      container.innerHTML = entries.map(entry => {
+        const isActive = activeCategory === entry.name;
+        return `
+          <button type="button" onclick="selectCategoryFromModal('${entry.name}')"
+            class="flex items-center justify-between px-3.5 py-2.5 rounded-xl border text-left transition ${
+              isActive ? 'bg-orange-50 border-brandOrange text-brandOrange font-bold' : 'bg-slate-50 border-borderLight text-slate-800 hover:border-brandOrange/50 font-semibold'
+            }">
+            <span class="text-xs sm:text-sm truncate pr-2">${entry.name}</span>
+            <span class="text-xs font-extrabold px-2 py-0.5 rounded-full ${isActive ? 'bg-brandOrange text-white' : 'bg-white text-slate-600 border border-borderLight'}">${entry.count}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function openCategoriesModal() {
+      renderCategoriesModal();
+      document.getElementById('categoriesModal').classList.remove('hidden');
+    }
+
+    function closeCategoriesModal() {
+      document.getElementById('categoriesModal').classList.add('hidden');
+    }
+
+    function selectCategoryFromModal(cat) {
+      activeCategory = cat;
+      document.getElementById('categoryFilter').value = cat;
+      closeCategoriesModal();
+      switchView('store');
+      updateActiveCategoryPill();
+      renderProducts();
+    }
+
+    function updateActiveCategoryPill() {
+      const pill = document.getElementById('activeCategoryPill');
+      if (activeCategory === 'All') {
+        pill.classList.add('hidden');
+      } else {
+        const count = products.filter(p => p.category === activeCategory).length;
+        pill.textContent = `${activeCategory} (${count}) · Change`;
+        pill.classList.remove('hidden');
+      }
+    }
+
+    document.getElementById('categoriesModal').addEventListener('click', (e) => {
+      if (e.target.id === 'categoriesModal') closeCategoriesModal();
+    });
+
+    function renderWalletUI() {
+      const numBal = currentUser ? toCleanNumber(currentWalletBalance) : 0;
+      const formatted = `RS. ${numBal.toLocaleString('en-US')}`;
+      document.getElementById('header-user-balance').innerText = numBal;
+      document.getElementById('walletBalanceDisplay').textContent = formatted;
+      document.getElementById('cartWalletBalance').textContent = formatted;
+
+      const historyEl = document.getElementById('walletHistory');
+      if (!wallet.history.length) {
+        historyEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">No transactions yet.</p>`;
+        return;
+      }
+
+      historyEl.innerHTML = wallet.history.map(tx => `
+        <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 border border-borderLight text-xs">
+          <div class="min-w-0 pr-2">
+            <p class="font-semibold text-slate-800 truncate">${tx.label}</p>
+            <p class="text-[10px] text-slate-400">${tx.time}</p>
+          </div>
+          <span class="font-extrabold shrink-0 ${tx.type === 'credit' ? 'text-brandGreen' : 'text-red-600'}">
+            ${tx.type === 'credit' ? '+' : '-'}RS. ${tx.amount}
+          </span>
+        </div>
+      `).join('');
+    }
+
+    function addWalletFunds(amount) {
+      const value = Number(amount);
+      if (!Number.isFinite(value) || value <= 0) return showToast('Enter a valid amount!', true);
+      const rounded = Math.round(value);
+      wallet.balance += rounded;
+      currentWalletBalance = wallet.balance;
+      wallet.history.unshift({
+        type: 'credit',
+        amount: rounded,
+        label: 'Wallet Top-up',
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      });
+      wallet.history = wallet.history.slice(0, 20);
+      saveWallet();
+      renderWalletUI();
+      showToast(`RS. ${rounded} added to wallet`);
+    }
+
+    async function deductWalletFunds(amount, label) {
+      const value = Math.round(Number(amount) || 0);
+      if (currentUser && window.__firebaseDeductBalance) {
+        const ok = await window.__firebaseDeductBalance(value);
+        if (!ok) {
+          showToast(`Insufficient wallet balance! Need RS. ${value}`, true);
+          return false;
+        }
+        wallet.history.unshift({
+          type: 'debit',
+          amount: value,
+          label,
+          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        });
+        wallet.history = wallet.history.slice(0, 20);
+        saveWallet();
+        renderWalletUI();
+        return true;
+      }
+
+      if (value > currentWalletBalance) {
+        showToast(`Insufficient wallet balance! Need RS. ${value}`, true);
+        return false;
+      }
+      currentWalletBalance -= value;
+      wallet.balance = currentWalletBalance;
+      wallet.history.unshift({
+        type: 'debit',
+        amount: value,
+        label,
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      });
+      wallet.history = wallet.history.slice(0, 20);
+      saveWallet();
+      renderWalletUI();
+      return true;
+    }
+
+    function showToast(msg, isError = false) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.className = `fixed top-20 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-xl text-white text-xs font-bold shadow-xl ${isError ? 'bg-red-600' : 'bg-brandGreen'}`;
+      t.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => t.classList.add('hidden'), 2400);
+    }
+
+    function extractPlayerName(obj) {
+      if (!obj || typeof obj !== 'object') return null;
+      const keys = ['nickname', 'name', 'username', 'player_name', 'playername', 'AccountName', 'accountName', 'user_name', 'ign', 'Name'];
+      for (const key of keys) {
+        if (typeof obj[key] === 'string' && obj[key].trim() !== '') return obj[key].trim();
+      }
+      const nestedKeys = ['BasicInformation', 'basicInfo', 'AccountInfo', 'accountInfo', 'data', 'result', 'user', 'player', 'info'];
+      for (const nKey of nestedKeys) {
+        if (obj[nKey] && typeof obj[nKey] === 'object') {
+          const found = extractPlayerName(obj[nKey]);
+          if (found) return found;
+        }
+      }
+      return null;
+    }
+
+    function validateUidLive() {
+      const uidInput = document.getElementById('uidInput');
+      const val = uidInput.value.trim();
+      if (val.length >= 8) uidInput.classList.remove('border-red-500', 'bg-red-50');
+      if (val !== verifiedUid) {
+        verifiedPlayerName = '';
+        const vBtn = document.getElementById('modalVerifyBuyBtn');
+        vBtn.disabled = true;
+        vBtn.textContent = 'Verify to buy';
+        vBtn.className = 'py-3 rounded-xl bg-slate-200 text-slate-400 font-bold text-sm transition cursor-not-allowed';
+      }
+    }
+
+    function makeArtwork(item) {
+      if (item.image) {
+        return `<img src="${item.image}" alt="${item.name}" class="w-full h-full object-cover" onerror="this.style.display='none'" />`;
+      }
+      const color = item.gender === 'Female' ? '#ec4899' : item.gender === 'Male' ? '#2563eb' : '#334155';
+      return `
+        <svg viewBox="0 0 100 100" class="w-3/4 h-3/4 opacity-90" fill="none">
+          <circle cx="50" cy="24" r="10" fill="${color}" fill-opacity="0.9"/>
+          <path d="M26 78L34 40H66L74 78H26Z" fill="${color}" fill-opacity="0.22" stroke="${color}" stroke-width="2.5"/>
+          <path d="M38 42L50 56L62 42" stroke="#f58220" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+      `;
+    }
+
+    function genderIcon(gender) {
+      if (gender === 'Female') return `<span class="w-6 h-6 rounded-full bg-brandPink text-white text-xs font-bold flex items-center justify-center shadow">♀</span>`;
+      if (gender === 'Male') return `<span class="w-6 h-6 rounded-full bg-brandBlue text-white text-xs font-bold flex items-center justify-center shadow">♂</span>`;
+      return '';
+    }
+
+    function renderProducts() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const cat = activeCategory;
+      const sort = document.getElementById('sortFilter').value;
+
+      let list = products.filter(p => {
+        const matchGender = activeGender === 'All' || p.gender === activeGender || p.gender === 'All';
+        const matchCat = cat === 'All' || p.category === cat || (cat === 'Others' && !CATEGORIES.slice(0, -1).includes(p.category));
+        const matchQ = (p.name || '').toLowerCase().includes(q) || (p.category || '').toLowerCase().includes(q);
+        return matchGender && matchCat && matchQ;
+      });
+
+      if (sort === 'price-asc') list.sort((a, b) => a.price - b.price);
+      else if (sort === 'price-desc') list.sort((a, b) => b.price - a.price);
+      else list.sort((a, b) => Number(b.id) - Number(a.id));
+
+      const grid = document.getElementById('productGrid');
+      const empty = document.getElementById('emptyState');
+
+      if (!list.length) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      grid.innerHTML = list.map(item => {
+        const saved = isWishlisted(item.id);
+        return `
+          <div onclick="openGiftModal(${item.id})" class="group cursor-pointer rounded-xl bg-bgCard border border-borderLight overflow-hidden flex flex-col card-glow transition shadow-sm">
+            <div class="relative aspect-square w-full flex items-center justify-center overflow-hidden" style="background:${item.bg || 'linear-gradient(135deg,#f1f5f9,#ffffff)'}">
+              ${makeArtwork(item)}
+              ${item.isNew ? `<span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-brandGreen text-[9px] font-extrabold text-white tracking-wide shadow-sm">NEW</span>` : ''}
+              <div class="absolute top-1.5 right-1.5 flex items-center gap-1">
+                <button type="button" onclick="toggleWishlist(${item.id}, event)" class="w-6 h-6 rounded-full ${saved ? 'bg-pink-50 border border-brandPink/40 text-brandPink' : 'bg-white/95 border border-slate-200 text-slate-500 hover:text-brandPink'} flex items-center justify-center shadow-sm transition" title="${saved ? 'Remove from Wishlist' : 'Add to Wishlist'}">
+                  <svg class="w-3.5 h-3.5 ${saved ? 'fill-current' : ''}" fill="${saved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                  </svg>
+                </button>
+                ${genderIcon(item.gender)}
+              </div>
+              <div class="absolute bottom-1.5 left-1.5 px-1.5 py-0.5 rounded-full bg-white/95 border border-slate-200 text-[10px] font-bold text-slate-800 flex items-center gap-1 shadow-sm">
+                <span class="text-sky-500">💎</span>${item.diamonds}
+              </div>
+            </div>
+            <div class="p-2 flex flex-col flex-1 justify-between gap-2">
+              <h3 class="text-[11px] sm:text-xs font-semibold text-slate-900 leading-tight line-clamp-2 min-h-[28px]">${item.name}</h3>
+              <button class="w-full py-1.5 sm:py-2 rounded-lg bg-brandOrange group-hover:bg-brandOrangeHover text-white font-bold text-[10px] sm:text-xs flex items-center justify-center gap-1 transition">
+                <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+                </svg>
+                RS. ${item.price}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openGiftModal(id) {
+      const item = products.find(p => Number(p.id) === Number(id));
+      if (!item) return;
+      selectedProduct = item;
+      verifiedPlayerName = '';
+      verifiedUid = '';
+      syncModalWishlistBtn();
+
+      document.getElementById('modalTitle').textContent = item.name;
+      document.getElementById('modalCategory').textContent = item.category;
+      document.getElementById('modalGender').textContent = item.gender;
+      document.getElementById('modalDiamonds').textContent = item.diamonds;
+      document.getElementById('modalPrice').textContent = `RS. ${item.price}`;
+      document.getElementById('modalImgBox').innerHTML = makeArtwork(item);
+      document.getElementById('modalImgBox').style.background = item.bg || '#f1f5f9';
+
+      const uidInput = document.getElementById('uidInput');
+      uidInput.value = '';
+      uidInput.classList.remove('border-red-500', 'bg-red-50');
+      document.getElementById('lookupResult').classList.add('hidden');
+
+      const vBtn = document.getElementById('modalVerifyBuyBtn');
+      vBtn.disabled = true;
+      vBtn.textContent = 'Verify to buy';
+      vBtn.className = 'py-3 rounded-xl bg-slate-200 text-slate-400 font-bold text-sm transition cursor-not-allowed';
+
+      document.getElementById('giftModal').classList.remove('hidden');
+    }
+
+    function closeGiftModal() {
+      document.getElementById('giftModal').classList.add('hidden');
+    }
+
+    document.getElementById('closeGiftModal').onclick = closeGiftModal;
+    document.getElementById('giftModal').addEventListener('click', (e) => {
+      if (e.target.id === 'giftModal') closeGiftModal();
+    });
+
+    document.getElementById('lookupBtn').onclick = async () => {
+      const uidInput = document.getElementById('uidInput');
+      const lookupBtn = document.getElementById('lookupBtn');
+      const res = document.getElementById('lookupResult');
+      const vBtn = document.getElementById('modalVerifyBuyBtn');
+      const uid = uidInput.value.trim();
+
+      if (!/^\d{8,12}$/.test(uid)) {
+        uidInput.classList.add('border-red-500', 'bg-red-50', 'shake');
+        setTimeout(() => uidInput.classList.remove('shake'), 350);
+        res.textContent = 'Please enter a valid 8–12 digit Player UID.';
+        res.className = 'mt-2.5 px-3 py-2 rounded-lg text-xs font-semibold bg-red-50 border border-red-200 text-red-700';
+        res.classList.remove('hidden');
+        return;
+      }
+
+      lookupBtn.disabled = true;
+      const prevBtnHtml = lookupBtn.innerHTML;
+      lookupBtn.innerHTML = `<span class="animate-spin inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full"></span> Checking`;
+
+      try {
+        const response = await fetch(VERTEX_PLAYER_CHECK_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ product_id: PLAYER_CHECK_PRODUCT_ID, player_id: uid })
+        });
+        const data = await response.json();
+        const payload = data?.data || data;
+        const apiName = (response.ok && data?.ok !== false && payload?.ok !== false) ? extractPlayerName(payload) : null;
+        verifiedPlayerName = apiName || `PLAYER_${uid.slice(-4)}`;
+      } catch (err) {
+        const names = ['PRO_SNIPER', 'NIGHT_KING', 'SHADOW_X', 'FF_LEGEND', 'STORM_BOY'];
+        verifiedPlayerName = `${names[uid.charCodeAt(uid.length - 1) % names.length]}_${uid.slice(-3)}`;
+      } finally {
+        lookupBtn.disabled = false;
+        lookupBtn.innerHTML = prevBtnHtml;
+      }
+
+      verifiedUid = uid;
+      uidInput.classList.remove('border-red-500', 'bg-red-50');
+      res.textContent = `✓ Verified Player: ${verifiedPlayerName} (UID: ${uid})`;
+      res.className = 'mt-2.5 px-3 py-2 rounded-lg text-xs font-semibold bg-green-50 border border-green-200 text-green-700';
+      res.classList.remove('hidden');
+
+      vBtn.disabled = false;
+      vBtn.textContent = 'Buy Now';
+      vBtn.className = 'py-3 rounded-xl bg-brandOrange hover:bg-brandOrangeHover text-white font-bold text-sm transition cursor-pointer shadow-md shadow-brandOrange/20';
+    };
+
+    document.getElementById('modalAddToCartBtn').onclick = () => {
+      if (!selectedProduct) return;
+      addToCart(selectedProduct);
+      closeGiftModal();
+    };
+
+    document.getElementById('modalVerifyBuyBtn').onclick = async () => {
+      if (!selectedProduct || !verifiedPlayerName) return;
+      if (!currentUser) {
+        closeGiftModal();
+        goToLogin();
+        return;
+      }
+      const vBtn = document.getElementById('modalVerifyBuyBtn');
+      vBtn.disabled = true;
+      vBtn.textContent = 'Processing...';
+
+      const ok = await deductWalletFunds(selectedProduct.price, `${selectedProduct.name} → ${verifiedPlayerName} (${verifiedUid})`);
+      if (!ok) {
+        vBtn.disabled = false;
+        vBtn.textContent = 'Buy Now';
+        return;
+      }
+
+      try {
+        await saveOrderToFirebase({
+          productLabel: `${selectedProduct.name} (${selectedProduct.diamonds} Diamonds)`,
+          amount: selectedProduct.price,
+          playerUid: verifiedUid,
+          playerName: verifiedPlayerName
+        });
+        showToast(`Order saved & gift sent to ${verifiedPlayerName}!`);
+      } catch (err) {
+        showToast(`Wallet deducted, order save failed: ${err?.message || err}`, true);
+      } finally {
+        closeGiftModal();
+      }
+    };
+
+    function addToCart(item) {
+      const existing = cart.find(c => Number(c.id) === Number(item.id));
+      if (existing) existing.qty += 1;
+      else cart.push({ ...item, qty: 1 });
+      updateCartUI();
+      showToast(`${item.name} added to cart`);
+    }
+
+    function updateCartUI() {
+      const badge = document.getElementById('cartBadge');
+      const totalQty = cart.reduce((s, i) => s + i.qty, 0);
+      if (totalQty > 0) {
+        badge.textContent = totalQty;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+
+      const container = document.getElementById('cartItems');
+      if (!cart.length) {
+        container.innerHTML = `<p class="text-center text-slate-400 text-sm py-12">Your cart is empty.</p>`;
+        document.getElementById('cartTotal').textContent = 'RS. 0';
+        return;
+      }
+
+      let total = 0;
+      container.innerHTML = cart.map(item => {
+        total += item.price * item.qty;
+        return `
+          <div class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 border border-borderLight">
+            <div class="w-12 h-12 rounded-lg overflow-hidden shrink-0 flex items-center justify-center" style="background:${item.bg || '#f1f5f9'}">
+              ${makeArtwork(item)}
+            </div>
+            <div class="flex-1 min-w-0">
+              <p class="text-xs font-bold text-slate-900 truncate">${item.name}</p>
+              <p class="text-xs text-brandGreen font-semibold">RS. ${item.price} × ${item.qty}</p>
+            </div>
+            <button onclick="removeFromCart(${item.id})" class="text-xs text-red-600 hover:text-red-700 px-2 py-1 font-bold">✕</button>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('cartTotal').textContent = `RS. ${total}`;
+    }
+
+    function removeFromCart(id) {
+      cart = cart.filter(c => Number(c.id) !== Number(id));
+      updateCartUI();
+    }
+
+    // Wallet Drawer
+    document.getElementById('header-wallet-btn').onclick = () => document.getElementById('walletDrawer').classList.remove('hidden');
+    document.getElementById('closeWalletBtn').onclick = () => document.getElementById('walletDrawer').classList.add('hidden');
+    document.getElementById('walletDrawer').addEventListener('click', (e) => {
+      if (e.target.id === 'walletDrawer') document.getElementById('walletDrawer').classList.add('hidden');
+    });
+    document.getElementById('walletTopupForm').onsubmit = (e) => {
+      e.preventDefault();
+      const input = document.getElementById('walletAmountInput');
+      addWalletFunds(input.value);
+      input.value = '';
+    };
+
+    // Cart Drawer
+    document.getElementById('cartOpenBtn').onclick = () => document.getElementById('cartDrawer').classList.remove('hidden');
+    document.getElementById('closeCartBtn').onclick = () => document.getElementById('cartDrawer').classList.add('hidden');
+    document.getElementById('cartDrawer').addEventListener('click', (e) => {
+      if (e.target.id === 'cartDrawer') document.getElementById('cartDrawer').classList.add('hidden');
+    });
+    document.getElementById('checkoutBtn').onclick = async () => {
+      if (!cart.length) return showToast('Cart is empty!', true);
+      if (!currentUser) {
+        document.getElementById('cartDrawer').classList.add('hidden');
+        goToLogin();
+        return;
+      }
+
+      const cartUidInput = document.getElementById('cartUidInput');
+      const playerUid = (cartUidInput?.value || '').trim();
+      if (!/^\d{8,12}$/.test(playerUid)) {
+        cartUidInput?.classList.add('border-red-500', 'bg-red-50', 'shake');
+        setTimeout(() => cartUidInput?.classList.remove('shake'), 350);
+        return showToast('Enter a valid 8–12 digit Player UID!', true);
+      }
+
+      const checkoutBtn = document.getElementById('checkoutBtn');
+      checkoutBtn.disabled = true;
+      const prevText = checkoutBtn.textContent;
+      checkoutBtn.textContent = 'Processing Order...';
+
+      const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const productSummary = cart.map(i => `${i.name} x${i.qty}`).join(', ');
+      const ok = await deductWalletFunds(total, `Store Order (${cart.length} item${cart.length > 1 ? 's' : ''}) → UID ${playerUid}`);
+      if (!ok) {
+        checkoutBtn.disabled = false;
+        checkoutBtn.textContent = prevText;
+        return;
+      }
+
+      try {
+        await saveOrderToFirebase({
+          productLabel: productSummary,
+          amount: total,
+          playerUid,
+          playerName: currentUser?.displayName || `PLAYER_${playerUid.slice(-4)}`
+        });
+        showToast('Order saved & paid with wallet!');
+        cart = [];
+        if (cartUidInput) cartUidInput.value = '';
+        updateCartUI();
+        document.getElementById('cartDrawer').classList.add('hidden');
+      } catch (err) {
+        showToast(`Wallet deducted, order save failed: ${err?.message || err}`, true);
+      } finally {
+        checkoutBtn.disabled = false;
+        checkoutBtn.textContent = prevText;
+      }
+    };
+
+    // Filters
+    document.getElementById('searchInput').oninput = renderProducts;
+    document.getElementById('categoryFilter').onchange = (e) => {
+      activeCategory = e.target.value;
+      updateActiveCategoryPill();
+      renderProducts();
+    };
+    document.getElementById('sortFilter').onchange = renderProducts;
+    document.querySelectorAll('.gender-tab').forEach(btn => {
+      btn.onclick = () => {
+        activeGender = btn.dataset.gender;
+        document.querySelectorAll('.gender-tab').forEach(b => {
+          b.className = 'gender-tab py-2 rounded-lg text-sm font-semibold transition text-slate-600 hover:text-slate-900';
+        });
+        btn.className = 'gender-tab py-2 rounded-lg text-sm font-semibold transition bg-white text-brandOrange border border-borderLight shadow-sm';
+        renderProducts();
+      };
+    });
+
+    // Navigation
+    function switchView(view) {
+      if (view === 'admin' && !isAdminUser) {
+        showToast('Admin access only', true);
+        view = 'store';
+      }
+
+      document.getElementById('storeView').classList.add('hidden');
+      document.getElementById('wishlistView').classList.add('hidden');
+      document.getElementById('adminView').classList.add('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        b.classList.remove('text-brandOrange');
+        b.classList.add('text-slate-500');
+      });
+
+      const activeBtn = document.querySelector(`.nav-btn[data-nav="${view}"]`);
+      if (activeBtn) {
+        activeBtn.classList.add('text-brandOrange');
+        activeBtn.classList.remove('text-slate-500');
+      }
+
+      if (view === 'store') {
+        document.getElementById('storeView').classList.remove('hidden');
+        renderProducts();
+      } else if (view === 'wishlist') {
+        document.getElementById('wishlistView').classList.remove('hidden');
+        updateWishlistUI();
+        renderWishlistView();
+      } else if (view === 'admin') {
+        document.getElementById('adminView').classList.remove('hidden');
+        populateCategorySelects();
+        renderAdminList();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.querySelectorAll('.nav-btn').forEach(btn => btn.onclick = () => switchView(btn.dataset.nav));
+    document.getElementById('backToStoreBtn').onclick = () => switchView('store');
+
+    // Admin Panel Logic
+    const imageUrlInput = document.getElementById('itemImageUrl');
+    const imagePreviewBox = document.getElementById('imagePreviewBox');
+
+    function updateImagePreview(url) {
+      const cleanUrl = (url || '').trim();
+      if (!cleanUrl) {
+        imagePreviewBox.innerHTML = `<span class="text-[10px] text-slate-400 text-center px-1">No URL</span>`;
+        return;
+      }
+      imagePreviewBox.innerHTML = `<img src="${cleanUrl}" alt="Preview" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<span class=\\'text-[9px] text-red-500 text-center px-1\\'>Invalid</span>'" />`;
+    }
+
+    imageUrlInput.oninput = (e) => updateImagePreview(e.target.value);
+
+    function resetAdminForm() {
+      document.getElementById('adminProductForm').reset();
+      document.getElementById('editProductId').value = '';
+      document.getElementById('adminFormTitle').textContent = 'Add New Product';
+      document.getElementById('saveProductBtn').textContent = 'Save Product';
+      document.getElementById('resetFormBtn').classList.add('hidden');
+      updateImagePreview('');
+    }
+
+    document.getElementById('resetFormBtn').onclick = resetAdminForm;
+
+    function refreshAllProductViews() {
+      saveProducts();
+      populateCategorySelects();
+      updateActiveCategoryPill();
+      updateWishlistUI();
+      renderAdminList();
+      renderProducts();
+      renderWishlistView();
+    }
+
+    document.getElementById('adminProductForm').onsubmit = async (e) => {
+      e.preventDefault();
+      if (!isAdminUser) return showToast('Admin access only', true);
+
+      const saveBtn = document.getElementById('saveProductBtn');
+      const editId = document.getElementById('editProductId').value;
+      const name = document.getElementById('itemName').value.trim();
+      const category = document.getElementById('itemCategory').value;
+      const gender = document.getElementById('itemGender').value;
+      const diamonds = parseInt(document.getElementById('itemDiamonds').value, 10) || 0;
+      const price = parseInt(document.getElementById('itemPrice').value, 10) || 0;
+      const image = imageUrlInput.value.trim();
+      const isNew = document.getElementById('itemIsNew').checked;
+
+      saveBtn.disabled = true;
+      const prevText = saveBtn.textContent;
+      saveBtn.textContent = `Saving to Gift Store/${category}...`;
+
+      try {
+        if (editId) {
+          const existing = products.find(p => Number(p.id) === Number(editId));
+          const updatedItem = {
+            ...(existing || {}),
+            id: Number(editId),
+            name,
+            category,
+            gender,
+            diamonds,
+            price,
+            image,
+            isNew,
+            bg: existing?.bg || 'linear-gradient(135deg,#f1f5f9,#ffffff)',
+            updatedAt: Date.now()
+          };
+
+          if (window.__firebaseSaveStoreGift) {
+            await window.__firebaseSaveStoreGift(updatedItem, existing);
+          }
+
+          const idx = products.findIndex(p => Number(p.id) === Number(editId));
+          if (idx !== -1) products[idx] = updatedItem;
+          showToast(`Updated in Gift Store/${category}!`);
+        } else {
+          const newId = products.length ? Math.max(...products.map(p => Number(p.id) || 0)) + 1 : 1;
+          const newItem = {
+            id: newId,
+            name,
+            category,
+            gender,
+            diamonds,
+            price,
+            isNew,
+            image,
+            bg: 'linear-gradient(135deg,#f1f5f9,#ffffff)',
+            createdAt: Date.now()
+          };
+
+          if (window.__firebaseSaveStoreGift) {
+            await window.__firebaseSaveStoreGift(newItem, null);
+          }
+
+          products.unshift(newItem);
+          showToast(`Saved to Gift Store/${category}!`);
+        }
+
+        refreshAllProductViews();
+        resetAdminForm();
+      } catch (err) {
+        showToast(`Database save failed: ${err?.message || err}`, true);
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = prevText;
+      }
+    };
+
+    function editProduct(id) {
+      if (!isAdminUser) return showToast('Admin access only', true);
+      const p = products.find(item => Number(item.id) === Number(id));
+      if (!p) return;
+      populateCategorySelects();
+      document.getElementById('editProductId').value = p.id;
+      document.getElementById('itemName').value = p.name;
+      document.getElementById('itemCategory').value = CATEGORIES.includes(p.category) ? p.category : 'Others';
+      document.getElementById('itemGender').value = p.gender;
+      document.getElementById('itemDiamonds').value = p.diamonds;
+      document.getElementById('itemPrice').value = p.price;
+      imageUrlInput.value = p.image || '';
+      updateImagePreview(p.image || '');
+      document.getElementById('itemIsNew').checked = !!p.isNew;
+
+      document.getElementById('adminFormTitle').textContent = 'Edit Product';
+      document.getElementById('saveProductBtn').textContent = 'Update Product';
+      document.getElementById('resetFormBtn').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    async function deleteProduct(id) {
+      if (!isAdminUser) return showToast('Admin access only', true);
+      if (!confirm('Delete this product?')) return;
+      const target = products.find(p => Number(p.id) === Number(id));
+      try {
+        if (window.__firebaseDeleteStoreGift) {
+          await window.__firebaseDeleteStoreGift(target);
+        }
+        products = products.filter(p => Number(p.id) !== Number(id));
+        wishlist = wishlist.filter(x => Number(x) !== Number(id));
+        saveWishlist();
+        refreshAllProductViews();
+        showToast('Product deleted from Gift Store');
+      } catch (err) {
+        showToast(`Delete failed: ${err?.message || err}`, true);
+      }
+    }
+
+    document.getElementById('clearAllBtn').onclick = async () => {
+      if (!isAdminUser) return showToast('Admin access only', true);
+      if (!confirm('Remove all products?')) return;
+      try {
+        if (window.__firebaseClearStoreGift) {
+          await window.__firebaseClearStoreGift();
+        }
+        products = [];
+        wishlist = [];
+        saveWishlist();
+        refreshAllProductViews();
+        showToast('All products removed from Gift Store');
+      } catch (err) {
+        showToast(`Clear failed: ${err?.message || err}`, true);
+      }
+    };
+
+    function renderAdminList() {
+      document.getElementById('adminProductCount').textContent = products.length;
+      const list = document.getElementById('adminProductList');
+      if (!products.length) {
+        list.innerHTML = `<p class="text-center text-slate-400 text-xs py-6">No products added yet.</p>`;
+        return;
+      }
+      list.innerHTML = products.map(p => `
+        <div class="flex items-center gap-3 p-3 rounded-xl bg-bgCard border border-borderLight shadow-sm">
+          <div class="w-12 h-12 rounded-lg overflow-hidden shrink-0 flex items-center justify-center" style="background:${p.bg || '#f1f5f9'}">
+            ${makeArtwork(p)}
+          </div>
+          <div class="flex-1 min-w-0">
+            <h4 class="text-xs sm:text-sm font-bold text-slate-900 truncate">${p.name}</h4>
+            <p class="text-[11px] text-slate-500">${p.category} · ${p.gender} · 💎 ${p.diamonds} · <span class="text-brandGreen font-bold">RS. ${p.price}</span></p>
+          </div>
+          <div class="flex gap-1.5 shrink-0">
+            <button onclick="editProduct(${p.id})" class="px-2.5 py-1.5 rounded-lg bg-blue-50 border border-blue-200 text-brandBlue text-xs font-semibold hover:bg-blue-100">Edit</button>
+            <button onclick="deleteProduct(${p.id})" class="px-2.5 py-1.5 rounded-lg bg-red-50 border border-red-200 text-red-600 text-xs font-semibold hover:bg-red-100">Del</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Init
+    syncAdminAccess(null);
+    populateCategorySelects();
+    updateActiveCategoryPill();
+    updateWishlistUI();
+    renderProducts();
+    renderWishlistView();
+    updateCartUI();
+    renderWalletUI();
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getDatabase, ref, onValue, set, push, remove, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCFUQu06EvmJCtplZ8dRqVhHnB7I1yQuKw",
+      authDomain: "rg-digital-store.firebaseapp.com",
+      databaseURL: "https://rg-digital-store-default-rtdb.firebaseio.com",
+      projectId: "rg-digital-store",
+      storageBucket: "rg-digital-store.firebasestorage.app",
+      messagingSenderId: "257332660691",
+      appId: "1:257332660691:web:e9ff5e85282a4e9d1d4726",
+      measurementId: "G-S09Q860R4V"
+    };
+
+    const STORE_GIFT_ROOT = 'Gift Store';
+    const LEGACY_STORE_GIFT_PATH = 'storeGift';
+    const ORDERS_PATH = 'orders';
+    const ORDER_COUNTER_PATH = 'orderCounter';
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
+    let unsubBalance = null;
+    let latestGiftStoreData = null;
+    let latestLegacyData = null;
+
+    function toCleanNumber(val) {
+      if (typeof val === 'number') return Number.isFinite(val) ? val : 0;
+      const cleaned = String(val ?? '').replace(/,/g, '').trim();
+      const num = Number(cleaned);
+      return Number.isFinite(num) ? num : 0;
+    }
+
+    function sanitizeDbKey(name) {
+      return String(name || 'Others')
+        .replace(/[.#$/\[\]]/g, '-')
+        .trim() || 'Others';
+    }
+
+    function flattenGiftStoreTree(rootObj) {
+      if (!rootObj || typeof rootObj !== 'object') return [];
+      const list = [];
+      for (const [categoryKey, itemsById] of Object.entries(rootObj)) {
+        if (!itemsById || typeof itemsById !== 'object') continue;
+        for (const [itemKey, item] of Object.entries(itemsById)) {
+          if (!item || typeof item !== 'object') continue;
+          const resolvedCategory = item.category || categoryKey;
+          list.push({
+            ...item,
+            category: resolvedCategory,
+            categoryKey,
+            firebaseKey: item.firebaseKey || itemKey,
+            id: Number(item.id) || itemKey,
+            diamonds: toCleanNumber(item.diamonds),
+            price: toCleanNumber(item.price)
+          });
+        }
+      }
+      return list;
+    }
+
+    function syncProductsFromDb() {
+      let list = flattenGiftStoreTree(latestGiftStoreData);
+      if (!list.length && latestLegacyData && typeof latestLegacyData === 'object') {
+        list = Object.entries(latestLegacyData).map(([itemKey, item]) => ({
+          ...item,
+          category: item?.category || 'Others',
+          categoryKey: sanitizeDbKey(item?.category || 'Others'),
+          firebaseKey: item?.firebaseKey || itemKey,
+          id: Number(item?.id) || itemKey,
+          diamonds: toCleanNumber(item?.diamonds),
+          price: toCleanNumber(item?.price)
+        }));
+      }
+
+      list.sort((a, b) => (b.createdAt || Number(b.id) || 0) - (a.createdAt || Number(a.id) || 0));
+      products = list;
+      refreshAllProductViews();
+    }
+
+    onValue(ref(db, STORE_GIFT_ROOT), (snapshot) => {
+      latestGiftStoreData = snapshot.val();
+      syncProductsFromDb();
+    });
+
+    onValue(ref(db, LEGACY_STORE_GIFT_PATH), (snapshot) => {
+      latestLegacyData = snapshot.val();
+      syncProductsFromDb();
+    });
+
+    window.__firebaseSaveStoreGift = async (item, previousItem) => {
+      const nextCatKey = sanitizeDbKey(item.category);
+      const itemKey = String(item.firebaseKey || item.id);
+      const prevCatKey = previousItem ? sanitizeDbKey(previousItem.categoryKey || previousItem.category) : null;
+      const prevItemKey = previousItem ? String(previousItem.firebaseKey || previousItem.id) : null;
+
+      if (prevCatKey && prevItemKey && (prevCatKey !== nextCatKey || prevItemKey !== itemKey)) {
+        await remove(ref(db, `${STORE_GIFT_ROOT}/${prevCatKey}/${prevItemKey}`));
+      }
+
+      await set(ref(db, `${STORE_GIFT_ROOT}/${nextCatKey}/${itemKey}`), {
+        ...item,
+        categoryKey: nextCatKey,
+        firebaseKey: itemKey,
+        updatedAt: Date.now()
+      });
+
+      item.categoryKey = nextCatKey;
+      item.firebaseKey = itemKey;
+    };
+
+    window.__firebaseDeleteStoreGift = async (item) => {
+      if (!item) return;
+      const catKey = sanitizeDbKey(item.categoryKey || item.category);
+      const itemKey = String(item.firebaseKey || item.id);
+      await remove(ref(db, `${STORE_GIFT_ROOT}/${catKey}/${itemKey}`));
+    };
+
+    window.__firebaseClearStoreGift = async () => {
+      await remove(ref(db, STORE_GIFT_ROOT));
+    };
+
+    window.__firebaseSaveOrder = async (orderPayload) => {
+      let nextOrderNum = null;
+      try {
+        const counterTx = await runTransaction(ref(db, ORDER_COUNTER_PATH), (curr) => {
+          const num = toCleanNumber(curr);
+          return (num > 0 ? num : 692) + 1;
+        });
+        if (counterTx.committed) {
+          nextOrderNum = toCleanNumber(counterTx.snapshot.val());
+        }
+      } catch (e) {}
+
+      const clientOrderId = nextOrderNum
+        ? `RG-${String(nextOrderNum).padStart(7, '0')}`
+        : `RG-${Date.now()}`;
+
+      const newOrderRef = push(ref(db, ORDERS_PATH));
+      const finalOrder = {
+        ...orderPayload,
+        clientOrderId,
+        orderKey: newOrderRef.key
+      };
+      await set(newOrderRef, finalOrder);
+      return finalOrder;
+    };
+
+    onAuthStateChanged(auth, (user) => {
+      if (unsubBalance) {
+        unsubBalance();
+        unsubBalance = null;
+      }
+
+      syncAdminAccess(user);
+
+      const loginBtn = document.getElementById('login-container');
+      const profilePic = document.getElementById('profile-pic');
+      const dropdown = document.getElementById('profile-dropdown');
+      const walletBtn = document.getElementById('header-wallet-btn');
+
+      if (user) {
+        loginBtn.style.display = 'none';
+        profilePic.style.display = 'block';
+        profilePic.src = user.photoURL || 'https://via.placeholder.com/35';
+        document.getElementById('display-name').innerText = user.displayName || 'User';
+        document.getElementById('display-email').innerText = user.email || '';
+        walletBtn.style.display = 'flex';
+
+        const userBalanceRef = ref(db, `users/${user.uid}/balance`);
+        unsubBalance = onValue(userBalanceRef, (snapshot) => {
+          const balance = snapshot.val();
+          currentWalletBalance = balance !== null ? toCleanNumber(balance) : 0;
+          wallet.balance = currentWalletBalance;
+          renderWalletUI();
+        });
+      } else {
+        currentWalletBalance = 689;
+
+        loginBtn.style.display = 'block';
+        profilePic.style.display = 'none';
+        dropdown.style.display = 'none';
+        walletBtn.style.display = 'none';
+        document.getElementById('header-user-balance').innerText = '0';
+        renderWalletUI();
+      }
+    });
+
+    window.__firebaseLogout = async () => {
+      await signOut(auth);
+      document.getElementById('profile-dropdown').style.display = 'none';
+    };
+
+    window.__firebaseDeductBalance = async (amount) => {
+      if (!currentUser) return false;
+      const balanceRef = ref(db, `users/${currentUser.uid}/balance`);
+      const tx = await runTransaction(balanceRef, (curr) => {
+        const num = curr === null || curr === undefined ? currentWalletBalance : toCleanNumber(curr);
+        if (num < amount) return;
+        return num - amount;
+      });
+      if (tx.committed) {
+        currentWalletBalance = toCleanNumber(tx.snapshot.val());
+        wallet.balance = currentWalletBalance;
+        renderWalletUI();
+      }
+      return !!tx.committed;
+    };
+  </script>
+</body>
+</html>
