@@ -461,6 +461,77 @@
     </div>
   </div>
 
+  <!-- Confirm Checkout Modal (Free Fire Style) -->
+  <div id="checkoutModal" class="hidden fixed inset-0 z-[55] modal-backdrop flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-2xl bg-white border border-borderLight shadow-2xl p-5 relative">
+      <button type="button" onclick="closeCheckoutModal()" class="absolute top-4 right-4 w-8 h-8 rounded-lg bg-slate-100 text-slate-600 hover:text-slate-900 flex items-center justify-center font-bold">✕</button>
+      <h3 class="text-lg font-bold text-center text-slate-900">Confirm Checkout</h3>
+      <p class="text-xs text-center text-slate-500 mt-0.5 mb-4">Pay securely using your account balance</p>
+
+      <div class="rounded-xl bg-slate-50 border border-borderLight p-3 mb-4 text-xs space-y-2">
+        <div class="flex justify-between">
+          <span class="font-semibold text-slate-800">Your account balance</span>
+          <span class="font-bold text-slate-900">Rs. <span id="modal-user-balance">689</span></span>
+        </div>
+        <div class="flex justify-between">
+          <span class="font-semibold text-slate-800">Required to buy product</span>
+          <span class="font-bold text-red-600">Rs. <span id="modal-required-amount">0</span></span>
+        </div>
+      </div>
+
+      <div class="rounded-xl bg-slate-50 border border-borderLight p-3 mb-4 text-xs space-y-1.5">
+        <div class="flex justify-between">
+          <span class="text-slate-500">Account/UID:</span>
+          <span id="modal-checkout-uid" class="font-semibold text-slate-900">-</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-500">Selected Pack:</span>
+          <span id="modal-checkout-item" class="font-semibold text-slate-900 text-right max-w-[200px] truncate">-</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-500">Amount Due:</span>
+          <span id="modal-checkout-total" class="font-bold text-amber-500">-</span>
+        </div>
+      </div>
+
+      <button id="confirm-pay-btn" type="button" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm transition shadow-md">
+        Pay from Balance
+      </button>
+    </div>
+  </div>
+
+  <!-- Order Success Receipt Modal (Free Fire Style) -->
+  <div id="successModal" class="hidden fixed inset-0 z-[60] modal-backdrop flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-2xl bg-white border border-borderLight shadow-2xl p-6 text-center">
+      <div class="w-16 h-16 rounded-full bg-emerald-500 text-white text-2xl font-extrabold flex items-center justify-center mx-auto mb-4">✓</div>
+      <h3 class="text-xl font-bold text-slate-900 mb-1">Order Placed!</h3>
+      <p class="text-xs text-slate-600 mb-4">Your order has been saved successfully.</p>
+
+      <div class="rounded-xl bg-slate-50 border border-dashed border-slate-300 p-3 text-xs text-left space-y-1.5 mb-5">
+        <div class="flex justify-between">
+          <span class="text-slate-500">Game ID:</span>
+          <span id="receipt-uid" class="font-semibold text-slate-900">-</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-500">Item:</span>
+          <span id="receipt-item" class="font-semibold text-slate-900 text-right max-w-[190px] truncate">-</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-500">Order ID:</span>
+          <span id="receipt-orderid" class="font-bold text-brandBlue">-</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-500">Status:</span>
+          <span id="receipt-status" class="font-bold text-amber-500">pending</span>
+        </div>
+      </div>
+
+      <button type="button" onclick="closeSuccessModal()" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition">
+        Done
+      </button>
+    </div>
+  </div>
+
   <!-- Slide-over Wallet Drawer -->
   <div id="walletDrawer" class="hidden fixed inset-0 z-50 modal-backdrop flex justify-end">
     <div class="w-full max-w-sm bg-white h-full border-l border-borderLight flex flex-col shadow-2xl">
@@ -564,6 +635,7 @@
     let selectedProduct = null;
     let verifiedPlayerName = '';
     let verifiedUid = '';
+    let pendingOrderContext = null;
 
     function toCleanNumber(val) {
       if (typeof val === 'number') return Number.isFinite(val) ? val : 0;
@@ -578,40 +650,34 @@
         .trim() || 'Others';
     }
 
-    function formatOrderDateTime(now = new Date()) {
-      const dd = String(now.getDate()).padStart(2, '0');
-      const mm = String(now.getMonth() + 1).padStart(2, '0');
-      const yyyy = now.getFullYear();
-      const hh = String(now.getHours()).padStart(2, '0');
-      const min = String(now.getMinutes()).padStart(2, '0');
-      const ss = String(now.getSeconds()).padStart(2, '0');
-      return {
-        date: `${dd}/${mm}/${yyyy}`,
-        time: `${hh}:${min}:${ss}`,
-        timestamp: now.getTime()
-      };
+    function closeCheckoutModal() {
+      document.getElementById('checkoutModal').classList.add('hidden');
+      pendingOrderContext = null;
     }
 
-    async function saveOrderToFirebase({ productLabel, amount, playerUid, playerName }) {
-      const dt = formatOrderDateTime();
-      const payload = {
-        amountDue: String(Math.round(Number(amount) || 0)),
-        apiOrderId: '',
-        clientOrderId: '',
-        date: dt.date,
-        email: currentUser?.email || '',
-        name: playerName || currentUser?.displayName || 'Customer',
-        product: productLabel,
-        status: 'pending',
-        time: dt.time,
-        timestamp: dt.timestamp,
-        uid: String(playerUid || ''),
-        userId: currentUser?.uid || '',
-        webhookMessage: ''
-      };
+    function closeSuccessModal() {
+      document.getElementById('successModal').classList.add('hidden');
+    }
 
-      if (window.__firebaseSaveOrder) {
-        return await window.__firebaseSaveOrder(payload);
+    function openCheckoutModal({ productLabel, amount, playerUid, playerName, source }) {
+      pendingOrderContext = { productLabel, amount: toCleanNumber(amount), playerUid, playerName, source };
+      document.getElementById('modal-user-balance').innerText = toCleanNumber(currentWalletBalance).toLocaleString('en-US');
+      document.getElementById('modal-required-amount').innerText = toCleanNumber(amount).toLocaleString('en-US');
+      document.getElementById('modal-checkout-uid').innerText = playerUid;
+      document.getElementById('modal-checkout-item').innerText = productLabel;
+      document.getElementById('modal-checkout-total').innerText = 'Rs ' + toCleanNumber(amount);
+      document.getElementById('checkoutModal').classList.remove('hidden');
+    }
+
+    async function placeOrderFreeFireStyle({ productLabel, amount, playerUid, playerName }) {
+      const cleanAmt = toCleanNumber(amount);
+      if (window.__firebasePlaceOrder) {
+        return await window.__firebasePlaceOrder({
+          productLabel,
+          amount: cleanAmt,
+          playerUid,
+          playerName
+        });
       }
       return null;
     }
@@ -898,6 +964,7 @@
       document.getElementById('header-user-balance').innerText = numBal;
       document.getElementById('walletBalanceDisplay').textContent = formatted;
       document.getElementById('cartWalletBalance').textContent = formatted;
+      document.getElementById('modal-user-balance').innerText = numBal.toLocaleString('en-US');
 
       const historyEl = document.getElementById('walletHistory');
       if (!wallet.history.length) {
@@ -934,44 +1001,6 @@
       saveWallet();
       renderWalletUI();
       showToast(`RS. ${rounded} added to wallet`);
-    }
-
-    async function deductWalletFunds(amount, label) {
-      const value = Math.round(Number(amount) || 0);
-      if (currentUser && window.__firebaseDeductBalance) {
-        const ok = await window.__firebaseDeductBalance(value);
-        if (!ok) {
-          showToast(`Insufficient wallet balance! Need RS. ${value}`, true);
-          return false;
-        }
-        wallet.history.unshift({
-          type: 'debit',
-          amount: value,
-          label,
-          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-        });
-        wallet.history = wallet.history.slice(0, 20);
-        saveWallet();
-        renderWalletUI();
-        return true;
-      }
-
-      if (value > currentWalletBalance) {
-        showToast(`Insufficient wallet balance! Need RS. ${value}`, true);
-        return false;
-      }
-      currentWalletBalance -= value;
-      wallet.balance = currentWalletBalance;
-      wallet.history.unshift({
-        type: 'debit',
-        amount: value,
-        label,
-        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-      });
-      wallet.history = wallet.history.slice(0, 20);
-      saveWallet();
-      renderWalletUI();
-      return true;
     }
 
     function showToast(msg, isError = false) {
@@ -1184,36 +1213,75 @@
       closeGiftModal();
     };
 
-    document.getElementById('modalVerifyBuyBtn').onclick = async () => {
+    document.getElementById('modalVerifyBuyBtn').onclick = () => {
       if (!selectedProduct || !verifiedPlayerName) return;
       if (!currentUser) {
         closeGiftModal();
         goToLogin();
         return;
       }
-      const vBtn = document.getElementById('modalVerifyBuyBtn');
-      vBtn.disabled = true;
-      vBtn.textContent = 'Processing...';
-
-      const ok = await deductWalletFunds(selectedProduct.price, `${selectedProduct.name} → ${verifiedPlayerName} (${verifiedUid})`);
-      if (!ok) {
-        vBtn.disabled = false;
-        vBtn.textContent = 'Buy Now';
+      const priceNum = toCleanNumber(selectedProduct.price);
+      if (currentWalletBalance < priceNum) {
+        showToast(`Insufficient wallet balance! Need RS. ${priceNum}`, true);
         return;
       }
+      openCheckoutModal({
+        productLabel: selectedProduct.name,
+        amount: priceNum,
+        playerUid: verifiedUid,
+        playerName: verifiedPlayerName,
+        source: 'gift'
+      });
+    };
+
+    document.getElementById('confirm-pay-btn').onclick = async () => {
+      if (!currentUser || !pendingOrderContext) return;
+      const ctx = { ...pendingOrderContext };
+      const payBtn = document.getElementById('confirm-pay-btn');
+      payBtn.disabled = true;
+      const prevHtml = payBtn.innerHTML;
+      payBtn.innerHTML = `Saving Order...`;
 
       try {
-        await saveOrderToFirebase({
-          productLabel: `${selectedProduct.name} (${selectedProduct.diamonds} Diamonds)`,
-          amount: selectedProduct.price,
-          playerUid: verifiedUid,
-          playerName: verifiedPlayerName
+        const result = await placeOrderFreeFireStyle(ctx);
+        if (!result || !result.ok) {
+          showToast(`Insufficient wallet balance! Need RS. ${ctx.amount}`, true);
+          closeCheckoutModal();
+          return;
+        }
+
+        wallet.history.unshift({
+          type: 'debit',
+          amount: ctx.amount,
+          label: `${ctx.productLabel} (${ctx.playerUid})`,
+          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
         });
-        showToast(`Order saved & gift sent to ${verifiedPlayerName}!`);
-      } catch (err) {
-        showToast(`Wallet deducted, order save failed: ${err?.message || err}`, true);
-      } finally {
+        wallet.history = wallet.history.slice(0, 20);
+        saveWallet();
+        renderWalletUI();
+
+        closeCheckoutModal();
         closeGiftModal();
+
+        if (ctx.source === 'cart') {
+          cart = [];
+          const cartUidInput = document.getElementById('cartUidInput');
+          if (cartUidInput) cartUidInput.value = '';
+          updateCartUI();
+          document.getElementById('cartDrawer').classList.add('hidden');
+        }
+
+        document.getElementById('receipt-uid').innerText = ctx.playerUid;
+        document.getElementById('receipt-item').innerText = ctx.productLabel;
+        document.getElementById('receipt-orderid').innerText = '#' + result.serialNumber;
+        document.getElementById('receipt-status').innerText = 'pending';
+        document.getElementById('successModal').classList.remove('hidden');
+        showToast('Order placed successfully!');
+      } catch (err) {
+        showToast(`Error placing order: ${err?.message || err}`, true);
+      } finally {
+        payBtn.disabled = false;
+        payBtn.innerHTML = prevHtml;
       }
     };
 
@@ -1286,7 +1354,7 @@
     document.getElementById('cartDrawer').addEventListener('click', (e) => {
       if (e.target.id === 'cartDrawer') document.getElementById('cartDrawer').classList.add('hidden');
     });
-    document.getElementById('checkoutBtn').onclick = async () => {
+    document.getElementById('checkoutBtn').onclick = () => {
       if (!cart.length) return showToast('Cart is empty!', true);
       if (!currentUser) {
         document.getElementById('cartDrawer').classList.add('hidden');
@@ -1302,38 +1370,19 @@
         return showToast('Enter a valid 8–12 digit Player UID!', true);
       }
 
-      const checkoutBtn = document.getElementById('checkoutBtn');
-      checkoutBtn.disabled = true;
-      const prevText = checkoutBtn.textContent;
-      checkoutBtn.textContent = 'Processing Order...';
-
       const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
-      const productSummary = cart.map(i => `${i.name} x${i.qty}`).join(', ');
-      const ok = await deductWalletFunds(total, `Store Order (${cart.length} item${cart.length > 1 ? 's' : ''}) → UID ${playerUid}`);
-      if (!ok) {
-        checkoutBtn.disabled = false;
-        checkoutBtn.textContent = prevText;
-        return;
+      if (currentWalletBalance < total) {
+        return showToast(`Insufficient wallet balance! Need RS. ${total}`, true);
       }
 
-      try {
-        await saveOrderToFirebase({
-          productLabel: productSummary,
-          amount: total,
-          playerUid,
-          playerName: currentUser?.displayName || `PLAYER_${playerUid.slice(-4)}`
-        });
-        showToast('Order saved & paid with wallet!');
-        cart = [];
-        if (cartUidInput) cartUidInput.value = '';
-        updateCartUI();
-        document.getElementById('cartDrawer').classList.add('hidden');
-      } catch (err) {
-        showToast(`Wallet deducted, order save failed: ${err?.message || err}`, true);
-      } finally {
-        checkoutBtn.disabled = false;
-        checkoutBtn.textContent = prevText;
-      }
+      const productSummary = cart.map(i => `${i.name} x${i.qty}`).join(', ');
+      openCheckoutModal({
+        productLabel: productSummary,
+        amount: total,
+        playerUid,
+        playerName: currentUser?.displayName || 'Unknown',
+        source: 'cart'
+      });
     };
 
     // Filters
@@ -1722,30 +1771,95 @@
       await remove(ref(db, STORE_GIFT_ROOT));
     };
 
-    window.__firebaseSaveOrder = async (orderPayload) => {
-      let nextOrderNum = null;
-      try {
-        const counterTx = await runTransaction(ref(db, ORDER_COUNTER_PATH), (curr) => {
-          const num = toCleanNumber(curr);
-          return (num > 0 ? num : 692) + 1;
-        });
-        if (counterTx.committed) {
-          nextOrderNum = toCleanNumber(counterTx.snapshot.val());
-        }
-      } catch (e) {}
+    async function recordWalletDebit({ uid, email, amount, beforeBalance, afterBalance, reason, orderId, serialNumber }) {
+      const txRef = push(ref(db, 'walletTransactions'));
+      const now = new Date();
+      await set(txRef, {
+        txKey: txRef.key,
+        userId: uid,
+        uid: uid,
+        email: email || '',
+        type: 'debit',
+        amount: toCleanNumber(amount),
+        beforeBalance: toCleanNumber(beforeBalance),
+        afterBalance: toCleanNumber(afterBalance),
+        reason,
+        orderId: orderId || '',
+        serialNumber: serialNumber || 0,
+        date: now.toLocaleDateString(),
+        time: now.toLocaleTimeString(),
+        timestamp: Date.now()
+      });
+      return txRef.key;
+    }
 
-      const clientOrderId = nextOrderNum
-        ? `RG-${String(nextOrderNum).padStart(7, '0')}`
-        : `RG-${Date.now()}`;
+    window.__firebasePlaceOrder = async ({ productLabel, amount, playerUid, playerName }) => {
+      if (!currentUser) return { ok: false, reason: 'unauthenticated' };
 
-      const newOrderRef = push(ref(db, ORDERS_PATH));
-      const finalOrder = {
-        ...orderPayload,
-        clientOrderId,
-        orderKey: newOrderRef.key
-      };
-      await set(newOrderRef, finalOrder);
-      return finalOrder;
+      const itemPriceNum = toCleanNumber(amount);
+      const startingBalanceSnapshot = currentWalletBalance;
+      const balanceRef = ref(db, `users/${currentUser.uid}/balance`);
+
+      const txResult = await runTransaction(balanceRef, (currentBal) => {
+        const numericBal = (currentBal === null || currentBal === undefined)
+          ? startingBalanceSnapshot
+          : toCleanNumber(currentBal);
+        if (numericBal < itemPriceNum) return;
+        return numericBal - itemPriceNum;
+      });
+
+      if (!txResult.committed) {
+        return { ok: false, reason: 'insufficient' };
+      }
+
+      const afterDebitBalance = toCleanNumber(txResult.snapshot.val());
+      const beforeDebitBalance = afterDebitBalance + itemPriceNum;
+      currentWalletBalance = afterDebitBalance;
+      wallet.balance = afterDebitBalance;
+      renderWalletUI();
+
+      const counterTx = await runTransaction(ref(db, ORDER_COUNTER_PATH), (currentCounter) => {
+        return toCleanNumber(currentCounter) + 1;
+      });
+      const serialNumber = toCleanNumber(counterTx.snapshot.val()) || 1;
+
+      const orderRef = push(ref(db, ORDERS_PATH));
+      const orderKey = orderRef.key;
+      const now = new Date();
+
+      await set(orderRef, {
+        orderKey,
+        serialNumber,
+        date: now.toLocaleDateString(),
+        time: now.toLocaleTimeString(),
+        timestamp: Date.now(),
+        email: currentUser.email || '',
+        name: currentUser.displayName || 'User',
+        userId: currentUser.uid,
+        product: productLabel,
+        amountDue: itemPriceNum,
+        debitedAmount: itemPriceNum,
+        beforeBalance: beforeDebitBalance,
+        afterBalance: afterDebitBalance,
+        uid: String(playerUid || ''),
+        player_name: playerName || 'Unknown',
+        clientOrderId: serialNumber,
+        paymentMethod: 'Wallet Balance',
+        status: 'pending'
+      });
+
+      await recordWalletDebit({
+        uid: currentUser.uid,
+        email: currentUser.email || '',
+        amount: itemPriceNum,
+        beforeBalance: beforeDebitBalance,
+        afterBalance: afterDebitBalance,
+        reason: `Gift Store (${playerUid}) - ${productLabel}`,
+        orderId: orderKey,
+        serialNumber
+      });
+
+      return { ok: true, orderKey, serialNumber, afterDebitBalance };
     };
 
     onAuthStateChanged(auth, (user) => {
@@ -1791,22 +1905,6 @@
     window.__firebaseLogout = async () => {
       await signOut(auth);
       document.getElementById('profile-dropdown').style.display = 'none';
-    };
-
-    window.__firebaseDeductBalance = async (amount) => {
-      if (!currentUser) return false;
-      const balanceRef = ref(db, `users/${currentUser.uid}/balance`);
-      const tx = await runTransaction(balanceRef, (curr) => {
-        const num = curr === null || curr === undefined ? currentWalletBalance : toCleanNumber(curr);
-        if (num < amount) return;
-        return num - amount;
-      });
-      if (tx.committed) {
-        currentWalletBalance = toCleanNumber(tx.snapshot.val());
-        wallet.balance = currentWalletBalance;
-        renderWalletUI();
-      }
-      return !!tx.committed;
     };
   </script>
 </body>
