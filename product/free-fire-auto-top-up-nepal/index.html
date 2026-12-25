@@ -127,8 +127,47 @@
         
         .bottom-drawer { margin-top: 20px; background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 16px; box-shadow: 0 4px 6px rgba(0,0,0,0.02); }
         .drawer-inner { max-width: 600px; margin: 0 auto; }
-        .row-detail { display: flex; justify-content: space-between; font-size: 13px; color: #4a5568; margin-bottom: 8px; }
+        .row-detail { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #4a5568; margin-bottom: 8px; }
         .row-detail .val-white { color: #1a202c; font-weight: 500; }
+
+        /* Quantity Controls */
+        .qty-control {
+            display: inline-flex;
+            align-items: center;
+            border: 1px solid #cbd5e0;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #f8fafc;
+        }
+        .qty-btn {
+            width: 32px;
+            height: 30px;
+            border: none;
+            background: #edf2f7;
+            color: #1a202c;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.15s;
+        }
+        .qty-btn:hover { background: #e2e8f0; }
+        .qty-input {
+            width: 40px;
+            height: 30px;
+            border: none;
+            border-left: 1px solid #cbd5e0;
+            border-right: 1px solid #cbd5e0;
+            text-align: center;
+            font-size: 13px;
+            font-weight: 700;
+            color: #1a202c;
+            background: #ffffff;
+            outline: none;
+        }
+
         .total-row { margin-top: 12px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; }
         .total-price { font-size: 20px; font-weight: 700; color: #ffb300; }
         .action-btn { display: flex; justify-content: center; align-items: center; gap: 8px; border: none; cursor: pointer; font-weight: 700; color: #ffffff; background-color: #ffb300; transition: background 0.2s; width: 100%; height: 48px; font-size: 15px; border-radius: 25px; margin: 0 auto; }
@@ -393,33 +432,33 @@
     </div>
 
     <div class="cards-grid" id="diamonds-wrapper">
-        <div class="pack-card" onclick="selectPack(this, '25 Diamonds', 31)">
+        <div class="pack-card" onclick="selectPack(this, '25 Diamonds', 30)">
             <div class="pack-title">25 Diamonds</div>
-            <div class="pack-price">Rs31</div>
+            <div class="pack-price">Rs30</div>
             <i class="fa-solid fa-gem diamond-icon"></i>
         </div>
 
-        <div class="pack-card" onclick="selectPack(this, '50 Diamonds', 51)">
+        <div class="pack-card" onclick="selectPack(this, '50 Diamonds', 50)">
             <div class="pack-title">50 Diamonds</div>
-            <div class="pack-price">Rs51</div>
+            <div class="pack-price">Rs50</div>
             <i class="fa-solid fa-gem diamond-icon"></i>
         </div>
     
-        <div class="pack-card" onclick="selectPack(this, '115 Diamonds', 101)">
+        <div class="pack-card" onclick="selectPack(this, '115 Diamonds', 100)">
             <div class="pack-title">115 Diamonds</div>
-            <div class="pack-price">Rs101</div>
+            <div class="pack-price">Rs100</div>
             <i class="fa-solid fa-gem diamond-icon"></i>
         </div>
 
-        <div class="pack-card" onclick="selectPack(this, '240 Diamonds', 202)">
+        <div class="pack-card" onclick="selectPack(this, '240 Diamonds', 200)">
             <div class="pack-title">240 Diamonds</div>
-            <div class="pack-price">Rs202</div>
+            <div class="pack-price">Rs200</div>
             <i class="fa-solid fa-gem diamond-icon"></i>
         </div>
 
-        <div class="pack-card" onclick="selectPack(this, '610 Diamonds', 520)">
+        <div class="pack-card" onclick="selectPack(this, '610 Diamonds', 510)">
             <div class="pack-title">610 Diamonds</div>
-            <div class="pack-price">Rs520</div>
+            <div class="pack-price">Rs510</div>
             <i class="fa-solid fa-gem diamond-icon"></i>
         </div>
 
@@ -445,15 +484,15 @@
             <i class="fa-solid fa-gem diamond-icon"></i>
         </div>
 
-        <div class="pack-card" onclick="selectPack(this, 'Weekly Membership', 202)">
+        <div class="pack-card" onclick="selectPack(this, 'Weekly Membership', 200)">
             <div class="pack-title">Weekly Membership</div>
-            <div class="pack-price">Rs202</div>
+            <div class="pack-price">Rs200</div>
             <i class="fa-solid fa-gem diamond-icon"></i>
         </div>
 
-        <div class="pack-card" onclick="selectPack(this, 'Monthly Membership', 1005)">
+        <div class="pack-card" onclick="selectPack(this, 'Monthly Membership', 1000)">
             <div class="pack-title">Monthly Membership</div>
-            <div class="pack-price">Rs1005</div>
+            <div class="pack-price">Rs1000</div>
             <i class="fa-solid fa-gem diamond-icon"></i>
         </div>
     </div>
@@ -463,6 +502,14 @@
             <div class="row-detail">
                 <span>Item</span>
                 <span class="val-white" id="summary-item">-</span>
+            </div>
+            <div class="row-detail">
+                <span>Quantity</span>
+                <div class="qty-control">
+                    <button type="button" class="qty-btn" onclick="changeQuantity(-1)">-</button>
+                    <input type="number" id="item-quantity" class="qty-input" value="1" min="1" oninput="onQuantityInput()">
+                    <button type="button" class="qty-btn" onclick="changeQuantity(1)">+</button>
+                </div>
             </div>
             <div class="total-row">
                 <span class="total-label">Total</span>
@@ -732,6 +779,7 @@
     let currentUser = null;
     let selectedItemName = "";
     let selectedItemPrice = 0;
+    let selectedQuantity = 1;
     let currentWalletBalance = 689;
     let verifiedPlayerName = "";
     let currentCheckedUid = "";
@@ -744,6 +792,7 @@
     const diamondsWrapper = document.getElementById('diamonds-wrapper');
     const checkTriggerBtn = document.getElementById('check-trigger-btn');
     const playerInfoBox = document.getElementById('player-info-box');
+    const qtyInput = document.getElementById('item-quantity');
 
     function toCleanNumber(val) {
         if (typeof val === "number") {
@@ -758,6 +807,35 @@
         const num = toCleanNumber(amount);
         return num.toLocaleString('en-US');
     }
+
+    function updateSummary() {
+        const total = toCleanNumber(selectedItemPrice) * selectedQuantity;
+        if (selectedItemName) {
+            document.getElementById('summary-item').innerText = selectedQuantity > 1
+                ? `${selectedItemName} x${selectedQuantity}`
+                : selectedItemName;
+            document.getElementById('summary-total').innerText = 'Rs ' + total;
+        } else {
+            document.getElementById('summary-item').innerText = '-';
+            document.getElementById('summary-total').innerText = 'Rs 0.00';
+        }
+    }
+
+    window.changeQuantity = function(delta) {
+        let next = selectedQuantity + delta;
+        if (next < 1) next = 1;
+        selectedQuantity = next;
+        qtyInput.value = selectedQuantity;
+        updateSummary();
+    };
+
+    window.onQuantityInput = function() {
+        let val = parseInt(qtyInput.value, 10);
+        if (isNaN(val) || val < 1) val = 1;
+        selectedQuantity = val;
+        qtyInput.value = val;
+        updateSummary();
+    };
 
     function openInsufficientModal(availableBal, requiredAmt) {
         document.getElementById('insufficient-available-balance').innerText = 'Rs. ' + formatNum(availableBal);
@@ -948,16 +1026,20 @@
 
         if(!isFormValid) return;
 
-        const itemPriceNum = toCleanNumber(selectedItemPrice);
+        const itemPriceNum = toCleanNumber(selectedItemPrice) * selectedQuantity;
         if (currentWalletBalance < itemPriceNum) {
             openInsufficientModal(currentWalletBalance, itemPriceNum);
             return;
         }
 
+        const displayItemName = selectedQuantity > 1
+            ? `${selectedItemName} x${selectedQuantity}`
+            : selectedItemName;
+
         document.getElementById('modal-required-amount').innerText = formatNum(itemPriceNum);
         document.getElementById('modal-checkout-uid').innerText = uidValue;
-        document.getElementById('modal-checkout-item').innerText = selectedItemName;
-        document.getElementById('modal-checkout-total').innerText = 'Rs ' + selectedItemPrice;
+        document.getElementById('modal-checkout-item').innerText = displayItemName;
+        document.getElementById('modal-checkout-total').innerText = 'Rs ' + itemPriceNum;
         document.getElementById('checkoutModal').classList.add('show');
     };
 
@@ -965,7 +1047,11 @@
         if (!currentUser) return;
 
         const uidValue = gameUidInput.value.trim();
-        const itemPriceNum = toCleanNumber(selectedItemPrice);
+        const unitPriceNum = toCleanNumber(selectedItemPrice);
+        const itemPriceNum = unitPriceNum * selectedQuantity;
+        const displayItemName = selectedQuantity > 1
+            ? `${selectedItemName} x${selectedQuantity}`
+            : selectedItemName;
 
         if (!selectedItemName || itemPriceNum <= 0) {
             alert("Invalid package or price selected. Please re-select a pack.");
@@ -1031,7 +1117,9 @@
                 email: currentUser.email || "",
                 name: currentUser.displayName || "User",
                 userId: currentUser.uid,
-                product: selectedItemName,
+                product: displayItemName,
+                quantity: selectedQuantity,
+                unitPrice: unitPriceNum,
                 amountDue: itemPriceNum,
                 debitedAmount: itemPriceNum,
                 beforeBalance: beforeDebitBalance,
@@ -1049,14 +1137,14 @@
                 amount: itemPriceNum,
                 beforeBalance: beforeDebitBalance,
                 afterBalance: afterDebitBalance,
-                reason: `Free Fire Top Up (${uidValue}) - ${selectedItemName}`,
+                reason: `Free Fire Top Up (${uidValue}) - ${displayItemName}`,
                 orderId: orderKey,
                 serialNumber: serialNumber
             });
 
             closeCheckoutModal();
             document.getElementById('receipt-uid').innerText = uidValue;
-            document.getElementById('receipt-item').innerText = selectedItemName;
+            document.getElementById('receipt-item').innerText = displayItemName;
             document.getElementById('receipt-orderid').innerText = '#' + serialNumber;
             document.getElementById('receipt-status').innerText = "pending";
             document.getElementById('successModal').classList.add('show');
@@ -1078,8 +1166,10 @@
         selectedItemName = name;
         selectedItemPrice = price;
 
-        document.getElementById('summary-item').innerText = name;
-        document.getElementById('summary-total').innerText = 'Rs ' + price;
+        selectedQuantity = 1;
+        qtyInput.value = 1;
+
+        updateSummary();
     };
 
     window.validateUIDLive = function() {
