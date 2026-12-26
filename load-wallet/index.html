@@ -451,7 +451,7 @@
       text-overflow: ellipsis;
     }
 
-    /* Amount Input & Quick Chips */
+    /* Amount Input */
     .amount-input-box {
       position: relative;
     }
@@ -503,31 +503,6 @@
     .amount-input:focus {
       border-color: var(--primary);
       background: #ffffff;
-    }
-
-    .quick-amounts {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      margin-top: 10px;
-    }
-
-    .quick-amt-btn {
-      background: var(--surface-subtle);
-      border: 1px solid var(--border-color);
-      border-radius: 10px;
-      padding: 9px 6px;
-      font-size: 15px;
-      font-weight: 800;
-      color: #000000;
-      cursor: pointer;
-      transition: all 0.16s ease;
-    }
-
-    .quick-amt-btn:hover {
-      border-color: var(--primary);
-      color: var(--primary);
-      background: var(--primary-light);
     }
 
     /* Continue Button */
@@ -1217,12 +1192,6 @@
           <span class="currency-prefix">NPR</span>
           <input type="number" id="amountInput" class="amount-input tabular-nums" placeholder="0" min="10" step="1" inputmode="numeric" />
         </div>
-        <div class="quick-amounts">
-          <button type="button" class="quick-amt-btn tabular-nums" onclick="setQuickAmount(100)">+100</button>
-          <button type="button" class="quick-amt-btn tabular-nums" onclick="setQuickAmount(200)">+200</button>
-          <button type="button" class="quick-amt-btn tabular-nums" onclick="setQuickAmount(500)">+500</button>
-          <button type="button" class="quick-amt-btn tabular-nums" onclick="setQuickAmount(1000)">+1,000</button>
-        </div>
 
         <button type="button" class="continue-btn" id="continueBtn" onclick="openQrPaymentPage()">
           Continue <i class="fa-solid fa-arrow-right"></i>
@@ -1578,13 +1547,6 @@
       document.getElementById('amountStepScreen').style.display = 'block';
       syncPageHeading('Load Wallet');
       window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function setQuickAmount(val) {
-      const input = document.getElementById('amountInput');
-      const current = Number(input.value) || 0;
-      input.value = current + Number(val);
-      input.dispatchEvent(new Event('input'));
     }
 
     function openPhotoPicker() {
