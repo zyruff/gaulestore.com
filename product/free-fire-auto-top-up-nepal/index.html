@@ -49,10 +49,15 @@
         #gameSearch { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; }
         .header-right { display: flex; align-items: center; gap: 8px; position: relative; margin-left: auto; flex-shrink: 0; }
         
-        /* Header Wallet Pill */
+        /* Header Wallet Pill (Matches Home Storefront) */
         .header-wallet,
-        .header-wallet > span {
-            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        .header-wallet > span,
+        .header-wallet span,
+        #header-user-balance,
+        #modal-user-balance,
+        #insufficient-available-balance {
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif !important;
+            font-variant-numeric: tabular-nums;
         }
         .header-wallet {
             display: none;
@@ -64,7 +69,7 @@
             padding: 6px 12px;
             border-radius: 10px;
             font-size: 12.5px;
-            font-weight: 700;
+            font-weight: 800;
             text-decoration: none;
             cursor: pointer;
             white-space: nowrap;
@@ -662,7 +667,7 @@
         <div class="wallet-box-banner">
             <div class="wallet-box-row">
                 <span>Your account balance</span>
-                <span class="wallet-box-avail">Rs. <span id="modal-user-balance">689</span></span>
+                <span class="wallet-box-avail">Rs. <span id="modal-user-balance">0</span></span>
             </div>
             <div class="wallet-box-row">
                 <span>Required to buy product</span>
@@ -750,7 +755,7 @@
         <div class="insufficient-summary-box">
             <div class="insufficient-row">
                 <span>Your account balance</span>
-                <span class="insufficient-avail" id="insufficient-available-balance">Rs. 689</span>
+                <span class="insufficient-avail" id="insufficient-available-balance">Rs. 0</span>
             </div>
             <div class="insufficient-row">
                 <span>Required to buy product</span>
@@ -840,7 +845,7 @@
     let selectedItemName = "";
     let selectedItemPrice = 0;
     let selectedQuantity = 1;
-    let currentWalletBalance = 689;
+    let currentWalletBalance = 0;
     let verifiedPlayerName = "";
     let currentCheckedUid = "";
 
@@ -866,6 +871,20 @@
     function formatNum(amount) {
         const num = toCleanNumber(amount);
         return num.toLocaleString('en-US');
+    }
+
+    function setWalletBalanceUI(bal) {
+        const cleanBal = toCleanNumber(bal);
+        currentWalletBalance = cleanBal;
+        const formatted = cleanBal.toLocaleString('en-US');
+
+        const headerBal = document.getElementById('header-user-balance');
+        const modalBal = document.getElementById('modal-user-balance');
+        const insBal = document.getElementById('insufficient-available-balance');
+
+        if (headerBal) headerBal.innerText = formatted;
+        if (modalBal) modalBal.innerText = formatted;
+        if (insBal) insBal.innerText = 'Rs. ' + formatted;
     }
 
     function updateSummary() {
@@ -948,17 +967,15 @@
             document.getElementById('display-email').innerText = user.email || '';
             document.getElementById('header-wallet-btn').style.display = 'flex';
 
-            const userBalanceRef = ref(db, `users/${user.uid}/balance`);
-            onValue(userBalanceRef, (snapshot) => {
-                const balance = snapshot.val();
-                currentWalletBalance = balance !== null ? toCleanNumber(balance) : 0;
-                const formattedBal = currentWalletBalance.toLocaleString();
-                document.getElementById('header-user-balance').innerText = formattedBal;
-                document.getElementById('modal-user-balance').innerText = formattedBal;
+            const userRef = ref(db, `users/${user.uid}`);
+            onValue(userRef, (snapshot) => {
+                const data = snapshot.val();
+                const balance = data && data.balance !== undefined ? data.balance : 0;
+                setWalletBalanceUI(balance);
             });
         } else {
             currentUser = null;
-            currentWalletBalance = 689;
+            setWalletBalanceUI(0);
 
             mainActionBtn.innerHTML = `<i class="fa-solid fa-right-to-bracket"></i> Login to Buy`;
             mainActionBtn.classList.add('login-needed');
@@ -967,8 +984,6 @@
             document.getElementById('profile-pic').style.display = 'none';
             document.getElementById('profile-dropdown').style.display = 'none';
             document.getElementById('header-wallet-btn').style.display = 'none';
-            document.getElementById('header-user-balance').innerText = '0';
-            document.getElementById('modal-user-balance').innerText = '689';
         }
     });
 
@@ -1158,10 +1173,7 @@
 
             const afterDebitBalance = toCleanNumber(txResult.snapshot.val());
             const beforeDebitBalance = afterDebitBalance + itemPriceNum;
-            currentWalletBalance = afterDebitBalance;
-            const formattedBal = afterDebitBalance.toLocaleString();
-            document.getElementById('header-user-balance').innerText = formattedBal;
-            document.getElementById('modal-user-balance').innerText = formattedBal;
+            setWalletBalanceUI(afterDebitBalance);
 
             const counterRef = ref(db, 'orderCounter');
             const counterTx = await runTransaction(counterRef, (currentCounter) => {
