@@ -15,11 +15,33 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
     <style>
+        :root {
+            --rg-blue: #2563EB;
+            --rg-blue-dark: #1d4ed8;
+            --rg-bg: #eef2f7;
+            --rg-card: #ffffff;
+            --rg-border: #e2e8f0;
+            --rg-text: #0f172a;
+        }
+
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', sans-serif; }
-        body { background-color: #ffffff; color: #2d3748; padding-bottom: 85px; }
+        body { background-color: #ffffff; color: #2d3748; padding-bottom: 90px; }
         
-        /* Header Layout */
-        .header { display: flex; align-items: center; padding: 12px; background: white; border-bottom: 2px solid #2563EB; justify-content: space-between; gap: 8px; position: sticky; top: 0; z-index: 1000; width: 100%; }
+        /* Header Layout (Matched to Free Fire Page) */
+        .header {
+            display: flex;
+            align-items: center;
+            padding: 10px 14px;
+            background: #ffffff;
+            border-bottom: 1px solid #dbe4f0;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+            justify-content: space-between;
+            gap: 8px;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            width: 100%;
+        }
         #nav-menu { display: none; position: fixed; top: 0; left: 0; background: #fff; border: 1px solid #ccc; padding: 20px; width: 250px; height: 100%; z-index: 2000; box-shadow: 2px 2px 10px #ccc; }
         .menu-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
         .close-btn { font-size: 30px; cursor: pointer; color: #dc2626; }
@@ -27,37 +49,49 @@
         #gameSearch { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; }
         .header-right { display: flex; align-items: center; gap: 8px; position: relative; margin-left: auto; flex-shrink: 0; }
         
-        /* Header Wallet */
+        /* Header Wallet Pill (Matched to Free Fire Page) */
+        .header-wallet,
+        .header-wallet > span,
+        .header-wallet span,
+        #header-user-balance,
+        #modal-user-balance,
+        #insufficient-available-balance {
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif !important;
+            font-variant-numeric: tabular-nums;
+        }
         .header-wallet {
             display: none;
             align-items: center;
-            gap: 5px;
-            background-color: #eff6ff;
-            border: 1px solid #93c5fd;
-            color: #2563EB;
-            padding: 5px 10px;
-            border-radius: 20px;
+            gap: 6px;
+            background: linear-gradient(135deg, #2563EB 0%, #1d4ed8 100%);
+            border: none;
+            color: #ffffff;
+            padding: 6px 12px;
+            border-radius: 10px;
             font-size: 12.5px;
-            font-weight: bold;
+            font-weight: 800;
             text-decoration: none;
             cursor: pointer;
             white-space: nowrap;
             flex-shrink: 0;
+            box-shadow: 0 3px 10px rgba(37, 99, 235, 0.28);
+            position: relative;
+            top: 1px;
         }
-        .header-wallet:hover { background-color: #dbeafe; }
-        .header-wallet svg { width: 16px; height: 16px; fill: #2563EB; flex-shrink: 0; }
+        .header-wallet:hover { filter: brightness(1.05); }
+        .header-wallet svg { width: 15px; height: 15px; fill: #ffffff; flex-shrink: 0; }
         .header-wallet > span { white-space: nowrap; }
 
-        #profile-pic { width: 35px; height: 35px; border-radius: 50%; display: none; cursor: pointer; border: 2px solid #dc2626; object-fit: cover; flex-shrink: 0; }
-        #profile-dropdown { display: none; position: absolute; top: 50px; right: 0; background: white; border: 1px solid #ccc; padding: 15px; width: 200px; box-shadow: 0px 4px 10px rgba(0,0,0,0.1); border-radius: 8px; text-align: center; z-index: 1000; }
+        #profile-pic { width: 39px; height: 39px; border-radius: 50%; display: none; cursor: pointer; border: 2px solid #2563EB; object-fit: cover; flex-shrink: 0; }
+        #profile-dropdown { display: none; position: absolute; top: 50px; right: 0; background: white; border: 1px solid #ccc; padding: 15px; width: 200px; box-shadow: 0px 4px 10px rgba(0,0,0,0.1); border-radius: 10px; text-align: center; z-index: 1000; }
         .user-name { font-weight: bold; font-size: 14px; margin-bottom: 5px; }
         .user-email { font-size: 12px; color: #666; margin-bottom: 10px; }
         .change-name { font-size: 11px; color: #dc2626; text-decoration: none; display: block; margin-bottom: 15px; }
-        .logout-btn { background: #dc2626; color: white; border: none; padding: 8px 20px; cursor: pointer; border-radius: 4px; width: 100%; }
+        .logout-btn { background: #dc2626; color: white; border: none; padding: 8px 20px; cursor: pointer; border-radius: 6px; width: 100%; font-weight: 700; }
         #nav-menu a { display: block; padding: 12px 0; color: black; text-decoration: none; border-bottom: 1px solid #eee; }
         
-        .store-logo { height: 48px; width: auto; object-fit: contain; display: block; background-color: #ffffff; padding: 2px; border-radius: 6px; }
-        .login-svg { width: 32px; height: 32px; cursor: pointer; stroke: black; fill: none; display: block; flex-shrink: 0; }
+        .store-logo { height: 38px; width: auto; object-fit: contain; display: block; background-color: #ffffff; border-radius: 6px; }
+        .login-svg { width: 32px; height: 32px; cursor: pointer; stroke: #0f172a; fill: none; display: block; flex-shrink: 0; }
 
         .banner-container { padding: 16px; background: #ffffff; border-bottom: 1px solid #e2e8f0; margin-bottom: 10px; }
         .banner-flex { display: flex; gap: 14px; align-items: flex-start; }
@@ -133,7 +167,8 @@
         .row-detail .val-white { color: #1a202c; font-weight: 500; }
         .total-row { margin-top: 12px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; }
         .total-price { font-size: 20px; font-weight: 700; color: #ffb300; }
-        .action-btn { display: flex; justify-content: center; align-items: center; gap: 8px; border: none; cursor: pointer; font-weight: 700; color: #ffffff; background-color: #ffb300; transition: background 0.2s; width: 100%; height: 48px; font-size: 15px; border-radius: 25px; margin: 0 auto; }
+        .action-btn { display: flex; justify-content: center; align-items: center; gap: 8px; border: none; cursor: pointer; font-weight: 700; color: #ffffff; background-color: #2563EB; transition: background 0.2s; width: 100%; height: 48px; font-size: 15px; border-radius: 25px; margin: 0 auto; }
+        .action-btn:hover { background-color: #1d4ed8; }
         .action-btn.login-needed { background-color: #dc2626; }
 
         /* Description, Rules, Support Center & Copyright Styling */
@@ -262,20 +297,25 @@
         .receipt-row span:last-child { color: #2d3748; font-weight: 600; }
         .success-close-btn { background-color: #1a202c; color: #ffffff; border: none; width: 100%; padding: 12px; font-weight: 600; border-radius: 8px; cursor: pointer; }
 
+        /* Bottom Nav Bar with Center Floating Balance (+) Button (Matched to Free Fire Page) */
         .bottom-nav {
             position: fixed;
             bottom: 0;
             left: 0;
             width: 100%;
-            background-color: #ffffff;
+            background: #ffffff;
             display: flex;
             justify-content: space-around;
             align-items: center;
-            height: 62px;
-            border-top: 1px solid #eaeaea;
-            padding: 0 5px;
+            height: 64px;
+            border-top: 1px solid #e2e8f0;
+            box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.06);
             z-index: 1000;
             box-sizing: border-box;
+        }
+        .bottom-nav .nav-item,
+        .bottom-nav .nav-item span {
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
         }
         .bottom-nav .nav-item {
             display: flex;
@@ -283,17 +323,44 @@
             align-items: center;
             justify-content: center;
             text-decoration: none;
-            color: #888;
-            font-size: 11px;
-            font-weight: 500;
+            color: #64748b;
+            font-size: 10.5px;
+            font-weight: 700;
             flex: 1;
             height: 100%;
-            transition: all 0.2s ease-in-out;
-            background: transparent;
-            border: none;
+            -webkit-font-smoothing: antialiased;
         }
         .bottom-nav .nav-item svg { width: 18px; height: 18px; margin-bottom: 3px; stroke: currentColor; fill: none; }
-        .bottom-nav .nav-item.active { color: #333333; }
+        .bottom-nav .nav-item.active { color: #2563EB; }
+        .bottom-nav .nav-center-wallet {
+            position: relative;
+            transform: translateY(-14px);
+            color: #2563EB !important;
+            height: auto;
+        }
+        .bottom-nav .nav-center-circle {
+            width: 48px;
+            height: 48px;
+            min-width: 48px;
+            min-height: 48px;
+            flex-shrink: 0;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #2563EB 0%, #1d4ed8 100%);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            line-height: 1;
+            box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35);
+            border: 3px solid #ffffff;
+            margin-bottom: 2px;
+            box-sizing: border-box;
+        }
+        .bottom-nav .nav-center-circle i {
+            line-height: 1;
+            display: block;
+        }
     </style>
 </head>
 <body>
@@ -303,15 +370,16 @@
         <img src="https://roshantamang2.com.np/image/logo.png" alt="RG DIGITAL STORE Logo" class="store-logo">
     </a>
     <div class="header-right">
-        <a href="https://roshantamang2.com.np/load-wallet" id="header-wallet-btn" class="header-wallet">
-            <svg viewBox="0 0 24 24"><path d="M21 18v1c0 1.1-.9 2-2 2H5c-1.11 0-2-.9-2-2V5c0-1.1.89-2 2-2h14c1.1 0 2 .9 2 2v1h-9c-1.11 0-2 .9-2 2v8c0 1.1.89 2 2 2h9zm-9-2h10V8H12v8zm4-2.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>
-            <span>Rs. <span id="header-user-balance">0</span></span>
-        </a>
-
-        <div id="login-container" onclick="goToLogin()">
+        <a href="https://roshantamang2.com.np/login" id="login-container" onclick="event.preventDefault(); goToLogin();" style="text-decoration: none;">
             <svg class="login-svg" viewBox="0 0 24 24" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-        </div>
-        <img id="profile-pic" onclick="toggleProfile()">
+        </a>
+        <a href="https://roshantamang2.com.np/load-wallet" id="header-wallet-btn" class="header-wallet">
+            <svg viewBox="0 0 24 24">
+                <path d="M21 18v1c0 1.1-.9 2-2 2H5c-1.11 0-2-.9-2-2V5c0-1.1.89-2 2-2h14c1.1 0 2 .9 2 2v1h-9c-1.11 0-2 .9-2 2v8c0 1.1.89 2 2 2h9zm-9-2h10V8H12v8zm4-2.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/>
+            </svg>
+            <span><span id="header-user-balance">0</span> RS</span>
+        </a>
+        <img id="profile-pic" alt="Profile Picture" onclick="toggleProfile()">
         <div id="profile-dropdown">
             <div id="display-name" class="user-name"></div>
             <div id="display-email" class="user-email"></div>
@@ -654,9 +722,9 @@
                 </div>
             </div>
             <div class="payment-card disabled">
-                <img src="https://esewa.com.np/common/images/esewa_logo.png" alt="eSewa" class="esewa-logo">
+                <img src="https://roshantamang2.com.np/image/fonepay.png" alt="Fone Pay" class="esewa-logo">
                 <div class="payment-info">
-                    <div class="payment-name" style="color: #718096;">eSewa</div>
+                    <div class="payment-name" style="color: #718096;">Fone Pay</div>
                     <div class="payment-sub">Disabled</div>
                 </div>
             </div>
@@ -740,30 +808,26 @@
     </div>
 </div>
 
-<!-- Bottom Navigation Bar -->
+<!-- Bottom Navigation Bar (Center + Balance - Matched to Free Fire Page) -->
 <div class="bottom-nav">
     <a href="https://roshantamang2.com.np" class="nav-item">
-        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+        <svg viewBox="0 0 24 24" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
         <span>Home</span>
     </a>
-    <a href="https://roshantamang2.com.np/deposit-history" class="nav-item">
-        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1-2-1Z"></path><path d="M8 7h8"></path><path d="M8 11h8"></path><path d="M8 15h5"></path></svg>
-        <span>Deposit History</span>
-    </a>
-    <a href="https://roshantamang2.com.np/load-wallet" class="nav-item">
-        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4"></path>
-            <path d="M4 6v12a2 2 0 0 0 2 2h14v-4"></path>
-            <path d="M18 12a2 2 0 0 0-2 2c0 1.1.9 2 2 2h4v-4h-4z"></path>
-        </svg>
-        <span>Wallet</span>
-    </a>
     <a href="https://roshantamang2.com.np/order" class="nav-item">
-        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
-        <span>Order</span>
+        <svg viewBox="0 0 24 24" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+        <span>My Orders</span>
+    </a>
+    <a href="https://roshantamang2.com.np/load-wallet" class="nav-item nav-center-wallet">
+        <div class="nav-center-circle"><i class="fa-solid fa-plus"></i></div>
+        <span>Balance</span>
+    </a>
+    <a href="https://roshantamang2.com.np/deposit-history" class="nav-item">
+        <svg viewBox="0 0 24 24" stroke-width="2"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1-2-1Z"></path></svg>
+        <span>Deposit</span>
     </a>
     <a href="https://roshantamang2.com.np/account" class="nav-item">
-        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+        <svg viewBox="0 0 24 24" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
         <span>Account</span>
     </a>
 </div>
@@ -892,7 +956,7 @@
             document.getElementById('login-container').style.display = 'none';
             const profilePic = document.getElementById('profile-pic');
             profilePic.style.display = 'block';
-            profilePic.src = user.photoURL || 'https://via.placeholder.com/35';
+            profilePic.src = user.photoURL || `https://ui-avatars.com/api/?name=${encodeURIComponent(user.displayName || "U")}`;
             document.getElementById('display-name').innerText = user.displayName || 'User';
             document.getElementById('display-email').innerText = user.email || '';
             document.getElementById('header-wallet-btn').style.display = 'flex';
@@ -901,8 +965,8 @@
             onValue(userBalanceRef, (snapshot) => {
                 const balance = snapshot.val();
                 currentWalletBalance = balance !== null ? toCleanNumber(balance) : 0;
-                document.getElementById('header-user-balance').innerText = currentWalletBalance;
-                document.getElementById('modal-user-balance').innerText = currentWalletBalance;
+                document.getElementById('header-user-balance').innerText = currentWalletBalance.toLocaleString('en-US');
+                document.getElementById('modal-user-balance').innerText = currentWalletBalance.toLocaleString('en-US');
             });
         } else {
             currentUser = null;
@@ -1100,8 +1164,8 @@
             const afterDebitBalance = toCleanNumber(txResult.snapshot.val());
             const beforeDebitBalance = afterDebitBalance + itemPriceNum;
             currentWalletBalance = afterDebitBalance;
-            document.getElementById('header-user-balance').innerText = afterDebitBalance;
-            document.getElementById('modal-user-balance').innerText = afterDebitBalance;
+            document.getElementById('header-user-balance').innerText = afterDebitBalance.toLocaleString('en-US');
+            document.getElementById('modal-user-balance').innerText = afterDebitBalance.toLocaleString('en-US');
 
             const counterRef = ref(db, 'orderCounter');
             const counterTx = await runTransaction(counterRef, (currentCounter) => {
@@ -1139,8 +1203,8 @@
                     return toCleanNumber(currentBal) + itemPriceNum;
                 });
                 currentWalletBalance = beforeDebitBalance;
-                document.getElementById('header-user-balance').innerText = beforeDebitBalance;
-                document.getElementById('modal-user-balance').innerText = beforeDebitBalance;
+                document.getElementById('header-user-balance').innerText = beforeDebitBalance.toLocaleString('en-US');
+                document.getElementById('modal-user-balance').innerText = beforeDebitBalance.toLocaleString('en-US');
                 const errMessage = orderData?.error_message || orderData?.message || result?.error?.message || result?.message || JSON.stringify(result);
                 alert("Order Failed: " + errMessage);
                 return;
@@ -1192,8 +1256,8 @@
                     return toCleanNumber(currentBal) + itemPriceNum;
                 });
                 currentWalletBalance = beforeDebitBalance;
-                document.getElementById('header-user-balance').innerText = beforeDebitBalance;
-                document.getElementById('modal-user-balance').innerText = beforeDebitBalance;
+                document.getElementById('header-user-balance').innerText = beforeDebitBalance.toLocaleString('en-US');
+                document.getElementById('modal-user-balance').innerText = beforeDebitBalance.toLocaleString('en-US');
             } catch (_) {}
             alert("Error placing order: " + err.message);
         } finally {
